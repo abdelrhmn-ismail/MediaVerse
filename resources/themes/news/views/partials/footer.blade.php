@@ -13,6 +13,8 @@
             </nav>
         @endif
 
+        <x-theme::newsletter-box tone="dark" id="footer-newsletter-email" title="The morning briefing" text="The day's essential stories, in your inbox before breakfast." class="mx-auto mt-8 max-w-md text-center ui [&_form]:mx-auto" />
+
         <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 ui text-sm">
             <p>© {{ date('Y') }} {{ $site->name ?? config('app.name') }}. All rights reserved.</p>
             <ul class="flex flex-wrap gap-4">

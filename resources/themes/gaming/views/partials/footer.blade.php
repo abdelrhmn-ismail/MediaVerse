@@ -32,6 +32,9 @@
             </div>
         @endif
     </div>
+    <div class="mx-auto max-w-7xl px-4 pb-10">
+        <x-theme::newsletter-box tone="dark" id="footer-newsletter-email" title="Level up your inbox" text="New releases, reviews and esports results once a week." />
+    </div>
     <div class="border-t border-white/10">
         <p class="mx-auto max-w-7xl px-4 py-4 text-zinc-600">© {{ date('Y') }} {{ $site->name ?? config('app.name') }}. All rights reserved.</p>
     </div>

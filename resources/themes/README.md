@@ -27,11 +27,14 @@ Every site renders one theme (`resources/themes/{theme}`), falling back to `base
 | `pages.tag` | `$tag`, `$articles` (paginator), `$meta` |
 | `pages.author` | `$author`, `$articles` (paginator), `$meta` |
 | `pages.search` | `$query` (string, may be empty), `$articles` (paginator or null when no query), `$meta` |
+| `pages.newsletter` | `$state` (`form` / `subscribed` / `unsubscribed` / `confirm` / `invalid`), `$token` (set when `confirm`: post to `route('newsletter.unsubscribe.confirm', ['token' => $token])`), `$meta`; validation errors in `$errors` (`email`). The base page works in every theme. |
+
+**Newsletter box:** `<x-theme::newsletter-box tone="dark|light" id="..." title="..." text="..." />` (base component) posts to `route('newsletter.subscribe')`. It includes the honeypot field; keep the field named `website` if a theme overrides the component. Every theme shows it in its footer.
 
 `$meta` (array) for `<x-theme::seo-meta :meta="$meta" />`: `title` (full, template applied), `description`, `canonical`, `image` (absolute URL or null), `type` (`website` / `article`), `robots`, `og_title`, `og_description`, `twitter_card`, `twitter_title`, `twitter_description`, `twitter_image`, `twitter_site`, `feed` (RSS URL for `<link rel="alternate">`), `schema` (JSON-LD nodes, printed as one `@graph`), and for articles `published_time`, `modified_time`, `author`, `section`, `tags`. The base `seo-meta` component prints all of it (plus the site's verification codes); themes should keep using it.
 
 ## Site endpoints (not theme views)
-`/robots.txt`, `/sitemap.xml` (index → `/sitemap-main.xml`, `/sitemap-articles-{n}.xml`), `/news-sitemap.xml`, `/feed`, `/feed/{category path}` — built by the Seo module, the same for every theme.
+`/robots.txt`, `/sitemap.xml` (index → `/sitemap-main.xml`, `/sitemap-articles-{n}.xml`), `/news-sitemap.xml`, `/feed`, `/feed/{category path}` — built by the Seo module, the same for every theme. Newsletter: `GET|POST /newsletter`, `GET|POST /newsletter/unsubscribe/{token}` (Newsletter module, renders `pages.newsletter`).
 
 ## Models (read only in views, all relations already loaded)
 - **Article**: `title`, `subtitle`, `excerpt`, `published_at` (Carbon), `updated_at`, `reading_time` (minutes), `views_count`, `is_featured`, `is_breaking`, `is_sponsored`, `featured_image_alt`, `featured_image_caption`, `featured_image_credit`; `url()`, `imageUrl()` (null when no image), `bodyHtml()` (safe to print with `{!! !!}`); `category`, `author` (nullable), `tags` (article page only).

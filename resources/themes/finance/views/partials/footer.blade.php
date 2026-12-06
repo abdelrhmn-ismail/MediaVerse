@@ -34,6 +34,9 @@
             </div>
         @endif
     </div>
+    <div class="mx-auto max-w-7xl px-4 pb-10">
+        <x-theme::newsletter-box tone="dark" id="footer-newsletter-email" title="Markets newsletter" text="The day's market moves and the stories behind them, every weekday morning." />
+    </div>
     <div class="border-t border-white/10">
         <div class="mx-auto max-w-7xl px-4 py-4 flex flex-col sm:flex-row gap-2 justify-between text-xs text-gray-500">
             <p>© {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
