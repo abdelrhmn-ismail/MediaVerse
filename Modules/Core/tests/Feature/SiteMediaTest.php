@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Modules\Core\Media\ImageOptimizer;
 use Modules\Core\Support\SiteMedia;
 
 /** Phase 11: every upload goes through SiteMedia (media disk, WebP, SEO file names). */
@@ -40,4 +41,42 @@ it('saves uploads on the media disk as WebP with SEO file names', function () {
         SiteMedia::delete($photo->path);
         expect(SiteMedia::exists($photo->path))->toBeFalse();
     });
+});
+
+it('optimizes images without losing quality', function () {
+    $optimizer = app(ImageOptimizer::class);
+    $encode = function (Closure $write): string {
+        ob_start();
+        $write();
+
+        return (string) ob_get_clean();
+    };
+
+    // A PNG graphic with transparency: lossless WebP, every pixel the same, smaller file.
+    $logo = imagecreatetruecolor(600, 300);
+    imagesavealpha($logo, true);
+    imagefill($logo, 0, 0, imagecolorallocatealpha($logo, 0, 0, 0, 127));
+    imagefilledrectangle($logo, 50, 50, 550, 250, imagecolorallocate($logo, 30, 80, 200));
+    $png = $encode(fn () => imagepng($logo));
+    $webp = $optimizer->toWebp($png, 'image/png');
+    $decoded = imagecreatefromstring($webp['contents']);
+
+    expect(strlen($webp['contents']))->toBeLessThan(strlen($png))
+        ->and(imagecolorat($decoded, 10, 10))->toBe(imagecolorat($logo, 10, 10))
+        ->and(imagecolorat($decoded, 300, 150))->toBe(imagecolorat($logo, 300, 150));
+
+    // Small images are never upscaled.
+    $small = $encode(fn () => imagejpeg(imagecreatetruecolor(320, 200), null, 90));
+    expect($optimizer->toWebp($small, 'image/jpeg'))->toMatchArray(['width' => 320, 'height' => 200]);
+
+    // An already small WebP is kept when re-encoding would not make it smaller.
+    $noise = imagecreatetruecolor(100, 100);
+    for ($i = 0; $i < 3000; $i++) {
+        imagesetpixel($noise, random_int(0, 99), random_int(0, 99), random_int(0, 0xFFFFFF));
+    }
+    $tiny = $encode(fn () => imagewebp($noise, null, 10));
+    expect($optimizer->toWebp($tiny, 'image/webp')['contents'])->toBe($tiny);
+
+    // Not an image: left alone.
+    expect($optimizer->toWebp('not an image', 'image/jpeg'))->toBeNull();
 });

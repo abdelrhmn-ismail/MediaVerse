@@ -11,9 +11,10 @@ return [
     'disk' => env('MEDIA_DISK', 'public'),
 
     'images' => [
-        // Uploaded photos are converted to WebP (smaller files, faster pages, better Core Web Vitals).
+        // Uploaded images are converted to WebP with Intervention Image (smaller files, faster pages,
+        // better Core Web Vitals). Photos: quality 90, no visible difference. PNG graphics: lossless.
         'format' => 'webp',
-        'quality' => (int) env('MEDIA_WEBP_QUALITY', 82),
+        'quality' => (int) env('MEDIA_WEBP_QUALITY', 90),
         // Wider images are scaled down to this width (enough for a full-width article image on retina).
         'max_width' => (int) env('MEDIA_IMAGE_MAX_WIDTH', 2000),
         'accepted' => ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'],

@@ -4,45 +4,61 @@ declare(strict_types=1);
 
 namespace Modules\Core\Media;
 
-use GdImage;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
+use Throwable;
 
 /**
- * Turns an uploaded photo into a web-ready WebP: upright (EXIF rotation), scaled down to
- * media.images.max_width, metadata stripped. Uses PHP's GD, no extra package.
+ * Turns an uploaded image into a web-ready WebP with Intervention Image
+ * (Imagick when the server has it, GD otherwise):
+ *  - upright: the EXIF rotation of phone photos is applied;
+ *  - never wider than media.images.max_width, never upscaled, aspect ratio kept;
+ *  - metadata (EXIF, GPS) stripped;
+ *  - photos encoded at a quality where the difference cannot be seen (90 by default);
+ *  - graphics (PNG: logos, screenshots, transparency) encoded lossless: same pixels, smaller file;
+ *  - an image that is already a small WebP is kept as it is when re-encoding would make it bigger.
  */
 class ImageOptimizer
 {
     /** Images kept as they are: animations would be lost, vectors cannot be converted. */
     protected const KEEP = ['image/gif', 'image/svg+xml'];
 
+    /** Formats that hold graphics more often than photos: converted without any loss. */
+    protected const LOSSLESS = ['image/png', 'image/bmp'];
+
     public function canConvert(string $mime): bool
     {
-        return str_starts_with($mime, 'image/') && ! in_array($mime, self::KEEP, true) && function_exists('imagewebp');
+        return str_starts_with($mime, 'image/') && ! in_array($mime, self::KEEP, true);
     }
 
     /**
      * @return array{contents: string, width: int, height: int}|null null when the file is not a readable image
      */
-    public function toWebp(string $contents): ?array
+    public function toWebp(string $contents, ?string $mime = null): ?array
     {
-        $image = @imagecreatefromstring($contents);
-
-        if (! $image instanceof GdImage) {
+        try {
+            $image = $this->manager()->read($contents);
+        } catch (Throwable) {
             return null;
         }
 
-        $image = $this->upright($image, $contents);
-        $image = $this->scaleDown($image, (int) config('media.images.max_width', 2000));
+        $originalWidth = $image->width();
+        $maxWidth = (int) config('media.images.max_width', 2000);
 
-        imagepalettetotruecolor($image);
-        imagealphablending($image, false);
-        imagesavealpha($image, true);
+        if ($maxWidth > 0) {
+            $image->scaleDown(width: $maxWidth);
+        }
 
-        ob_start();
-        imagewebp($image, null, (int) config('media.images.quality', 82));
-        $webp = (string) ob_get_clean();
+        $webp = $this->encode($image, $mime);
 
-        return ['contents' => $webp, 'width' => imagesx($image), 'height' => imagesy($image)];
+        // Already a WebP and not resized: keep the original if it is the smaller file.
+        if ($mime === 'image/webp' && $image->width() === $originalWidth && strlen($webp) >= strlen($contents)) {
+            $webp = $contents;
+        }
+
+        return ['contents' => $webp, 'width' => $image->width(), 'height' => $image->height()];
     }
 
     /** @return array{width: int, height: int}|null */
@@ -53,38 +69,20 @@ class ImageOptimizer
         return $info === false ? null : ['width' => (int) $info[0], 'height' => (int) $info[1]];
     }
 
-    protected function scaleDown(GdImage $image, int $maxWidth): GdImage
+    protected function encode(ImageInterface $image, ?string $mime): string
     {
-        $width = imagesx($image);
+        // Quality 100 is WebP's lossless mode in Intervention.
+        $quality = in_array($mime, self::LOSSLESS, true) ? 100 : (int) config('media.images.quality', 90);
 
-        if ($maxWidth <= 0 || $width <= $maxWidth) {
-            return $image;
-        }
-
-        $height = (int) round(imagesy($image) * $maxWidth / $width);
-        $scaled = imagecreatetruecolor($maxWidth, $height);
-        imagealphablending($scaled, false);
-        imagesavealpha($scaled, true);
-        imagecopyresampled($scaled, $image, 0, 0, 0, 0, $maxWidth, $height, $width, imagesy($image));
-
-        return $scaled;
+        return (string) $image->toWebp(quality: $quality, strip: true);
     }
 
-    /** Phone photos are often stored sideways with an EXIF "orientation" flag; apply it. */
-    protected function upright(GdImage $image, string $contents): GdImage
+    protected function manager(): ImageManager
     {
-        if (! function_exists('exif_read_data') || ! str_starts_with($contents, "\xFF\xD8")) {
-            return $image;
-        }
-
-        $exif = @exif_read_data('data://image/jpeg;base64,'.base64_encode($contents));
-        $angle = match ((int) ($exif['Orientation'] ?? 1)) {
-            3 => 180,
-            6 => -90,
-            8 => 90,
-            default => 0,
-        };
-
-        return $angle === 0 ? $image : (imagerotate($image, $angle, 0) ?: $image);
+        return new ImageManager(
+            extension_loaded('imagick') ? new ImagickDriver : new GdDriver,
+            autoOrientation: true,
+            strip: true,
+        );
     }
 }

@@ -64,7 +64,7 @@ class SiteMedia
         $optimizer = app(ImageOptimizer::class);
         $base = self::directory($folder).'/'.self::fileName($name);
 
-        if ($optimize && $optimizer->canConvert($mime) && ($webp = $optimizer->toWebp($contents)) !== null) {
+        if ($optimize && $optimizer->canConvert($mime) && ($webp = $optimizer->toWebp($contents, $mime)) !== null) {
             $path = $base.'.webp';
             self::disk()->put($path, $webp['contents']);
 
