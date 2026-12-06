@@ -42,7 +42,7 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 1: tenancy + modules + Filament installed, 7 tests passing (merged into `main`)
 - [x] Phase 2: Core, Sites, Admins modules + Filament panel. Full suite green (32 tests), merged into `main`
 - [x] Phase 3: site switcher, site settings in site DB, Seo / Authors / Articles modules. Merged into `main`
-- [ ] Phase 4 (branch `phase-4-analytics`, pushed): tracking, beacon, roll-ups, GeoIP, admin analytics section done; module tests being finished
+- [x] Phase 4 (branch `phase-4-analytics`, pushed): tracking, beacon, roll-ups, GeoIP, admin analytics section; 21 module tests passing
 - [x] Phase 5 (branch `phase-5-theme-system`, built on phase 4): ThemeManager, base theme, public routes/controllers, demo content (`articles:demo`), 7 public site tests passing
 - [x] Phase 6 (branch `phase-6-themes`): finance, gaming, news themes built and checked in the browser
 - [x] Phase 7 (branch `phase-7-admin-panel`): admin theme, command center, editorial calendar, article stats, SEO health report, search all sites, CSV export, activity log (`Activity` module), platform health

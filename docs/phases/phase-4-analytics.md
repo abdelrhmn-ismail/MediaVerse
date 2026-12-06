@@ -38,7 +38,7 @@ Replaces the old Phase 7 (analytics now comes right after the content).
    - **Audience**: countries and cities, devices / OS / browsers / screen sizes, languages, new vs returning
    - **Content**: top pages, top articles, categories and authors, landing and exit pages, engaged time and scroll depth per page
 - [x] 8. **All sites** view (when "All sites" is selected): totals and trends, one line per site, a site comparison table (views, visitors, bounce, engaged time, articles published, change vs previous period)
-- [ ] 9. Tests (written by a parallel agent, run in progress): classification of sources and devices, sessions, roll-up math, isolation between sites
+- [x] 9. Tests (`Modules/Analytics/tests/Feature`, 21 passing): classification of sources and devices, sessions, roll-up math, isolation between sites
 
 ### What was built (step 7–8)
 - Admin home = `Modules\Analytics\Filament\Pages\Dashboard`: "All sites" shows platform KPIs, page views per site, sites comparison; one site shows its KPIs, realtime box, traffic, sources, devices, top pages/referrers.
