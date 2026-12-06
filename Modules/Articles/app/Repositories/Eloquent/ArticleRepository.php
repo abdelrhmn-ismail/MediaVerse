@@ -167,4 +167,45 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
     {
         return $this->query()->with(['category.parent', 'author', 'seo'])->lazyById(500);
     }
+
+    public function countForSitemap(): int
+    {
+        return $this->sitemapQuery()->count();
+    }
+
+    public function forSitemap(int $offset, int $limit): Collection
+    {
+        return $this->sitemapQuery()
+            ->with(['category.parent', 'seo'])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
+    }
+
+    public function forNewsSitemap(\Carbon\CarbonInterface $since, int $limit): Collection
+    {
+        return $this->sitemapQuery()
+            ->where('published_at', '>=', $since)
+            ->with(['category.parent', 'tags', 'seo'])
+            ->orderByDesc('published_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function lastLiveChange(): ?\Carbon\CarbonInterface
+    {
+        $value = $this->query()->live()->max('updated_at');
+
+        return $value !== null ? \Illuminate\Support\Carbon::parse($value) : null;
+    }
+
+    /** Live articles not left out of sitemaps and not marked noindex. */
+    protected function sitemapQuery(): Builder
+    {
+        return $this->query()->live()->whereDoesntHave('seo', fn (Builder $q) => $q
+            ->where('sitemap_exclude', true)
+            ->orWhere('robots_index', false));
+    }
 }

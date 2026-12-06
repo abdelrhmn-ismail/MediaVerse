@@ -107,4 +107,15 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
             ->limit($limit)
             ->get();
     }
+
+    public function allActive(): Collection
+    {
+        return $this->query()
+            ->where('is_active', true)
+            ->with(['parent', 'seo'])
+            ->orderByRaw('parent_id is not null')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+    }
 }

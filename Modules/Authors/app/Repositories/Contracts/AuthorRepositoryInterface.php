@@ -20,6 +20,9 @@ interface AuthorRepositoryInterface extends RepositoryInterface
     /** @return Collection<int, Author> */
     public function active(): Collection;
 
+    /** Active authors with their SEO data, for sitemaps. */
+    public function activeForSitemap(): Collection;
+
     public function hasArticles(Author $author): bool;
 
     public function findActiveBySlug(string $slug): ?Author;

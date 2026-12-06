@@ -80,4 +80,16 @@ interface ArticleRepositoryInterface extends RepositoryInterface
      * @return iterable<int, Article>
      */
     public function allForExport(): iterable;
+
+    /** Number of live articles that may appear in sitemaps (not excluded, not noindex). */
+    public function countForSitemap(): int;
+
+    /** One page of live sitemap articles, newest first, with category and SEO data. */
+    public function forSitemap(int $offset, int $limit): Collection;
+
+    /** Live sitemap articles published since a moment (news sitemap), newest first. */
+    public function forNewsSitemap(\Carbon\CarbonInterface $since, int $limit): Collection;
+
+    /** Newest live article's last change (published or edited), for sitemap "lastmod". */
+    public function lastLiveChange(): ?\Carbon\CarbonInterface;
 }

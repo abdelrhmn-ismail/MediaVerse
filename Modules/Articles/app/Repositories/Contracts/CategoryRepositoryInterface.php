@@ -39,4 +39,7 @@ interface CategoryRepositoryInterface extends RepositoryInterface
 
     /** Active main categories for the home page sections (featured first). */
     public function homeSections(int $limit): Collection;
+
+    /** Every active category (main ones first), with parent and SEO data, for sitemaps. */
+    public function allActive(): Collection;
 }

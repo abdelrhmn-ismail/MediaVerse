@@ -34,6 +34,11 @@ class AuthorRepository extends BaseRepository implements AuthorRepositoryInterfa
         return $this->query()->where('is_active', true)->orderBy('name')->get();
     }
 
+    public function activeForSitemap(): Collection
+    {
+        return $this->query()->where('is_active', true)->with('seo')->orderBy('name')->get();
+    }
+
     public function hasArticles(Author $author): bool
     {
         return $author->articles()->withTrashed()->exists();

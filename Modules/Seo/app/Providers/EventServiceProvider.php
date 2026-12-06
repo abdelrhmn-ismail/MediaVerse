@@ -15,7 +15,17 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array<string, array<int, string>>
      */
-    protected $listen = [];
+    protected $listen = [
+        // Sitemaps and feeds are rebuilt when published content changes.
+        'eloquent.saved: '.\Modules\Articles\Models\Article::class => [\Modules\Seo\Listeners\FlushFeeds::class],
+        'eloquent.deleted: '.\Modules\Articles\Models\Article::class => [\Modules\Seo\Listeners\FlushFeeds::class],
+        'eloquent.saved: '.\Modules\Articles\Models\Category::class => [\Modules\Seo\Listeners\FlushFeeds::class],
+        'eloquent.deleted: '.\Modules\Articles\Models\Category::class => [\Modules\Seo\Listeners\FlushFeeds::class],
+        'eloquent.saved: '.\Modules\Authors\Models\Author::class => [\Modules\Seo\Listeners\FlushFeeds::class],
+        'eloquent.deleted: '.\Modules\Authors\Models\Author::class => [\Modules\Seo\Listeners\FlushFeeds::class],
+        // "Leave out of sitemaps" / noindex live in the SEO data.
+        'eloquent.saved: '.\Modules\Seo\Models\SeoMeta::class => [\Modules\Seo\Listeners\FlushFeeds::class],
+    ];
 
     /**
      * Keep Laravel's email verification listener from being registered once more for this module.
