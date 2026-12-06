@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Sites\Services;
+
+use App\Models\Tenant;
+use App\Models\User;
+use Modules\Admins\Services\AdminUserService;
+use Modules\Articles\Services\DemoContentService;
+use Modules\Core\Enums\SiteNiche;
+use Modules\Core\Enums\SiteStatus;
+use Modules\Sites\Repositories\Contracts\SiteRepositoryInterface;
+
+/**
+ * Sets up the local demo: the three sites (finance, gaming, news), each with its own
+ * database, default categories and demo content, plus a Super Admin for the panel.
+ * Everything goes through the normal services. Existing sites are kept as they are
+ * unless $fresh is set, which deletes and recreates them (and their databases).
+ */
+class DemoSetupService
+{
+    /** @var list<array{id: string, name: string, theme: string, niche: SiteNiche, tagline: string}> */
+    public const SITES = [
+        ['id' => 'finance', 'name' => 'MediaVerse Finance', 'theme' => 'finance', 'niche' => SiteNiche::Business, 'tagline' => 'Markets, money and the economy'],
+        ['id' => 'gaming', 'name' => 'MediaVerse Gaming', 'theme' => 'gaming', 'niche' => SiteNiche::Gaming, 'tagline' => 'Reviews, guides and esports'],
+        ['id' => 'news', 'name' => 'MediaVerse News', 'theme' => 'news', 'niche' => SiteNiche::GeneralNews, 'tagline' => 'The stories that matter, every day'],
+    ];
+
+    public function __construct(
+        protected SiteService $sites,
+        protected SiteRepositoryInterface $siteRepository,
+        protected SiteSettingsService $settings,
+        protected AdminUserService $admins,
+        protected DemoContentService $content,
+    ) {
+    }
+
+    /**
+     * Creates (or with $fresh, recreates) the demo sites.
+     *
+     * @param  string  $baseDomain  e.g. "mediaverse.localhost": sites get "{id}.{baseDomain}"
+     * @return list<array{site: Tenant, created: bool, articles: int}>
+     */
+    public function createSites(string $baseDomain, int $articlesPerSite, bool $fresh = false): array
+    {
+        $report = [];
+
+        foreach (self::SITES as $demo) {
+            /** @var Tenant|null $existing */
+            $existing = $this->siteRepository->find($demo['id']);
+
+            if ($existing !== null && ! $fresh) {
+                $report[] = ['site' => $existing, 'created' => false, 'articles' => 0];
+
+                continue;
+            }
+
+            if ($existing !== null) {
+                $this->sites->delete($existing);
+            }
+
+            $site = $this->sites->create([
+                'id' => $demo['id'],
+                'name' => $demo['name'],
+                'theme' => $demo['theme'],
+                'niche' => $demo['niche'],
+                'status' => SiteStatus::Active,
+                'domains' => ["{$demo['id']}.{$baseDomain}"],
+            ]);
+
+            $articles = (int) $site->run(function () use ($demo, $articlesPerSite): int {
+                $this->settings->save(['branding' => ['tagline' => $demo['tagline']]]);
+
+                return $this->content->generate($demo['niche']->value, $articlesPerSite);
+            });
+
+            $report[] = ['site' => $site, 'created' => true, 'articles' => $articles];
+        }
+
+        return $report;
+    }
+
+    /** The Super Admin for the demo; an existing user with that email is kept (returns null). */
+    public function createAdmin(string $email, string $password): ?User
+    {
+        if ($this->admins->findByEmail($email) !== null) {
+            return null;
+        }
+
+        return $this->admins->createSuperAdmin('Demo Admin', $email, $password);
+    }
+}

@@ -42,28 +42,63 @@ class DemoContentService
             'Patch {n}.0 brings ranked mode and new maps', 'Esports final draws {n} million viewers', 'Studio confirms remake of a cult classic',
             'Ten tips to survive your first night', 'Hardware review: the handheld everyone wants', 'Indie hit sells {n} million copies',
             'Guide: every secret ending explained', 'Mobile game tops the charts in {n} countries', 'Developer announces a free weekend',
+            'Battle royale season {n} adds a new map and vehicles', 'Review: a cozy farming sim with surprising depth', 'Graphics card prices fall ahead of new launches',
+            'Beginner guide: the best builds for your first run', 'Shooter franchise returns with a single-player campaign', 'Fighting game tournament crowns a new champion',
+            'Streaming platform signs {n} top creators', 'Preview: an hour with the most anticipated horror game', 'Retro console revival sells out in minutes',
+            'Speedrunner sets a new world record', 'Studio layoffs hit {n} developers', 'Upcoming games: the biggest releases this month',
         ],
         'news' => [
             'Leaders meet for talks on regional security', 'Election results: what we know so far', 'Storm forces thousands to leave their homes',
             'New study links sleep to heart health', 'Tech firm unveils its latest AI assistant', 'Football: late goal seals the title',
             'Parliament passes the new budget', 'Scientists report a breakthrough in battery design', 'Film festival opens with a record {n} premieres',
             'Health officials urge caution as cases rise {p}%', 'Tennis star wins a fifth major', 'City unveils plan for {n} new parks',
+            'Heatwave breaks records across the region', 'Space agency confirms crewed mission date', 'Teachers welcome new curriculum changes',
+            'Rail strike disrupts travel for {n},000 commuters', 'Museum returns ancient artefacts to their home country', 'New law aims to cut plastic waste by {p}%',
+            'Doctors report success with a new cancer treatment', 'Explainer: what the trade deal means for you', 'Olympic team names its final squad',
+            'Wildfire season starts early after a dry spring', 'Opinion: why local news matters more than ever', 'Week in pictures: the stories that shaped the week',
         ],
     ];
 
+    /** Body sentences per niche; general ones are mixed in. */
     protected const SENTENCES = [
-        'The move came after weeks of speculation among analysts and investors.',
-        'Officials said the decision reflected a careful look at the latest data.',
-        'Experts expect the trend to continue over the coming months, though risks remain.',
-        'The announcement surprised many observers, who had expected a slower pace.',
-        'Several factors are behind the shift, including changing demand and new rules.',
-        'Critics argue the change does not go far enough, while supporters call it a strong first step.',
-        'Data released on Tuesday showed a clear improvement compared with last year.',
-        'Industry leaders welcomed the news but warned that challenges lie ahead.',
-        'The full impact may not be clear until the next quarterly figures are published.',
-        'Some analysts caution that the gains could prove short-lived.',
-        'Readers should keep an eye on the next set of numbers due later this month.',
-        'The development marks a turning point after a difficult period.',
+        'business' => [
+            'Traders moved quickly to price in the change, pushing yields lower.',
+            'Analysts said company earnings will be the next big test for the market.',
+            'The central bank has signalled that it will move carefully from here.',
+            'Investors rotated out of defensive stocks and into growth names.',
+            'Volumes were above average as funds rebalanced ahead of the quarter end.',
+            'Some strategists warn that valuations already reflect much of the good news.',
+        ],
+        'gaming' => [
+            'Players were quick to share their first impressions online.',
+            'The developer said more updates are planned over the coming months.',
+            'Early reviews praise the art style and the soundtrack.',
+            'Performance on older hardware remains a concern for some fans.',
+            'The studio thanked the community for its feedback during the beta.',
+            'Pre-orders opened on all major platforms at the same time.',
+        ],
+        'news' => [
+            'Officials said more details would be shared at a press conference later today.',
+            'Residents described a tense few hours as the situation unfolded.',
+            'The government said the plan would be reviewed after six months.',
+            'Opposition leaders called for a full and independent inquiry.',
+            'Local groups have been working on the issue for several years.',
+            'Witnesses said emergency services arrived within minutes.',
+        ],
+        'general' => [
+            'The move came after weeks of speculation among observers.',
+            'Experts expect the trend to continue over the coming months, though risks remain.',
+            'The announcement surprised many, who had expected a slower pace.',
+            'Several factors are behind the shift, including changing demand and new rules.',
+            'Critics argue the change does not go far enough, while supporters call it a strong first step.',
+            'The full impact may not be clear for some time.',
+        ],
+    ];
+
+    protected const TAGS = [
+        'business' => ['Analysis', 'Breaking', 'Explainer', 'Markets Live', 'Opinion', 'Data', 'Weekly Wrap', 'Investing Guide'],
+        'gaming' => ['Review', 'Guide', 'Esports', 'Preview', 'Hardware', 'Indie', 'Patch Notes', 'Opinion'],
+        'news' => ['Analysis', 'Breaking', 'Explainer', 'Interview', 'Opinion', 'In Pictures', 'Live', 'Fact Check'],
     ];
 
     public function __construct(
@@ -91,7 +126,8 @@ class DemoContentService
             'bio' => "{$a[0]} covers the biggest stories of the day and has written for the site since 2022.",
         ]));
 
-        $tagIds = collect(['Analysis', 'Breaking', 'Explainer', 'Interview', 'Opinion', 'Data', 'Weekly Wrap', 'Guide'])
+        $sentences = array_merge(self::SENTENCES[$niche] ?? [], self::SENTENCES['general']);
+        $tagIds = collect(self::TAGS[$niche] ?? self::TAGS['news'])
             ->map(fn (string $name) => $this->tags->create(['name' => $name])->id);
 
         for ($i = 0; $i < $count; $i++) {
@@ -101,8 +137,8 @@ class DemoContentService
 
             $this->articles->create([
                 'title' => $title,
-                'excerpt' => Arr::random(self::SENTENCES).' '.Arr::random(self::SENTENCES),
-                'body' => $this->body($title),
+                'excerpt' => implode(' ', Arr::random($sentences, 2)),
+                'body' => $this->body($sentences),
                 'category_id' => $category->id,
                 'author_id' => $authors->random()->id,
                 'status' => ArticleStatus::Published,
@@ -118,15 +154,16 @@ class DemoContentService
         return $count;
     }
 
-    protected function body(string $title): string
+    /** @param  list<string>  $sentences */
+    protected function body(array $sentences): string
     {
-        $paragraph = fn () => '<p>'.implode(' ', Arr::random(self::SENTENCES, 4)).'</p>';
+        $paragraph = fn () => '<p>'.implode(' ', Arr::random($sentences, 4)).'</p>';
 
         return $paragraph().$paragraph()
             .'<h2>What happened</h2>'.$paragraph().$paragraph()
-            .'<blockquote><p>“'.Arr::random(self::SENTENCES).'”</p></blockquote>'
+            .'<blockquote><p>“'.Arr::random($sentences).'”</p></blockquote>'
             .'<h2>Why it matters</h2>'.$paragraph()
-            .'<ul><li>'.implode('</li><li>', Arr::random(self::SENTENCES, 3)).'</li></ul>'
+            .'<ul><li>'.implode('</li><li>', Arr::random($sentences, 3)).'</li></ul>'
             .'<h2>What comes next</h2>'.$paragraph().$paragraph();
     }
 

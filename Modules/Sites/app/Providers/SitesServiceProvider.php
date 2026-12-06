@@ -24,7 +24,9 @@ class SitesServiceProvider extends ModuleServiceProvider
      *
      * @var string[]
      */
-    // protected array $commands = [];
+    protected array $commands = [
+        \Modules\Sites\Console\DemoCommand::class,
+    ];
 
     /**
      * Repository bindings: interface => implementation.

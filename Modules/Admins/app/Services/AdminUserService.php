@@ -26,6 +26,11 @@ class AdminUserService
         return $this->users->create($data);
     }
 
+    public function findByEmail(string $email): ?User
+    {
+        return $this->users->findByEmail($email);
+    }
+
     public function createSuperAdmin(string $name, string $email, string $password): User
     {
         return $this->create([

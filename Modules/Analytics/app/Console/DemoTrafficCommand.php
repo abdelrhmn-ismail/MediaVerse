@@ -7,10 +7,12 @@ namespace Modules\Analytics\Console;
 use App\Models\Tenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Modules\Analytics\Data\PageViewData;
 use Modules\Analytics\Services\RollupService;
 use Modules\Analytics\Services\TrackingService;
+use Modules\Articles\Services\PublicContentService;
 
 /**
  * Fills a site with realistic fake traffic so the dashboards can be tried locally.
@@ -91,7 +93,7 @@ class DemoTrafficCommand extends Command
     }
 
     /**
-     * @param  list<array{0: string, 1: string}>  $paths
+     * @param  list<array{0: string, 1: string, 2: string, 3: ?Model}>  $paths
      * @param  list<string>  $visitors
      */
     protected function fakeVisit(TrackingService $tracking, string $host, array $paths, array $visitors, CarbonImmutable $start): void
@@ -112,7 +114,7 @@ class DemoTrafficCommand extends Command
         $time = $start;
 
         for ($p = 0; $p < $pages; $p++) {
-            [$path, $title] = $paths[array_rand($paths)];
+            [$path, $title, $pageType, $viewable] = $paths[array_rand($paths)];
             $data = new PageViewData(
                 uuid: (string) Str::uuid7(),
                 url: "http://{$host}{$path}".($p === 0 ? $query : ''),
@@ -125,7 +127,9 @@ class DemoTrafficCommand extends Command
                 headers: [],
                 siteHosts: [$host],
                 occurredAt: $time,
-                pageType: str_starts_with($path, '/author') ? 'author' : (substr_count($path, '/') >= 2 ? 'article' : 'category'),
+                pageType: $pageType,
+                viewableType: $viewable?->getMorphClass(),
+                viewableId: $viewable?->getKey(),
                 title: $title,
             );
 
@@ -140,20 +144,33 @@ class DemoTrafficCommand extends Command
         }
     }
 
-    /** @return list<array{0: string, 1: string}> */
+    /**
+     * Pages to visit: the site's real categories and articles (articles twice, they are read more).
+     * A site without content gets a few made-up paths so the dashboards still fill.
+     *
+     * @return list<array{0: string, 1: string, 2: string, 3: ?Model}> [path, title, page type, viewable]
+     */
     protected function paths(): array
     {
-        $topics = ['Bitcoin tops $100K as ETF inflows surge', 'Gold hits a record high on rate-cut bets', 'Fed holds rates steady, signals two cuts', 'Nvidia earnings beat expectations again', 'Oil slides as OPEC+ delays output hike', 'How to build an emergency fund in 2027', 'Ethereum upgrade: what changes for investors', 'S&P 500 closes the year up 24%', 'Egypt inflation eases for a third month', 'Five dividend stocks to watch'];
-        $categories = ['crypto', 'markets', 'economy', 'gold', 'stocks', 'personal-finance'];
-        $paths = [['/', 'Home']];
+        $content = app(PublicContentService::class);
+        $paths = [['/', 'Home', 'home', null]];
 
-        foreach ($categories as $category) {
-            $paths[] = ["/{$category}", Str::headline($category)];
+        foreach ($content->menu() as $category) {
+            $paths[] = [$category->url(), $category->name, 'category', $category];
+
+            foreach ($content->categoryArticles($category)->items() as $article) {
+                $paths[] = [$article->url(), $article->title, 'article', $article];
+                $paths[] = [$article->url(), $article->title, 'article', $article];
+            }
         }
 
-        foreach ($topics as $i => $title) {
-            $paths[] = ['/'.$categories[$i % count($categories)].'/'.Str::slug($title), $title];
-            $paths[] = ['/'.$categories[$i % count($categories)].'/'.Str::slug($title), $title]; // articles are read more
+        if (count($paths) > 1) {
+            return $paths;
+        }
+
+        foreach (['Markets' => 'Stocks rally on rate-cut hopes', 'World' => 'Leaders meet for talks', 'Reviews' => 'A stunning sequel'] as $category => $title) {
+            $paths[] = ['/'.Str::slug($category), $category, 'category', null];
+            $paths[] = ['/'.Str::slug($category).'/'.Str::slug($title), $title, 'article', null];
         }
 
         return $paths;
