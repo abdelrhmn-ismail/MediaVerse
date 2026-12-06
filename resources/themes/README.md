@@ -28,7 +28,10 @@ Every site renders one theme (`resources/themes/{theme}`), falling back to `base
 | `pages.author` | `$author`, `$articles` (paginator), `$meta` |
 | `pages.search` | `$query` (string, may be empty), `$articles` (paginator or null when no query), `$meta` |
 
-`$meta` (array) for `<x-theme::seo-meta :meta="$meta" />`: `title` (full, template applied), `description`, `canonical`, `image` (absolute URL or null), `type` (`website` / `article`), `robots`, and for articles `published_time`, `modified_time`, `author`, `section`, `tags`.
+`$meta` (array) for `<x-theme::seo-meta :meta="$meta" />`: `title` (full, template applied), `description`, `canonical`, `image` (absolute URL or null), `type` (`website` / `article`), `robots`, `og_title`, `og_description`, `twitter_card`, `twitter_title`, `twitter_description`, `twitter_image`, `twitter_site`, `feed` (RSS URL for `<link rel="alternate">`), `schema` (JSON-LD nodes, printed as one `@graph`), and for articles `published_time`, `modified_time`, `author`, `section`, `tags`. The base `seo-meta` component prints all of it (plus the site's verification codes); themes should keep using it.
+
+## Site endpoints (not theme views)
+`/robots.txt`, `/sitemap.xml` (index → `/sitemap-main.xml`, `/sitemap-articles-{n}.xml`), `/news-sitemap.xml`, `/feed`, `/feed/{category path}` — built by the Seo module, the same for every theme.
 
 ## Models (read only in views, all relations already loaded)
 - **Article**: `title`, `subtitle`, `excerpt`, `published_at` (Carbon), `updated_at`, `reading_time` (minutes), `views_count`, `is_featured`, `is_breaking`, `is_sponsored`, `featured_image_alt`, `featured_image_caption`, `featured_image_credit`; `url()`, `imageUrl()` (null when no image), `bodyHtml()` (safe to print with `{!! !!}`); `category`, `author` (nullable), `tags` (article page only).

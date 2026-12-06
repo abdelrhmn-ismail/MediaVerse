@@ -16,12 +16,15 @@ use Modules\Sites\Services\SiteSettingsService;
 
 /**
  * Builds the $meta array every theme page prints with <x-theme::seo-meta />:
- * the item's own SEO fields first, then the site's SEO defaults.
+ * the item's own SEO fields first, then the site's SEO defaults. Also carries the page's
+ * JSON-LD nodes ('schema') and the RSS feed to link to ('feed').
  */
 class PageMetaService
 {
-    public function __construct(protected SiteSettingsService $settings)
-    {
+    public function __construct(
+        protected SiteSettingsService $settings,
+        protected StructuredDataService $schema,
+    ) {
     }
 
     /** @return array<string, mixed> */
@@ -34,7 +37,7 @@ class PageMetaService
             description: $seo['home_description'] ?? $this->settings->get('branding.tagline'),
             canonical: url('/'),
             applyTemplate: false,
-        );
+        ) + ['schema' => $this->schema->home(), 'feed' => url('/feed')];
     }
 
     /** @return array<string, mixed> */
@@ -56,25 +59,30 @@ class PageMetaService
             'author' => $article->author?->name,
             'section' => $article->category->name,
             'tags' => $article->tags->pluck('name')->all(),
+            'schema' => $this->schema->article($article),
+            'feed' => url('/feed'),
         ];
     }
 
     /** @return array<string, mixed> */
     public function category(Category $category, int $page = 1): array
     {
-        return $this->listing($category, $category->name, $category->description, $category->url(), $page, $category->image);
+        return $this->listing($category, $category->name, $category->description, $category->url(), $page, $category->image)
+            + ['schema' => $this->schema->category($category), 'feed' => url('/feed/'.$category->path())];
     }
 
     /** @return array<string, mixed> */
     public function tag(Tag $tag, int $page = 1): array
     {
-        return $this->listing($tag, $tag->name, $tag->description ?: "Latest articles about {$tag->name}.", $tag->url(), $page);
+        return $this->listing($tag, $tag->name, $tag->description ?: "Latest articles about {$tag->name}.", $tag->url(), $page)
+            + ['schema' => $this->schema->basic(), 'feed' => url('/feed')];
     }
 
     /** @return array<string, mixed> */
     public function author(Author $author, int $page = 1): array
     {
-        return $this->listing($author, $author->name, $author->bio ? Str::limit(strip_tags($author->bio), 160) : null, $author->url(), $page, $author->avatar, 'profile');
+        return $this->listing($author, $author->name, $author->bio ? Str::limit(strip_tags($author->bio), 160) : null, $author->url(), $page, $author->avatar, 'profile')
+            + ['schema' => $this->schema->author($author), 'feed' => url('/feed')];
     }
 
     /** @return array<string, mixed> */
@@ -82,6 +90,8 @@ class PageMetaService
     {
         $meta = $this->make(title: $query === '' ? 'Search' : "Search results for “{$query}”", description: null, canonical: url('/search'));
         $meta['robots'] = 'noindex, follow';
+        $meta['schema'] = $this->schema->basic();
+        $meta['feed'] = url('/feed');
 
         return $meta;
     }
