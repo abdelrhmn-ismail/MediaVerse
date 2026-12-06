@@ -27,7 +27,7 @@ function siteForm(array $overrides = []): array
         'niche' => SiteNiche::Gaming->value,
         'theme' => 'gaming',
         'status' => SiteStatus::Active->value,
-        'domains' => ['gaming.mediaverse.localhost'],
+        'domains' => [['domain' => 'gaming.mediaverse.localhost']],
     ], $overrides);
 }
 
@@ -40,6 +40,7 @@ it('lists the sites', function () {
 
 it('creates a site from the admin panel', function () {
     Livewire::test(CreateSite::class)
+        ->fillForm(siteForm())
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -59,8 +60,8 @@ it('rejects invalid site ids, used domains and central domains', function (array
 })->with([
     'id with dash' => [['id' => 'my-site'], 'id'],
     'id already used' => [['id' => 'finance'], 'id'],
-    'domain of another site' => [['domains' => ['finance.mediaverse.localhost']], 'domains.0'],
-    'central domain' => [['domains' => ['admin.mediaverse.localhost']], 'domains.0'],
+    'domain of another site' => [['domains' => [['domain' => 'finance.mediaverse.localhost']]], 'domains.0.domain'],
+    'central domain' => [['domains' => [['domain' => 'admin.mediaverse.localhost']]], 'domains.0.domain'],
     'no domain' => [['domains' => []], 'domains'],
 ]);
 
@@ -68,8 +69,8 @@ it('edits a site and its domains', function () {
     $this->createSite('finance');
 
     Livewire::test(EditSite::class, ['record' => 'finance'])
-        ->assertSchemaStateSet(['domains' => ['finance.mediaverse.localhost']])
-        ->fillForm(['name' => 'Finance Daily', 'domains' => ['finance.mediaverse.localhost', 'markets.mediaverse.localhost']])
+        ->assertSchemaStateSet(['domains' => [['domain' => 'finance.mediaverse.localhost']]])
+        ->fillForm(['name' => 'Finance Daily', 'niche' => SiteNiche::Business->value, 'domains' => [['domain' => 'finance.mediaverse.localhost'], ['domain' => 'markets.mediaverse.localhost']]])
         ->call('save')
         ->assertHasNoFormErrors();
 

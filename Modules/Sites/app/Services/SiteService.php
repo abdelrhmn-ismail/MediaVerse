@@ -68,7 +68,8 @@ class SiteService
     protected function normalizeDomains(array $domains): array
     {
         return collect($domains)
-            ->map(fn ($domain) => $this->normalizeDomain((string) $domain))
+            // Plain strings, or repeater items shaped like ['domain' => '...'].
+            ->map(fn ($domain) => $this->normalizeDomain((string) (is_array($domain) ? ($domain['domain'] ?? '') : $domain)))
             ->filter()
             ->unique()
             ->values()
