@@ -46,7 +46,8 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 5 (branch `phase-5-theme-system`, built on phase 4): ThemeManager, base theme, public routes/controllers, demo content (`articles:demo`), 7 public site tests passing
 - [x] Phase 6 (branch `phase-6-themes`): finance, gaming, news themes built and checked in the browser
 - [x] Phase 7 (branch `phase-7-admin-panel`): admin theme, command center, editorial calendar, article stats, SEO health report, search all sites, CSV export, activity log (`Activity` module), platform health
-- [ ] Phase 8–10: see docs/phases/
+- [x] Phase 8 (branch `phase-8-seo`): per-site sitemaps (index, main, paged articles with images), Google News sitemap, RSS per site and category, robots.txt, JSON-LD (Organization, WebSite, NewsArticle, breadcrumb, author), full meta tags; feeds cached and flushed on content changes
+- [ ] Phase 9–10: see docs/phases/
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 
