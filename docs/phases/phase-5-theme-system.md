@@ -22,7 +22,7 @@
 - [x] 4. Routes and controllers in Articles: `/`, `/search`, `/tag/{slug}`, `/author/{slug}`, and a fallback `/{category}/{sub}/{article}` route. `PublicContentService` holds the read logic; `PageMetaService` (Seo) builds title/description/canonical/og/twitter/robots from the item's SEO fields and the site defaults. Old article URLs 301 to the current one. Shared view data by composers: `$site`, `$settings`, `$media` (Sites), `$menu` (Articles).
 - [x] 5. Errors per theme (`theme::errors.404/500/503`); `EnsureSiteIsAvailable`: draft site → 404, maintenance → 503 page.
 - [x] 6. JSON placeholder removed from `routes/tenant.php`.
-- [ ] 7. Tests (`Modules/Articles/tests/Feature/PublicSiteTest.php`): pages per site, theme override + fallback, drafts hidden, 301, maintenance/draft site, tracking, isolation — running.
+- [x] 7. Tests (`Modules/Articles/tests/Feature/PublicSiteTest.php`): pages per site, theme override + fallback, drafts hidden, 301, maintenance/draft site, tracking, isolation — 7 tests passing.
 - Data contract every theme follows: [resources/themes/README.md](../../resources/themes/README.md).
 - Extra: `php artisan articles:demo {site} --count=40` generates authors, tags and articles with placeholder cover images (pulled forward from phase 9).
 - Fixes found on the way: the `public` disk and `asset()` were tenant-scoped (uploaded images and Vite assets would 404 on sites) → now global; module middleware is appended through the HTTP kernel; the beacon route skips `PreventRequestForgery` (Laravel 13's CSRF middleware).
