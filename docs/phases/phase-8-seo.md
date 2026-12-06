@@ -1,4 +1,6 @@
-# Phase 8 — SEO
+# Phase 8 — SEO output on the sites
+
+The SEO fields and admin tools are built in Phase 3; this phase prints them on the public sites.
 
 **Branch:** `phase-8-seo`
 **Goal:** every site is ready for Google and news readers.

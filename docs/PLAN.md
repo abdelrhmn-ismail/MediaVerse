@@ -212,12 +212,12 @@ Step-by-step checklist for each phase: [docs/phases/](phases/README.md).
 | 0 | Environment: intl, PHP 8.4 default, Node 22, MySQL DB + user, `.env` | `php artisan about` runs clean |
 | 1 | Install stancl/tenancy, laravel-modules, Filament; configure multi-DB tenancy and domain routing | Creating a tenant creates its DB |
 | 2 | **Core**, **Sites**, **Admins** modules; Filament panel + login; Sites CRUD | Create the 3 sites from the admin |
-| 3 | **Articles**, **Authors**, **Media**, **Pages** modules (tenant migrations + Filament resources) | Write articles per site |
-| 4 | Site switcher dropdown + site-scoped navigation | Switch site, see only its content |
+| 3 | Site switcher + **Seo**, **Articles** (categories/sub-categories, tags, articles), **Authors** modules; full SEO fields in the admin; default categories per niche | Pick Finance, write an SEO-ready article |
+| 4 | *(merged into phase 3)* | |
 | 5 | Theme system + `base` theme + front controllers/routes | Each domain renders its articles |
 | 6 | Build the 3 themes: finance, gaming, news | 3 visually different sites |
 | 7 | **Analytics**: tracking, roll-ups, global + site dashboards | Charts fill with real views |
-| 8 | **Seo**: meta, JSON-LD, sitemaps, RSS, robots | Valid sitemap/RSS per site |
+| 8 | SEO output on the sites: meta tags, JSON-LD, sitemaps, RSS, robots | Valid sitemap/RSS per site |
 | 9 | Demo seeders (realistic articles per niche), feature tests, caching (page/fragment cache per tenant), README | `php artisan mediaverse:demo` sets everything up |
 | 10 | *(later)* Newsletter, Markets widgets, scheduled publishing UI polish, deployment guide (Nginx wildcard domains, queue worker, scheduler) | |
 

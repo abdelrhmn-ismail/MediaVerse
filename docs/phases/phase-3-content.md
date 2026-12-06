@@ -1,20 +1,29 @@
-# Phase 3 — Content modules
+# Phase 3 — Content: categories, articles, authors, SEO + site switcher
 
 **Branch:** `phase-3-content`
-**Goal:** write and publish articles for each site.
+**Goal:** pick a site in the admin and write fully SEO-optimized articles in categories and sub-categories. First site: **finance**.
+
+## One structure for every site
+Every site database has exactly the same tables. They come from the modules' `database/migrations/tenant` folders, so a new site (and any future theme) gets the same structure automatically. Sites differ only in their data (default categories per niche) and their theme.
 
 ## Steps
-1. **Articles** module — tenant migrations: `categories`, `tags`, `articles`, `article_tag`.
-2. Article model: slug, status (draft / scheduled / published), `published_at`, featured, breaking, reading time (auto), SEO fields.
-3. Filament resources: Articles (rich text editor, image upload, category, tags, author, status, schedule), Categories (tree with parent, color, order), Tags.
-4. Scheduled publishing: a scheduled command publishes articles when `published_at` passes.
-5. **Authors** module — `authors` table + Filament resource (name, bio, avatar, socials).
-6. **Media** module — uploads go to the site's own storage folder; image sizes (thumbnail, card, hero).
-7. **Pages** module — static pages (About, Contact, Privacy, Terms) + Filament resource.
-8. Factories for every model (used by tests and demo data later).
-9. Tests: publishing flow, scheduled publishing, slug uniqueness, and isolation (site A cannot see site B's articles).
+1. **Site switcher** (was Phase 4): dropdown in the admin top bar — "All sites" or one site; the choice is kept in the session and a persistent panel middleware starts that site's tenancy on every request (Livewire included). Content screens show only when a site is selected.
+2. **Media storage**: site files go to the public disk under `sites/{site_id}/...`, so the same URL works in the admin and on the site.
+3. **Seo module** (tenant): one polymorphic `seo_meta` table used by articles, categories, tags and authors.
+   - Meta title/description, focus keyword + secondary keywords, canonical URL
+   - Robots: index/follow, noarchive, nosnippet, max-image-preview, max-snippet
+   - Open Graph and Twitter card (title, description, image, type)
+   - Schema type (NewsArticle, Article, AnalysisNewsArticle, OpinionNewsArticle, ...) and custom JSON-LD
+   - Sitemap: exclude, priority, change frequency; Google News keywords
+   - Admin: character counters, Google result preview, SEO checklist
+4. **Articles module** (tenant):
+   - `categories`: main categories and sub-categories (`parent_id`, max 2 levels), slug, description, color, image, order, active, show in menu
+   - `tags`
+   - `articles`: title, subtitle, slug, excerpt, body, featured image (+ alt, caption, credit), category (main or sub), author, tags, status (draft / scheduled / published / archived), `published_at`, featured, breaking, reading time and word count (auto), `created_by` / `updated_by` (admin user ids), soft deletes
+   - Services + repositories, Filament resources, scheduled publishing command
+5. **Authors module** (tenant): public author profiles (name, slug, title, bio, avatar, socials, active) + SEO.
+6. **Default content per niche**: when a site is created, its default categories are created (finance: Markets, Gold & Metals, Crypto, Economy, Companies, Personal Finance with sub-categories). Existing sites get it from a command.
+7. Tests for the services (isolation between sites, publishing, slugs).
 
 ## Done when
-- From the admin you can write an article with an image, category and tags, publish it, and it is saved only in that site's database.
-
-> In this phase the content screens use a temporary way to pick the site; the proper dropdown comes in Phase 4.
+- In the admin you pick **Finance**, create an article in *Crypto › Bitcoin* with an image, tags, an author and full SEO, publish it, and it is stored only in the finance database.
