@@ -106,7 +106,7 @@ class DemoContentService
                 'category_id' => $category->id,
                 'author_id' => $authors->random()->id,
                 'status' => ArticleStatus::Published,
-                'published_at' => now()->subMinutes(random_int(10, 60 * 24 * 20)),
+                'published_at' => $i < 2 ? now()->subMinutes(random_int(5, 600)) : now()->subMinutes(random_int(10, 60 * 24 * 20)),
                 'is_featured' => $i < 5,
                 'is_breaking' => $i < 2,
                 'featured_image' => $this->placeholderImage($title, $category->color ?: '#1e3a8a'),
@@ -130,14 +130,17 @@ class DemoContentService
             .'<h2>What comes next</h2>'.$paragraph().$paragraph();
     }
 
-    /** A simple SVG cover (1200×675) with the headline, stored in the site's media folder. */
+    /** A simple abstract SVG cover (1200×675), stored in the site's media folder. No text: themes print the title. */
     protected function placeholderImage(string $title, string $color): string
     {
-        $lines = array_slice(explode("\n", wordwrap(e($title), 34, "\n", true)), 0, 3);
-        $text = collect($lines)->map(fn (string $line, int $i) => '<text x="64" y="'.(470 + $i * 64).'" font-family="Georgia,serif" font-size="52" fill="#fff">'.$line.'</text>')->implode('');
+        $seed = crc32($title);
+        $cx = 300 + $seed % 700;
+        $cy = 120 + ($seed >> 8) % 400;
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">'
             .'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'.$color.'"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>'
-            .'<rect width="1200" height="675" fill="url(#g)"/><circle cx="1020" cy="140" r="220" fill="#fff" opacity=".06"/>'.$text.'</svg>';
+            .'<rect width="1200" height="675" fill="url(#g)"/>'
+            .'<circle cx="'.$cx.'" cy="'.$cy.'" r="260" fill="#fff" opacity=".07"/>'
+            .'<circle cx="'.(1200 - $cx).'" cy="'.(675 - $cy).'" r="140" fill="#fff" opacity=".05"/></svg>';
 
         $path = SiteMedia::directory('demo').'/'.Str::slug(Str::limit($title, 60, '')).'-'.Str::random(5).'.svg';
         Storage::disk(SiteMedia::DISK)->put($path, $svg);
