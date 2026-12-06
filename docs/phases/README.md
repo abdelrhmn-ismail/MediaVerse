@@ -14,6 +14,6 @@ Work goes one phase at a time. Each phase has its own branch (`phase-N-name`), a
 | 7 | [Advanced admin panel (command center, content ops, SEO health, site health)](phase-7-admin-panel.md) | ✅ Done (merged) |
 | 8 | [SEO output on the sites (sitemaps, JSON-LD, RSS)](phase-8-seo.md) | ✅ Done (merged) |
 | 9 | [Demo data, tests, caching](phase-9-polish.md) | ✅ Done (full suite green, merged) |
-| 10 | [Later: newsletter, markets, deployment](phase-10-later.md) | 🟡 Deployment guide done; the rest waits for the owner's decision |
+| 10 | [Later: newsletter, markets, deployment](phase-10-later.md) | 🟡 Deployment guide + Newsletter done (branch `phase-10-newsletter`); markets widgets and comments not chosen yet |
 
 Status: ✅ done · 🟡 in progress · ⚪ not started

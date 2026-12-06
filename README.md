@@ -72,6 +72,7 @@ It creates the finance, gaming and news sites. Each one gets:
 - the niche's default categories
 - 40 demo articles, with authors, tags and cover images
 - 14 days of fake visitor traffic
+- a few newsletter sign-ups
 
 It also creates a Super Admin and prints the login: `admin@mediaverse.localhost` with a random password.
 
@@ -122,12 +123,17 @@ CREATE DATABASE mediaverse_testing;
 - **Requests.**
   - A request to a site domain switches to that site's database (`routes/tenant.php`, `site` middleware group).
   - The admin panel works on the site chosen in the site switcher.
-- **Modules** in `Modules/`: Core, Sites, Admins, Articles, Authors, Seo, Analytics, Activity.
+- **Modules** in `Modules/`: Core, Sites, Admins, Articles, Authors, Seo, Analytics, Activity, Newsletter.
   - Each module has its services, repositories, admin screens, routes and tests.
   - Controllers and admin screens call services, and only repositories query the database ([AGENTS.md](AGENTS.md)).
 - **Caching.**
   - What the home page shows, "most read", sitemaps and RSS feeds are cached per site (`Modules\Core\Support\ContentCache`).
   - The cache is rebuilt as soon as an article, category, tag, author or SEO setting is saved.
+
+- **Newsletter.**
+  - Readers sign up with the box in every theme's footer, or on `/newsletter`. Each site has its own list.
+  - In the admin, **Audience → Newsletter** lists the subscribers. You can add one by hand, unsubscribe or delete, and export a CSV.
+  - The CSV includes each reader's personal unsubscribe link. The platform sends no email itself: import the CSV into your mailing tool and use that link in the emails.
 
 ## Adding a new site
 
