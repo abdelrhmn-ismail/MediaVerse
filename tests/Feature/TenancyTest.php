@@ -39,19 +39,17 @@ it('stores the site columns and settings', function () {
 });
 
 it('identifies the site from the domain and switches to its database', function () {
-    $this->createSite('finance');
-    $this->createSite('gaming');
+    $this->withoutVite();
+    $this->createSite('finance', ['name' => 'Finance Daily']);
+    $this->createSite('gaming', ['name' => 'Gaming Hub']);
 
-    $this->get('http://finance.mediaverse.localhost/')
-        ->assertOk()
-        ->assertJson([
-            'site' => 'finance',
-            'database' => config('tenancy.database.prefix').'finance',
-        ]);
+    $this->get('http://finance.mediaverse.localhost/')->assertOk()->assertSee('Finance Daily');
+    expect(tenant('id'))->toBe('finance')
+        ->and(DB::connection()->getDatabaseName())->toBe(config('tenancy.database.prefix').'finance');
+    tenancy()->end();
 
-    $this->get('http://gaming.mediaverse.localhost/')
-        ->assertOk()
-        ->assertJson(['site' => 'gaming']);
+    $this->get('http://gaming.mediaverse.localhost/')->assertOk()->assertSee('Gaming Hub')->assertDontSee('Finance Daily');
+    expect(tenant('id'))->toBe('gaming');
 });
 
 it('returns 404 for a domain that belongs to no site', function () {
