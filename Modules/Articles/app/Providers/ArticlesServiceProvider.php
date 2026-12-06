@@ -22,7 +22,10 @@ class ArticlesServiceProvider extends ModuleServiceProvider
      *
      * @var string[]
      */
-    // protected array $commands = [];
+    protected array $commands = [
+        \Modules\Articles\Console\PublishScheduledArticlesCommand::class,
+        \Modules\Articles\Console\SeedDefaultCategoriesCommand::class,
+    ];
 
     /**
      * Repository bindings: interface => implementation.
@@ -57,8 +60,8 @@ class ArticlesServiceProvider extends ModuleServiceProvider
      * 
      * @param $schedule
      */
-    // protected function configureSchedules(Schedule $schedule): void
-    // {
-    //     $schedule->command('inspire')->hourly();
-    // }
+    protected function configureSchedules(Schedule $schedule): void
+    {
+        $schedule->command('articles:publish-scheduled')->everyMinute()->withoutOverlapping();
+    }
 }

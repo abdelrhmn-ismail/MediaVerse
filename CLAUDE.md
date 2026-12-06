@@ -23,6 +23,8 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - Git remote: `git@github.com:abdelrhmn-ismail/MediaVerse.git`. `main` is the default branch; each phase is built on a `phase-N-...` branch.
 
 ## Architecture decisions so far
+- Article URL: `/{category path}/{slug}` (e.g. `/crypto/bitcoin/btc-tops-100k`); slugs are unique per site, so old URLs can be redirected if the category changes.
+- Admin: site content screens use `RequiresSelectedSite`; the selected site is in the session (`Modules\Sites\Services\SiteContext`).
 - `App\Models\Tenant` = a site. Real columns: `id` (slug, e.g. `finance`, no UUIDs), `name`, `theme`, `niche`, `status` (active/draft/maintenance). Everything else (e.g. `settings`) goes to the `data` JSON column.
 - Site databases are named `{TENANT_DB_PREFIX}{id}` (`mv_tenant_finance`). Created and migrated automatically on `TenantCreated` (see `app/Providers/TenancyServiceProvider.php`).
 - Cache, sessions and queued jobs always use the central `mysql` connection (`DB_CACHE_CONNECTION`, `SESSION_CONNECTION`, `DB_QUEUE_CONNECTION`).
@@ -36,7 +38,8 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 0: environment (PHP 8.4 + intl default, Node 22, MySQL user/databases)
 - [x] Phase 1: tenancy + modules + Filament installed, 7 tests passing (merged into `main`)
 - [ ] Phase 2: Core, Sites, Admins modules + Filament panel (branch `phase-2-admin-and-sites`). Modules, service/repository layer and Filament screens written; 15/19 module tests pass, 4 still failing (not investigated yet, postponed by the owner)
-- [ ] Phase 3–10: see docs/phases/
+- [ ] Phase 3 (branch `phase-3-content`, built on phase 2): site switcher, site settings in site DB, Seo / Authors / Articles modules done, finance seeded; waiting for the owner to try it
+- [ ] Phase 4–10: see docs/phases/
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 

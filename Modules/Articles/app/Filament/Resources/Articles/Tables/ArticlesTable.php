@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Articles\Filament\Resources\Articles\Tables;
+
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Modules\Articles\Enums\ArticleStatus;
+use Modules\Articles\Models\Article;
+use Modules\Articles\Services\ArticleService;
+use Modules\Core\Support\SiteMedia;
+
+class ArticlesTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['category.parent', 'author']))
+            ->columns([
+                ImageColumn::make('featured_image')->label('')->disk(SiteMedia::DISK)->imageWidth(72)->imageHeight(48),
+
+                TextColumn::make('title')
+                    ->searchable()
+                    ->sortable()
+                    ->wrap()
+                    ->lineClamp(2)
+                    ->description(fn (Article $record) => $record->category?->fullName()),
+
+                TextColumn::make('status')->badge()->sortable(),
+
+                TextColumn::make('author.name')->label('Author')->toggleable(),
+
+                TextColumn::make('published_at')
+                    ->label('Published')
+                    ->dateTime('M j, Y H:i')
+                    ->sortable()
+                    ->placeholder('—'),
+
+                TextColumn::make('views_count')->label('Views')->numeric()->sortable()->toggleable(),
+
+                IconColumn::make('is_featured')->label('Featured')->boolean()->toggleable(),
+                IconColumn::make('is_breaking')->label('Breaking')->boolean()->toggleable(isToggledHiddenByDefault: true),
+
+                TextColumn::make('updated_at')->label('Updated')->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->defaultSort('created_at', 'desc')
+            ->filters([
+                SelectFilter::make('status')->options(ArticleStatus::class)->multiple(),
+                SelectFilter::make('category_id')->label('Category')->relationship('category', 'name')->searchable()->preload(),
+                SelectFilter::make('author_id')->label('Author')->relationship('author', 'name')->searchable()->preload(),
+                TernaryFilter::make('is_featured')->label('Featured'),
+                TernaryFilter::make('is_breaking')->label('Breaking'),
+                TrashedFilter::make(),
+            ])
+            ->recordActions([
+                ActionGroup::make([
+                    EditAction::make(),
+
+                    Action::make('view')
+                        ->label('View on site')
+                        ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                        ->url(fn (Article $record) => tenant()?->url($record->path()))
+                        ->openUrlInNewTab()
+                        ->visible(fn (Article $record) => $record->isLive() && ! $record->trashed()),
+
+                    Action::make('publish')
+                        ->icon(Heroicon::OutlinedCheckCircle)
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->visible(fn (Article $record) => ! $record->trashed() && in_array($record->status, [ArticleStatus::Draft, ArticleStatus::Archived], true))
+                        ->action(fn (Article $record) => app(ArticleService::class)->publish($record, auth()->id())),
+
+                    Action::make('unpublish')
+                        ->label('Move to drafts')
+                        ->icon(Heroicon::OutlinedPencilSquare)
+                        ->requiresConfirmation()
+                        ->visible(fn (Article $record) => ! $record->trashed() && in_array($record->status, [ArticleStatus::Published, ArticleStatus::Scheduled], true))
+                        ->action(fn (Article $record) => app(ArticleService::class)->unpublish($record, auth()->id())),
+
+                    DeleteAction::make()->label('Move to trash')->using(fn (Article $record) => app(ArticleService::class)->delete($record)),
+                    RestoreAction::make()->using(fn (Article $record) => app(ArticleService::class)->restore($record)),
+                    ForceDeleteAction::make()->using(fn (Article $record) => app(ArticleService::class)->forceDelete($record)),
+                ]),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('publish')
+                        ->icon(Heroicon::OutlinedCheckCircle)
+                        ->requiresConfirmation()
+                        ->action(fn (Collection $records) => self::eachArticle($records, fn (ArticleService $s, Article $a) => $s->publish($a, auth()->id()), 'published')),
+
+                    BulkAction::make('archive')
+                        ->icon(Heroicon::OutlinedArchiveBox)
+                        ->requiresConfirmation()
+                        ->action(fn (Collection $records) => self::eachArticle($records, fn (ArticleService $s, Article $a) => $s->archive($a, auth()->id()), 'archived')),
+
+                    BulkAction::make('trash')
+                        ->label('Move to trash')
+                        ->icon(Heroicon::OutlinedTrash)
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->action(fn (Collection $records) => self::eachArticle($records, fn (ArticleService $s, Article $a) => $s->delete($a), 'moved to trash')),
+                ]),
+            ]);
+    }
+
+    protected static function eachArticle(Collection $records, callable $callback, string $done): void
+    {
+        $service = app(ArticleService::class);
+
+        $records->each(fn (Article $article) => $callback($service, $article));
+
+        Notification::make()->success()->title($records->count().' articles '.$done)->send();
+    }
+}

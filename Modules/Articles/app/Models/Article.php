@@ -71,6 +71,14 @@ class Article extends Model
         return $query->where('status', ArticleStatus::Published)->where('published_at', '<=', now());
     }
 
+    /**
+     * URL path on the site: "{category path}/{slug}", e.g. "crypto/bitcoin/btc-tops-100k".
+     */
+    public function path(): string
+    {
+        return $this->category->path().'/'.$this->slug;
+    }
+
     public function isLive(): bool
     {
         return $this->status === ArticleStatus::Published && $this->published_at?->isPast();

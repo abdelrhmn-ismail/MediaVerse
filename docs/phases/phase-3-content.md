@@ -30,10 +30,12 @@ Every site database has exactly the same tables. They come from the modules' `da
 - [x] Site switcher (dropdown, persistent middleware, `RequiresSelectedSite`)
 - [x] Media storage under `sites/{site_id}/`
 - [x] Site settings moved into the site database + Site settings page
-- [ ] Seo module
-- [ ] Articles module
-- [ ] Authors module
-- [ ] Default content per niche
+- [x] Seo module: `seo_meta`, SeoService, SeoAnalyzer, SeoFields (Google preview + checklist + score)
+- [x] Authors module
+- [x] Articles module: categories (2 levels), tags, articles, services, Filament screens, `articles:publish-scheduled` (every minute)
+- [x] Default categories per niche (on site creation + `articles:seed-defaults`); finance seeded
+- [x] Article flow tests (6 passing)
+- [ ] Try it in the browser and polish what you want changed
 
 ## Done when
 - In the admin you pick **Finance**, create an article in *Crypto › Bitcoin* with an image, tags, an author and full SEO, publish it, and it is stored only in the finance database.

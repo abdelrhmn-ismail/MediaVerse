@@ -93,6 +93,16 @@ class CategoryService
         return $count;
     }
 
+    /**
+     * Default categories of a niche (config articles.default_categories), on an empty site.
+     */
+    public function seedDefaultsForNiche(?\Modules\Core\Enums\SiteNiche $niche): int
+    {
+        $tree = $niche ? config('articles.default_categories.'.$niche->value, []) : [];
+
+        return $tree === [] ? 0 : $this->seedDefaults($tree);
+    }
+
     public function uniqueSlug(string $text, ?int $exceptId = null): string
     {
         return Slugger::unique($text, fn (string $slug) => $this->categories->slugExists($slug, $exceptId));
