@@ -1,58 +1,163 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MediaVerse
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+One Laravel codebase that runs several English news sites (Finance, Gaming, General News).
+Each site has its own database, its own domain and its own theme. All sites are managed from one Filament admin panel.
 
-## About Laravel
+- **Rules for all code** (Service + Repository, theme structure): [AGENTS.md](AGENTS.md)
+- **Full plan:** [docs/PLAN.md](docs/PLAN.md)
+- **Build phases and progress:** [docs/phases/](docs/phases/README.md)
+- **Theme data contract** (what every page view receives): [resources/themes/README.md](resources/themes/README.md)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Laravel 13 · PHP 8.4 · MySQL 8 · `stancl/tenancy` v3 (one database per site, sites found by domain) · `nwidart/laravel-modules` (feature code in `Modules/`) · Filament v5 (admin panel only) · plain Blade + Tailwind 4 + Vite for the public sites · Pest on real MySQL.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Setup (local)
 
-## Learning Laravel
+You need PHP 8.4 with `intl` and `pdo_mysql`, Composer, Node 22 and MySQL 8.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Install the packages**
+   ```bash
+   composer install
+   npm install
+   cp .env.example .env
+   php artisan key:generate
+   ```
+2. **Create a MySQL user** that can create databases. Each site gets its own database, `mv_tenant_{site}`.
+   ```sql
+   CREATE USER 'mediaverse'@'localhost' IDENTIFIED BY 'secret';
+   GRANT ALL ON `mediaverse\_%`.* TO 'mediaverse'@'localhost';
+   GRANT ALL ON `mv\_%`.* TO 'mediaverse'@'localhost';
+   CREATE DATABASE mediaverse_central;
+   ```
+   Put the password in `.env` (`DB_PASSWORD`).
+3. **Migrate the central database and set up the demo**
+   ```bash
+   php artisan migrate
+   php artisan mediaverse:demo
+   ```
+4. **Run it**
+   ```bash
+   npm run build          # or `npm run dev` while working on themes
+   php artisan serve --port=8010
+   ```
+   `*.localhost` always points to your own machine, so you don't need to edit the hosts file.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   | What | URL |
+   |---|---|
+   | Admin panel | http://admin.mediaverse.localhost:8010/admin |
+   | Finance site | http://finance.mediaverse.localhost:8010 |
+   | Gaming site | http://gaming.mediaverse.localhost:8010 |
+   | News site | http://news.mediaverse.localhost:8010 |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+5. **Background tasks.** Some work runs on a schedule: publishing scheduled articles, hourly analytics roll-ups, pruning old data and updating the GeoIP database.
+   - Locally, keep `php artisan schedule:work` running.
+   - In production, add one cron line: `* * * * * php artisan schedule:run`.
 
-## Agentic Development
+6. **Visitor countries (optional)**
+   ```bash
+   php artisan analytics:update-geoip
+   ```
+   This downloads the free DB-IP country/city database to `storage/app/geoip/`.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## The demo command
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan mediaverse:demo
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+It creates the finance, gaming and news sites. Each one gets:
+- its own database
+- the niche's default categories
+- 40 demo articles, with authors, tags and cover images
+- 14 days of fake visitor traffic
 
-## Contributing
+It also creates a Super Admin and prints the login: `admin@mediaverse.localhost` with a random password.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Running it again keeps the existing sites and the admin as they are. Options:
 
-## Code of Conduct
+| Option | Meaning |
+|---|---|
+| `--fresh` | Delete the three demo sites (and their databases) first, then build them again |
+| `--articles=40` | Demo articles per site |
+| `--traffic-days=14` | Days of fake traffic per site (`0` = none) |
+| `--domain=mediaverse.localhost` | Base domain; sites get `finance.<domain>`, ... |
+| `--email=` / `--password=` | Super Admin login |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The demo command refuses to run in production.
 
-## Security Vulnerabilities
+## Other commands
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Command | What it does |
+|---|---|
+| `php artisan mediaverse:admin` | Create a Super Admin (asks for name, email and password) |
+| `php artisan articles:demo {site} --count=40` | Add demo articles to one site |
+| `php artisan analytics:demo {site} --days=30` | Add fake visitor traffic to one site |
+| `php artisan articles:seed-defaults {site?}` | Create the niche's default categories on sites that have none |
+| `php artisan articles:publish-scheduled` | Publish scheduled articles that are due (every minute) |
+| `php artisan analytics:rollup` | Build the daily analytics totals (hourly) |
+| `php artisan seo:rescore` | Recalculate the SEO score of every article |
+| `php artisan tenants:migrate` | Run new site migrations on every site database |
 
-## License
+## Tests
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php vendor/bin/pest                       # everything (slow: each test creates real MySQL databases)
+php vendor/bin/pest Modules/Articles      # one module
+```
+
+Tests use `mediaverse_testing` and site databases prefixed with `mv_test_tenant_` (see `phpunit.xml`). Create the database once:
+
+```sql
+CREATE DATABASE mediaverse_testing;
+```
+
+## How it is put together
+
+- **Central database** (`mediaverse_central`): sites, their domains, admin users, cross-site analytics totals, cache, sessions and jobs.
+- **Each site's database** (`mv_tenant_{id}`): categories, articles, tags, authors, SEO data, site settings and that site's analytics.
+  - Every site database has exactly the same tables.
+  - Site tables are created only by migrations in `Modules/*/database/migrations/tenant/`.
+- **Requests.**
+  - A request to a site domain switches to that site's database (`routes/tenant.php`, `site` middleware group).
+  - The admin panel works on the site chosen in the site switcher.
+- **Modules** in `Modules/`: Core, Sites, Admins, Articles, Authors, Seo, Analytics, Activity.
+  - Each module has its services, repositories, admin screens, routes and tests.
+  - Controllers and admin screens call services, and only repositories query the database ([AGENTS.md](AGENTS.md)).
+- **Caching.**
+  - What the home page shows, "most read", sitemaps and RSS feeds are cached per site (`Modules\Core\Support\ContentCache`).
+  - The cache is rebuilt as soon as an article, category, tag, author or SEO setting is saved.
+
+## Adding a new site
+
+1. In the admin panel, go to **Sites → New site**.
+2. Fill in:
+   - **id**: a short slug, which also names the database (e.g. `tech` → `mv_tenant_tech`).
+   - **name**
+   - **niche**
+   - **theme**
+   - **domain(s)**: e.g. `tech.mediaverse.localhost` locally, or the real domain in production.
+3. Save. The site's database is created and migrated, and the niche's default categories are added.
+4. Pick the site in the site switcher (top bar) and set its branding, SEO and content.
+
+From code, use `Modules\Sites\Services\SiteService::create()`.
+
+## Adding a new theme
+
+1. Create `resources/themes/{name}/` with the same folders as the other themes: `views/layouts`, `views/partials`, `views/components`, `views/sections`, `views/pages`, `css/app.css`, `js/app.js`.
+   - Start by copying the closest theme.
+   - Any view you leave out falls back to `resources/themes/base`.
+2. Use only the data described in [resources/themes/README.md](resources/themes/README.md).
+   - Every theme receives the same data.
+   - No queries or logic in the views.
+3. Run `npm run build`. Vite picks up every theme folder by itself.
+4. The theme now appears in the site form's **Theme** list. Choose it for a site.
+
+## Production notes
+
+- Point each site's domain at the app and add it to the site in the admin panel.
+- Put the admin domain in `CENTRAL_DOMAINS`.
+- Set `APP_ENV=production` and `APP_DEBUG=false`. The demo commands then refuse to run.
+- Run `php artisan migrate --force` and `php artisan tenants:migrate --force` on each deploy.
+- Run the scheduler (cron, see above).
+- In `app/Providers/TenancyServiceProvider.php`, consider queueing site creation (`shouldBeQueued(true)`) and running a queue worker.
