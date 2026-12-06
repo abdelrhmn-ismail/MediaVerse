@@ -7,6 +7,7 @@ Each site has its own database, its own domain and its own theme. All sites are 
 - **Full plan:** [docs/PLAN.md](docs/PLAN.md)
 - **Build phases and progress:** [docs/phases/](docs/phases/README.md)
 - **Theme data contract** (what every page view receives): [resources/themes/README.md](resources/themes/README.md)
+- **Deploying to a server** (Nginx, SSL, workers, backups): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ## Stack
 
@@ -154,6 +155,9 @@ From code, use `Modules\Sites\Services\SiteService::create()`.
 4. The theme now appears in the site form's **Theme** list. Choose it for a site.
 
 ## Production notes
+
+Full guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short:
+
 
 - Point each site's domain at the app and add it to the site in the admin panel.
 - Put the admin domain in `CENTRAL_DOMAINS`.
