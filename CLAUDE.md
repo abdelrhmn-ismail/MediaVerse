@@ -29,9 +29,11 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - Filament's built-in tenancy is single-database, so it is **not** used. The admin gets a custom site switcher that calls `tenancy()->initialize()` from the session (phase 4).
 
 ## Progress
-- [x] Phase 0: environment, Laravel 13 project, plan, GitHub repo
+- [ ] Phase 0: environment. Project, plan, GitHub and Node 22 done; **still open:** php8.4-intl, PHP 8.4 as default, MySQL credentials (see docs/phases/phase-0-environment.md)
 - [ ] Phase 1: tenancy + modules configured and tests written (branch `phase-1-foundation`). **Still open:** MySQL credentials in `.env` and running the tests; installing Filament (needs `php8.4-intl`, which is not installed yet)
 - [ ] Phase 2: Core, Sites, Admins modules + Filament panel
-- [ ] Phase 3–10: see docs/PLAN.md section 8
+- [ ] Phase 3–10: see docs/phases/
+
+Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 
 Open questions for the owner: site brand names, production domains, editor roles, comments, phase-2 items (PLAN.md section 9).

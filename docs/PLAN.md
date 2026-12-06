@@ -203,6 +203,8 @@ Article body editing uses Filament's RichEditor with image uploads into the site
 
 ## 8. Build phases
 
+Step-by-step checklist for each phase: [docs/phases/](phases/README.md).
+
 | # | Phase | Result you can check |
 |---|---|---|
 | 0 | Environment: intl, PHP 8.4 default, Node 22, MySQL DB + user, `.env` | `php artisan about` runs clean |
