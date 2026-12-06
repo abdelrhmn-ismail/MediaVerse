@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Analytics\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Routing\Router;
 use Modules\Analytics\Http\Middleware\TrackPageView;
 use Modules\Analytics\Services\TrackingContext;
 use Nwidart\Modules\Support\ModuleServiceProvider;
@@ -57,7 +56,8 @@ class AnalyticsServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         // Every public site page goes through the "site" middleware group (bootstrap/app.php).
-        $this->app->make(Router::class)->pushMiddlewareToGroup('site', TrackPageView::class);
+        // (through the HTTP kernel: it re-syncs its groups to the router and would drop a router-only push).
+        $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->appendMiddlewareToGroup('site', TrackPageView::class);
     }
 
     protected function configureSchedules(Schedule $schedule): void

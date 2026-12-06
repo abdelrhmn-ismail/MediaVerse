@@ -30,6 +30,7 @@ return [
         // Stancl's CacheTenancyBootstrapper needs a store with tags (Redis/Memcached).
         // This one prefixes keys instead, so the database cache store works.
         App\Tenancy\Bootstrappers\CachePrefixBootstrapper::class,
+        Modules\Core\Tenancy\ThemeBootstrapper::class,
         Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper::class,
         Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper::class,
         // Stancl\Tenancy\Bootstrappers\RedisTenancyBootstrapper::class, // Note: phpredis is needed
@@ -103,7 +104,8 @@ return [
         'suffix_base' => 'tenant',
         'disks' => [
             'local',
-            'public',
+            // Not 'public': site files already live under sites/{site_id}/ on the shared
+            // public disk (Modules\Core\Support\SiteMedia), served by the one /storage link.
             // 's3',
         ],
 
@@ -115,7 +117,6 @@ return [
         'root_override' => [
             // Disks whose roots should be overridden after storage_path() is suffixed.
             'local' => '%storage_path%/app/',
-            'public' => '%storage_path%/app/public/',
         ],
 
         /**
@@ -136,7 +137,8 @@ return [
          * disable asset() helper tenancy and explicitly use tenant_asset() calls in places
          * where you want to use tenant-specific assets (product images, avatars, etc).
          */
-        'asset_helper_tenancy' => true,
+        // Off: theme assets (Vite builds) are global, not per site.
+        'asset_helper_tenancy' => false,
     ],
 
     /**
