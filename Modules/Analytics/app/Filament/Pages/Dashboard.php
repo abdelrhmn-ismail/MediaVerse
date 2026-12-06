@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Analytics\Filament\Pages;
+
+use Filament\Panel;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Modules\Analytics\Filament\Widgets\AllSitesStatsWidget;
+use Modules\Analytics\Filament\Widgets\AllSitesTrafficChart;
+use Modules\Analytics\Filament\Widgets\DevicesChart;
+use Modules\Analytics\Filament\Widgets\RealtimeWidget;
+use Modules\Analytics\Filament\Widgets\SitesComparisonWidget;
+use Modules\Analytics\Filament\Widgets\SiteStatsWidget;
+use Modules\Analytics\Filament\Widgets\SiteTrafficChart;
+use Modules\Analytics\Filament\Widgets\SourcesChart;
+use Modules\Analytics\Filament\Widgets\TopListWidget;
+use UnitEnum;
+
+/**
+ * Admin home. "All sites": platform totals and sites compared.
+ * One site selected: that site's overview.
+ */
+class Dashboard extends AnalyticsPage
+{
+    protected static string|UnitEnum|null $navigationGroup = null;
+
+    protected static ?int $navigationSort = -2;
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
+
+    public static function getRoutePath(Panel $panel): string
+    {
+        return '/';
+    }
+
+    public function getTitle(): string|Htmlable
+    {
+        return tenancy()->initialized ? tenant('name').' — overview' : 'All sites';
+    }
+
+    public function getWidgets(): array
+    {
+        if (! tenancy()->initialized) {
+            return [AllSitesStatsWidget::class, AllSitesTrafficChart::class, SitesComparisonWidget::class];
+        }
+
+        return [
+            SiteStatsWidget::class,
+            RealtimeWidget::class,
+            SiteTrafficChart::class,
+            SourcesChart::class,
+            DevicesChart::class,
+            TopListWidget::make(['heading' => 'Top pages', 'dimension' => 'page', 'metric' => 'page_views']),
+            TopListWidget::make(['heading' => 'Top referrers', 'dimension' => 'referrer_host']),
+        ];
+    }
+}

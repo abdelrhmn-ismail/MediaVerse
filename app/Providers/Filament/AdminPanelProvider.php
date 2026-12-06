@@ -6,11 +6,9 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -36,18 +34,13 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Indigo,
                 'gray' => Color::Slate,
             ])
-            ->navigationGroups(['Content', 'Site', 'Platform'])
+            ->navigationGroups(['Content', 'Analytics', 'Site', 'Platform'])
             ->sidebarCollapsibleOnDesktop()
             // Every module's app/Filament/{Resources,Pages,Widgets} is registered automatically.
             ->plugin(ModulesPlugin::make())
             // "All sites / one site" dropdown; starts the selected site's tenancy on every request.
             ->plugin(SiteSwitcherPlugin::make())
-            ->pages([
-                Dashboard::class,
-            ])
-            ->widgets([
-                AccountWidget::class,
-            ])
+            // The home dashboard is Modules\Analytics\Filament\Pages\Dashboard (registered by ModulesPlugin).
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
