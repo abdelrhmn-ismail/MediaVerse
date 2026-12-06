@@ -12,11 +12,11 @@
 - [x] 6. Install `nwidart/laravel-modules` + composer merge plugin; turn off per-module views/assets
 - [x] 7. Switch tests to Pest; write tenancy tests (`tests/Feature/TenancyTest.php`)
 - [x] 8. `CLAUDE.md` with project context; push the branch
-- [ ] 9. Create databases `mediaverse_central` and `mediaverse_testing`, run `php8.4 artisan migrate` *(needs the MySQL password from Phase 0)*
-- [ ] 10. Run `php8.4 vendor/bin/pest`, fix anything that fails
-- [ ] 11. Install Filament v5 *(needs `php8.4-intl` from Phase 0)*
-- [ ] 12. Manual check: create a `finance` site in tinker, open `http://finance.mediaverse.localhost:8000`
-- [ ] 13. Merge into `main`
+- [x] 9. Create databases `mediaverse_central` and `mediaverse_testing`, run `php8.4 artisan migrate` 
+- [x] 10. Run the tests, fix what failed (string site ids, test DB cleanup, 404 for unknown domains)
+- [x] 11. Install Filament v5 — panel limited to the central domain
+- [x] 12. Manual check: create a `finance` site in tinker, open `http://finance.mediaverse.localhost:8010`
+- [x] 13. Merge into `main`
 
 ## Done when
 - All Pest tests pass

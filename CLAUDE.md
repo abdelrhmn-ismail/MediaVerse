@@ -13,9 +13,10 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - Tests: Pest 5 on real MySQL (`mediaverse_testing`, site DBs prefixed `mv_test_tenant_`)
 
 ## Local environment (important)
-- The system `php` is **7.4**. Always run `php8.4 artisan ...`, `php8.4 vendor/bin/pest`, and `composer` (the wrapper `~/.local/bin/composer` already uses php8.4).
+- `php` is 8.4 (set with update-alternatives; `php8.4` also works). Composer is the wrapper `~/.local/bin/composer`. Run tests with `php vendor/bin/pest` (the full suite takes ~3 min: each test creates real MySQL databases).
+- MySQL user `mediaverse` (password in `.env`) has rights only on databases named `mediaverse_*` and `mv_*`.
 - Node 22 is installed with nvm, which is not loaded in non-interactive shells: run `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"` before `npm`.
-- Central domain: `admin.mediaverse.localhost`. Sites: `{id}.mediaverse.localhost` (`*.localhost` resolves to 127.0.0.1, no hosts file needed). Run with `php8.4 artisan serve` and open `http://finance.mediaverse.localhost:8000`.
+- Central domain: `admin.mediaverse.localhost`. Sites: `{id}.mediaverse.localhost` (`*.localhost` resolves to 127.0.0.1, no hosts file needed). Run with `php artisan serve --port=8010` and open `http://finance.mediaverse.localhost:8010` / `http://admin.mediaverse.localhost:8010/admin`. **Port 8000 is used by another project (Kyan/LMS) — do not stop it.**
 - Git remote: `git@github.com:abdelrhmn-ismail/MediaVerse.git`. `main` is the default branch; each phase is built on a `phase-N-...` branch.
 
 ## Architecture decisions so far
@@ -29,8 +30,8 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - Filament's built-in tenancy is single-database, so it is **not** used. The admin gets a custom site switcher that calls `tenancy()->initialize()` from the session (phase 4).
 
 ## Progress
-- [ ] Phase 0: environment. Project, plan, GitHub and Node 22 done; **still open:** php8.4-intl, PHP 8.4 as default, MySQL credentials (see docs/phases/phase-0-environment.md)
-- [ ] Phase 1: tenancy + modules configured and tests written (branch `phase-1-foundation`). **Still open:** MySQL credentials in `.env` and running the tests; installing Filament (needs `php8.4-intl`, which is not installed yet)
+- [x] Phase 0: environment (PHP 8.4 + intl default, Node 22, MySQL user/databases)
+- [x] Phase 1: tenancy + modules + Filament installed, 7 tests passing (merged into `main`)
 - [ ] Phase 2: Core, Sites, Admins modules + Filament panel
 - [ ] Phase 3–10: see docs/phases/
 

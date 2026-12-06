@@ -55,10 +55,8 @@ it('identifies the site from the domain and switches to its database', function 
 });
 
 it('returns 404 for a domain that belongs to no site', function () {
-    $this->withoutExceptionHandling();
-
-    $this->get('http://unknown.mediaverse.localhost/');
-})->throws(Stancl\Tenancy\Exceptions\TenantCouldNotBeIdentifiedOnDomainException::class);
+    $this->get('http://unknown.mediaverse.localhost/')->assertNotFound();
+});
 
 it('sends the central domain to the admin panel', function () {
     $this->get('http://admin.mediaverse.localhost/')
@@ -81,4 +79,11 @@ it('keeps each site cache separate', function () {
 
     tenancy()->end();
     expect(Cache::get('homepage'))->toBeNull();
+});
+
+it('serves the admin panel only on the central domain', function () {
+    $this->createSite('finance');
+
+    $this->get('http://admin.mediaverse.localhost/admin/login')->assertOk();
+    $this->get('http://finance.mediaverse.localhost/admin/login')->assertNotFound();
 });

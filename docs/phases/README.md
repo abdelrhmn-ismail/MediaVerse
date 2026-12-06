@@ -4,8 +4,8 @@ Work goes one phase at a time. Each phase has its own branch (`phase-N-name`), a
 
 | # | Phase | Status |
 |---|---|---|
-| 0 | [Environment](phase-0-environment.md) | 🟡 Waiting on you: intl, PHP default, MySQL password |
-| 1 | [Foundation: tenancy + modules](phase-1-foundation.md) | 🟡 Code done, tests not run yet |
+| 0 | [Environment](phase-0-environment.md) | ✅ Done |
+| 1 | [Foundation: tenancy + modules](phase-1-foundation.md) | ✅ Done |
 | 2 | [Core, Sites, Admins + Filament panel](phase-2-admin-and-sites.md) | ⚪ Not started |
 | 3 | [Content modules](phase-3-content.md) | ⚪ Not started |
 | 4 | [Site switcher in the admin](phase-4-site-switcher.md) | ⚪ Not started |

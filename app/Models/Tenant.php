@@ -30,6 +30,17 @@ class Tenant extends BaseTenant implements TenantWithDatabase
 
     public const STATUS_MAINTENANCE = 'maintenance';
 
+    protected $keyType = 'string';
+
+    /**
+     * Ids are slugs given on create. Stancl treats a null id_generator as
+     * "auto-increment", so this has to be switched off explicitly.
+     */
+    public function getIncrementing(): bool
+    {
+        return false;
+    }
+
     /**
      * Real columns on the tenants table. Any other attribute is stored in the `data` JSON column.
      */

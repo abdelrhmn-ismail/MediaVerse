@@ -103,6 +103,9 @@ class TenancyServiceProvider extends ServiceProvider
         $this->mapRoutes();
 
         $this->makeTenancyMiddlewareHighestPriority();
+
+        // A domain that belongs to no site is a plain 404, not a server error.
+        Middleware\InitializeTenancyByDomain::$onFail = static fn () => abort(404);
     }
 
     protected function bootEvents()

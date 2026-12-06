@@ -8,10 +8,10 @@
 - [x] 3. Write the plan (`docs/PLAN.md`)
 - [x] 4. Create the git repo and push to GitHub (`main`)
 - [x] 5. Install Node 22 with nvm
-- [ ] 6. **(you, sudo)** `sudo apt install php8.4-intl php8.4-sqlite3`
-- [ ] 7. **(you, sudo)** `sudo update-alternatives --set php /usr/bin/php8.4`
-- [ ] 8. **(you)** Add nvm to `~/.bashrc` so `node` is v22 in your terminal
-- [ ] 9. **(you)** Put a MySQL user that can `CREATE DATABASE` in `.env` (`DB_USERNAME` / `DB_PASSWORD`)
+- [x] 6. `sudo apt install php8.4-intl php8.4-sqlite3`
+- [x] 7. `sudo update-alternatives --set php /usr/bin/php8.4`
+- [ ] 8. **(you)** Add nvm to `~/.bashrc` so `node` is v22 in your terminal (optional; scripts load nvm themselves)
+- [x] 9. MySQL user `mediaverse` (rights on `mediaverse_*` and `mv_*` only), databases `mediaverse_central` and `mediaverse_testing`, credentials in `.env`
 
 ## Done when
 - `php -v` shows 8.4 and `php -m` lists `intl`
