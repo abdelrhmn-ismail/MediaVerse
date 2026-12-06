@@ -34,7 +34,7 @@ Every site database has exactly the same tables. They come from the modules' `da
 - [x] Authors module
 - [x] Articles module: categories (2 levels), tags, articles, services, Filament screens, `articles:publish-scheduled` (every minute)
 - [x] Default categories per niche (on site creation + `articles:seed-defaults`); finance seeded
-- [x] Article flow tests (6 passing)
+- [x] Article flow tests (6 passing); full suite green, merged into `main` on 2026-12-06
 - [ ] Try it in the browser and polish what you want changed
 
 ## Done when

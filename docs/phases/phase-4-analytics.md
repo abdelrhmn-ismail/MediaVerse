@@ -31,14 +31,20 @@ Replaces the old Phase 7 (analytics now comes right after the content).
 - [x] 4. JS beacon for engaged time and scroll depth (`POST /_mv/beacon`, `resources/themes/base/js/analytics.js` + `<x-theme::analytics-beacon />`)
 - [x] 5. `analytics:rollup` (hourly) and `analytics:prune` (daily; raw data older than `ANALYTICS_RETENTION_DAYS`, default 400) — scheduled in the module provider
 - [x] 6. `analytics:update-geoip` (monthly) downloading the DB-IP City Lite database (CC BY 4.0: the admin must show "IP Geolocation by DB-IP" with a link)
-- [ ] 7. **Analytics section in the admin** (an "Analytics" navigation group with its own pages, not just widgets on the home dashboard), all with a period filter and comparison with the previous period:
+- [x] 7. **Analytics section in the admin** (an "Analytics" navigation group with its own pages, not just widgets on the home dashboard), all with a period filter and comparison with the previous period:
    - **Overview**: KPI cards with trends and sparklines, traffic chart, sources and devices split
    - **Realtime**: visitors on the site now, active pages, latest visits feed (source, device, country), auto-refresh
    - **Acquisition**: source types, referrers, search engines, social networks, UTM sources / campaigns
    - **Audience**: countries and cities, devices / OS / browsers / screen sizes, languages, new vs returning
    - **Content**: top pages, top articles, categories and authors, landing and exit pages, engaged time and scroll depth per page
-- [ ] 8. **All sites** view (when "All sites" is selected): totals and trends, one line per site, a site comparison table (views, visitors, bounce, engaged time, articles published, change vs previous period)
-- [ ] 9. Tests: classification of sources and devices, sessions, roll-up math, isolation between sites
+- [x] 8. **All sites** view (when "All sites" is selected): totals and trends, one line per site, a site comparison table (views, visitors, bounce, engaged time, articles published, change vs previous period)
+- [ ] 9. Tests (written by a parallel agent, run in progress): classification of sources and devices, sessions, roll-up math, isolation between sites
+
+### What was built (step 7–8)
+- Admin home = `Modules\Analytics\Filament\Pages\Dashboard`: "All sites" shows platform KPIs, page views per site, sites comparison; one site shows its KPIs, realtime box, traffic, sources, devices, top pages/referrers.
+- "Analytics" group (site selected): Realtime (refreshes every 15 s, latest visits feed), Acquisition, Audience, Content. Period filter (today → 12 months), "Refresh numbers" action.
+- `php artisan analytics:demo {site}` fills a site with fake traffic to try the screens.
+- Verified end to end on finance (phase 5 pages): a visit from Google on an iPhone is recorded as search/Google/smartphone with the article linked; the beacon saves engaged time and scroll depth; `articles.views_count` goes up.
 
 ## How it works
 - Public site routes use the `site` middleware group (`bootstrap/app.php`: web + tenancy by domain). The Analytics module pushes `TrackPageView` into it, so every HTML page of every site is tracked; front controllers say what the page is with `TrackingContext::set()`.

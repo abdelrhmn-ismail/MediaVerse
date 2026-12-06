@@ -40,10 +40,11 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 ## Progress
 - [x] Phase 0: environment (PHP 8.4 + intl default, Node 22, MySQL user/databases)
 - [x] Phase 1: tenancy + modules + Filament installed, 7 tests passing (merged into `main`)
-- [ ] Phase 2: Core, Sites, Admins modules + Filament panel (branch `phase-2-admin-and-sites`). Fix for the 4 failing Sites tests is committed; full verification run in progress. Merge into `main` once green
-- [x] Phase 3 (branch `phase-3-content`, built on phase 2): site switcher, site settings in site DB, Seo / Authors / Articles modules, finance seeded. Not merged yet (waits for the phase 2 test run)
-- [ ] Phase 4 (branch `phase-4-analytics`, built on phase 3): tracking pipeline, beacon, roll-ups, GeoIP done; admin analytics section in progress
-- [ ] Phase 5–10: see docs/phases/ (phase 7 = advanced admin panel)
+- [x] Phase 2: Core, Sites, Admins modules + Filament panel. Full suite green (32 tests), merged into `main`
+- [x] Phase 3: site switcher, site settings in site DB, Seo / Authors / Articles modules. Merged into `main`
+- [ ] Phase 4 (branch `phase-4-analytics`, pushed): tracking, beacon, roll-ups, GeoIP, admin analytics section done; module tests being finished
+- [ ] Phase 5 (branch `phase-5-theme-system`, built on phase 4): ThemeManager, base theme, public routes/controllers, demo content (`articles:demo`) in progress
+- [ ] Phase 6–10: see docs/phases/ (phase 7 = advanced admin panel)
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 

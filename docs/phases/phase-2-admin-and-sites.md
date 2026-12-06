@@ -22,7 +22,7 @@
 - [x] Admins module: role, admin users screen, `AdminUserService` + repository, `mediaverse:admin`
 - [x] Sites module: `SiteResource`, `SiteService` + repository
 - [x] Project rules in `AGENTS.md` (imported by `CLAUDE.md`)
-- [ ] Fix the 4 failing module tests (postponed)
+- [x] Fix the 4 failing module tests — full suite green on 2026-12-06 (32 tests, 131 assertions); merged into `main`
 - [ ] Create the 3 sites from the admin and check them in the browser
 
 ## Done when
