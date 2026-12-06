@@ -25,16 +25,18 @@ class SeoService
 
     public function __construct(
         protected SeoMetaRepositoryInterface $seo,
+        protected SeoAnalyzer $analyzer,
     ) {
     }
 
     /**
      * Save SEO form data for a model. Empty strings become null (= use the default).
+     * Content with a body (articles) also gets its SEO score refreshed, even without SEO data.
      */
     public function saveFor(Model $seoable, ?array $data): ?SeoMeta
     {
         if ($data === null) {
-            return null;
+            return $this->isScoreable($seoable) ? $this->rescore($seoable) : null;
         }
 
         $attributes = collect($data)
@@ -51,7 +53,76 @@ class SeoService
             $attributes['schema_custom'] = json_decode($attributes['schema_custom'], true);
         }
 
+        if ($this->isScoreable($seoable)) {
+            $attributes = array_merge($attributes, $this->score($seoable, $attributes));
+        }
+
         return $this->seo->saveFor($seoable, $attributes);
+    }
+
+    /**
+     * Recompute and store the SEO score of one item from its current SEO data.
+     */
+    public function rescore(Model $seoable): SeoMeta
+    {
+        $current = $this->seo->findFor($seoable)?->only(self::FIELDS) ?? [];
+
+        return $this->seo->saveFor($seoable, $this->score($seoable, $current));
+    }
+
+    /**
+     * Score every article of the current site. Returns how many were scored.
+     */
+    public function rescoreAll(): int
+    {
+        $count = 0;
+
+        foreach ($this->seo->scoreableItems() as $item) {
+            $this->rescore($item);
+            $count++;
+        }
+
+        return $count;
+    }
+
+    /**
+     * Numbers for the SEO health report of the current site.
+     *
+     * @return array{articles: int, average: ?int, poor: int, missing_description: int, missing_keyword: int, missing_alt: int, duplicate_titles: int, thin: int}
+     */
+    public function healthSummary(): array
+    {
+        return $this->seo->healthSummary(SeoAnalyzer::MIN_WORDS, 50);
+    }
+
+    /**
+     * @param  array<string, mixed>  $seo
+     * @return array{seo_score: int, seo_issues: list<string>}
+     */
+    protected function score(Model $seoable, array $seo): array
+    {
+        $result = $this->analyzer->analyze([
+            'title' => $seoable->getAttribute('title'),
+            'meta_title' => $seo['meta_title'] ?? null,
+            'meta_description' => $seo['meta_description'] ?? null,
+            'excerpt' => $seoable->getAttribute('excerpt'),
+            'slug' => $seoable->getAttribute('slug'),
+            'focus_keyword' => $seo['focus_keyword'] ?? null,
+            'body' => method_exists($seoable, 'bodyHtml') ? $seoable->bodyHtml() : (string) $seoable->getAttribute('body'),
+            'image' => $seoable->getAttribute('featured_image'),
+            'image_alt' => $seoable->getAttribute('featured_image_alt'),
+        ]);
+
+        return [
+            'seo_score' => $result['score'],
+            'seo_issues' => collect($result['checks'])->where('status', '!=', 'good')->pluck('label')->values()->all(),
+        ];
+    }
+
+    /** Only content with a body (articles) is scored. */
+    protected function isScoreable(Model $seoable): bool
+    {
+        return array_key_exists('body', $seoable->getAttributes()) || in_array('body', $seoable->getFillable(), true);
     }
 
     /**

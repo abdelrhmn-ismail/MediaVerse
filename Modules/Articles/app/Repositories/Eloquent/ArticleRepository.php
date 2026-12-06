@@ -138,4 +138,33 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
     {
         return $this->query()->live()->with(['category.parent', 'author'])->orderByDesc('published_at');
     }
+
+    public function scheduledAndPublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): Collection
+    {
+        return $this->query()
+            ->whereIn('status', [ArticleStatus::Scheduled, ArticleStatus::Published])
+            ->whereBetween('published_at', [$from, $to])
+            ->orderBy('published_at')
+            ->get(['id', 'title', 'status', 'published_at']);
+    }
+
+    public function latestDrafts(int $limit): Collection
+    {
+        return $this->query()->where('status', ArticleStatus::Draft)->latest('updated_at')->limit($limit)->get(['id', 'title', 'status', 'updated_at']);
+    }
+
+    public function nextScheduled(int $limit): Collection
+    {
+        return $this->query()->where('status', ArticleStatus::Scheduled)->orderBy('published_at')->limit($limit)->get(['id', 'title', 'status', 'published_at']);
+    }
+
+    public function recentlyPublished(int $limit): Collection
+    {
+        return $this->query()->live()->latest('published_at')->limit($limit)->get(['id', 'title', 'status', 'published_at', 'views_count']);
+    }
+
+    public function allForExport(): iterable
+    {
+        return $this->query()->with(['category.parent', 'author', 'seo'])->lazyById(500);
+    }
 }

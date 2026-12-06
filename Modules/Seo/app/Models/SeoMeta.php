@@ -27,6 +27,8 @@ class SeoMeta extends Model
         'robots_noimageindex' => 'boolean',
         'sitemap_exclude' => 'boolean',
         'sitemap_priority' => 'float',
+        'seo_score' => 'integer',
+        'seo_issues' => 'array',
     ];
 
     public function seoable(): MorphTo

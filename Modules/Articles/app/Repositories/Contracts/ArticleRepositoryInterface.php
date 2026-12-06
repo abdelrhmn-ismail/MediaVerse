@@ -59,4 +59,25 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     /** Live article by slug, with category, author, tags and SEO data. */
     public function findLiveBySlug(string $slug): ?Article;
+
+    // Admin content operations
+
+    /** Scheduled and published articles whose published_at falls in the range, oldest first. */
+    public function scheduledAndPublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): Collection;
+
+    /** Drafts, last edited first. */
+    public function latestDrafts(int $limit): Collection;
+
+    /** Scheduled articles, next to go live first. */
+    public function nextScheduled(int $limit): Collection;
+
+    /** Live articles, newest first. */
+    public function recentlyPublished(int $limit): Collection;
+
+    /**
+     * Every article of the site (not trashed) for exports, with category, author and SEO data, one at a time.
+     *
+     * @return iterable<int, Article>
+     */
+    public function allForExport(): iterable;
 }
