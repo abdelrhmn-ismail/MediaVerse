@@ -102,6 +102,12 @@ class ArticleService
         return $due->count();
     }
 
+    /** Called for every recorded page view of an article (Analytics module). */
+    public function recordView(int $articleId): void
+    {
+        $this->articles->incrementViews($articleId);
+    }
+
     /** Moves the article to the trash (soft delete). */
     public function delete(Article $article): void
     {

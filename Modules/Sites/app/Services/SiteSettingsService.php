@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Cache;
 use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
- * The current site's settings, grouped: branding, contact, social, seo, schema, verification.
+ * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy.
  * Read with dot notation: get('seo.title_template').
  *
  * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -31,6 +31,10 @@ class SiteSettingsService
         ],
         'schema' => [
             'organization_type' => 'NewsMediaOrganization',
+        ],
+        'privacy' => [
+            'analytics_enabled' => true,
+            'respect_dnt' => true,
         ],
     ];
 

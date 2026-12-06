@@ -67,6 +67,7 @@ class SiteSettings extends Page
                         $this->seoTab(),
                         $this->schemaTab(),
                         $this->verificationTab(),
+                        $this->privacyTab(),
                     ]),
             ]);
     }
@@ -250,6 +251,23 @@ class SiteSettings extends Page
                     TextInput::make('verification.yandex')->label('Yandex'),
                     TextInput::make('verification.pinterest')->label('Pinterest'),
                     TextInput::make('verification.facebook_domain')->label('Facebook domain verification'),
+                ]),
+        ]);
+    }
+
+    protected function privacyTab(): Tab
+    {
+        return Tab::make('Privacy & analytics')->icon(Heroicon::OutlinedEye)->schema([
+            Section::make('Visitor analytics')
+                ->description('Visits are recorded in this site\'s own database. IP addresses are never stored: they are used only to look up the country and city.')
+                ->schema([
+                    Toggle::make('privacy.analytics_enabled')
+                        ->label('Record visitor analytics')
+                        ->default(true),
+
+                    Toggle::make('privacy.respect_dnt')
+                        ->label('Do not record visitors who send "Do Not Track" or "Global Privacy Control"')
+                        ->default(true),
                 ]),
         ]);
     }

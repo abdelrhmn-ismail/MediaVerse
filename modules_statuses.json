@@ -4,5 +4,6 @@
     "Admins": true,
     "Seo": true,
     "Authors": true,
-    "Articles": true
+    "Articles": true,
+    "Analytics": true
 }

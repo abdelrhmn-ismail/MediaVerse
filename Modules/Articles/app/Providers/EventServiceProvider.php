@@ -15,7 +15,11 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array<string, array<int, string>>
      */
-    protected $listen = [];
+    protected $listen = [
+        \Modules\Analytics\Events\PageViewRecorded::class => [
+            \Modules\Articles\Listeners\CountArticleView::class,
+        ],
+    ];
 
     /**
      * Keep Laravel's email verification listener from being registered once more for this module.

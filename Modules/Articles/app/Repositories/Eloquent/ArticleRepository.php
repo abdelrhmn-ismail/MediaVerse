@@ -35,6 +35,16 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
             ->get();
     }
 
+    public function incrementViews(int $articleId): void
+    {
+        $this->query()->whereKey($articleId)->increment('views_count');
+    }
+
+    public function countPublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): int
+    {
+        return $this->query()->where('status', ArticleStatus::Published)->whereBetween('published_at', [$from, $to])->count();
+    }
+
     public function restore(Article $article): void
     {
         $article->restore();

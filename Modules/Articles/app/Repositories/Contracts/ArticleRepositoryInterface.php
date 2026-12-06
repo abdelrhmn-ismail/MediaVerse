@@ -23,5 +23,9 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     public function restore(Article $article): void;
 
+    public function incrementViews(int $articleId): void;
+
+    public function countPublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): int;
+
     public function forceDelete(Article $article): void;
 }

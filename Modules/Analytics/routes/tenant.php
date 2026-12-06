@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Route;
+use Modules\Analytics\Http\Controllers\Front\BeaconController;
+
+// Loaded inside the "site" middleware group (routes/tenant.php).
+// No CSRF token: sendBeacon cannot send one, and the endpoint only updates
+// engagement numbers of a page view the visitor already has the id of.
+Route::post('/_mv/beacon', BeaconController::class)
+    ->withoutMiddleware(ValidateCsrfToken::class)
+    ->middleware('throttle:120,1')
+    ->name('analytics.beacon');
