@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Modules\Core\Enums\SiteNiche;
 use Modules\Newsletter\Enums\SubscriberStatus;
@@ -94,8 +95,8 @@ it('lists, adds and exports subscribers in the admin for the selected site', fun
 
     expect(Subscriber::where('email', 'three@example.com')->value('source'))->toBe('admin');
 
-    $csv = app(NewsletterService::class)->csv()->streamedContent();
+    $csv = TestResponse::fromBaseResponse(app(NewsletterService::class)->csv())->streamedContent();
     expect($csv)->toContain('one@example.com')->toContain('three@example.com')->not->toContain('two@example.com')
         ->toContain($this->finance->url('/newsletter/unsubscribe/'))
-        ->and(app(NewsletterService::class)->csv(all: true)->streamedContent())->toContain('two@example.com');
+        ->and(TestResponse::fromBaseResponse(app(NewsletterService::class)->csv(all: true))->streamedContent())->toContain('two@example.com');
 });
