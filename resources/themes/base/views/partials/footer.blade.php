@@ -1,0 +1,40 @@
+@php($siteName = $site->name ?? config('app.name'))
+@php($socialLabels = ['x' => 'X', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn', 'tiktok' => 'TikTok', 'telegram' => 'Telegram', 'whatsapp' => 'WhatsApp'])
+<footer class="mt-12 border-t border-gray-200 bg-gray-50 text-sm">
+    <div class="mx-auto max-w-6xl px-4 py-8 grid gap-8 md:grid-cols-3">
+        <div>
+            <p class="text-lg font-bold">{{ $siteName }}</p>
+            @if (! empty($settings['branding']['tagline']))
+                <p class="mt-1 text-gray-500">{{ $settings['branding']['tagline'] }}</p>
+            @endif
+            @if (! empty($settings['contact']['email']))
+                <p class="mt-3"><a href="mailto:{{ $settings['contact']['email'] }}" class="hover:underline">{{ $settings['contact']['email'] }}</a></p>
+            @endif
+        </div>
+
+        @if (! empty($menu) && count($menu))
+            <nav aria-label="Sections">
+                <p class="font-semibold mb-2">Sections</p>
+                <ul class="grid grid-cols-2 gap-1">
+                    @foreach ($menu as $item)
+                        <li><a href="{{ $item->url() }}" class="hover:underline">{{ $item->name }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
+
+        @if (! empty(array_filter($settings['social'] ?? [])))
+            <div>
+                <p class="font-semibold mb-2">Follow us</p>
+                <ul class="flex flex-wrap gap-3">
+                    @foreach (array_filter($settings['social']) as $network => $url)
+                        <li><a href="{{ $url }}" rel="noopener" target="_blank" class="hover:underline">{{ $socialLabels[$network] ?? ucfirst($network) }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </div>
+    <div class="border-t border-gray-200">
+        <p class="mx-auto max-w-6xl px-4 py-4 text-gray-500">© {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
+    </div>
+</footer>

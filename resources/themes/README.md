@@ -1,0 +1,39 @@
+# Themes: data contract
+
+Every site renders one theme (`resources/themes/{theme}`), falling back to `base` for any view or component the theme does not have. All sites share the same controllers, so **every theme receives exactly the same data**. A theme only decides how to show it. Rules: [AGENTS.md §4](../../AGENTS.md).
+
+## Resolving
+- Views: `view('theme::pages.article')` → `resources/themes/{theme}/views/pages/article.blade.php`, else `resources/themes/base/views/...`.
+- Components: `<x-theme::article-card />` → `.../views/components/article-card.blade.php` (theme first, then base). Resolved at runtime, so a page in `base` uses the active theme's component when one exists.
+- Errors: `theme::errors.404`, `theme::errors.500`, `theme::errors.503` (maintenance).
+- Assets: each theme has `css/app.css` + `js/app.js` (Vite entries). `partials/head` loads them with `@vite(["resources/themes/{$theme}/css/app.css", "resources/themes/{$theme}/js/app.js"])`. Each theme's `js/app.js` imports `../../base/js/analytics.js`.
+
+## Shared with every theme view
+| Variable | Type | Notes |
+|---|---|---|
+| `$site` | `App\Models\Tenant` | `->name`, `->id`, `->url($path)` |
+| `$theme` | `string` | active theme folder name |
+| `$settings` | `array` | site settings: `branding.logo`, `branding.logo_dark`, `branding.favicon`, `branding.tagline`, `branding.primary_color`, `branding.accent_color`, `contact.*`, `social.{x,facebook,instagram,youtube,linkedin,tiktok,telegram,whatsapp}`, `seo.*`. File paths are on the public disk: use `$media($path)` |
+| `$media` | `Closure(?string): ?string` | public URL of a stored file (logo, image), null for empty |
+| `$menu` | `Collection<Category>` | main categories shown in the menu, each with `->children` |
+| `$pageViewId` | `?string` | for `<x-theme::analytics-beacon />` |
+
+## Per page (`pages/*`)
+| View | Variables |
+|---|---|
+| `pages.home` | `$featured` (Collection<Article>, first one is the lead story), `$latest` (Collection<Article>), `$breaking` (Collection<Article>), `$sections` (Collection of `['category' => Category, 'articles' => Collection<Article>]`), `$mostRead` (Collection<Article>), `$meta` |
+| `pages.article` | `$article`, `$related` (Collection<Article>), `$mostRead`, `$meta` |
+| `pages.category` | `$category` (with `->parent`, `->children`), `$articles` (LengthAwarePaginator<Article>), `$meta` |
+| `pages.tag` | `$tag`, `$articles` (paginator), `$meta` |
+| `pages.author` | `$author`, `$articles` (paginator), `$meta` |
+| `pages.search` | `$query` (string, may be empty), `$articles` (paginator or null when no query), `$meta` |
+
+`$meta` (array) for `<x-theme::seo-meta :meta="$meta" />`: `title` (full, template applied), `description`, `canonical`, `image` (absolute URL or null), `type` (`website` / `article`), `robots`, and for articles `published_time`, `modified_time`, `author`, `section`, `tags`.
+
+## Models (read only in views, all relations already loaded)
+- **Article**: `title`, `subtitle`, `excerpt`, `published_at` (Carbon), `updated_at`, `reading_time` (minutes), `views_count`, `is_featured`, `is_breaking`, `is_sponsored`, `featured_image_alt`, `featured_image_caption`, `featured_image_credit`; `url()`, `imageUrl()` (null when no image), `bodyHtml()` (safe to print with `{!! !!}`); `category`, `author` (nullable), `tags` (article page only).
+- **Category**: `name`, `description`, `color` (hex or null), `url()`, `imageUrl()`, `parent`, `children`.
+- **Tag**: `name`, `description`, `url()`.
+- **Author**: `name`, `job_title`, `bio`, `social` (array), `url()`, `avatarUrl()`.
+
+Never query in a view, never call a relation that is not listed above.
