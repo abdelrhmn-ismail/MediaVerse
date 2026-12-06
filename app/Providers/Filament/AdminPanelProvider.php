@@ -18,6 +18,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Modules\Core\Filament\ModulesPlugin;
+use Modules\Sites\Filament\SiteSwitcherPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -35,10 +36,12 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Indigo,
                 'gray' => Color::Slate,
             ])
-            ->navigationGroups(['Platform'])
+            ->navigationGroups(['Content', 'Site', 'Platform'])
             ->sidebarCollapsibleOnDesktop()
             // Every module's app/Filament/{Resources,Pages,Widgets} is registered automatically.
             ->plugin(ModulesPlugin::make())
+            // "All sites / one site" dropdown; starts the selected site's tenancy on every request.
+            ->plugin(SiteSwitcherPlugin::make())
             ->pages([
                 Dashboard::class,
             ])

@@ -5,16 +5,10 @@ declare(strict_types=1);
 namespace Modules\Sites\Filament\Resources\Sites\Schemas;
 
 use Closure;
-use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Modules\Core\Enums\SiteNiche;
 use Modules\Core\Enums\SiteStatus;
@@ -27,20 +21,18 @@ class SiteForm
     {
         return $schema
             ->columns(1)
-            ->components([
-                Tabs::make()
-                    ->persistTabInQueryString()
-                    ->tabs([
-                        self::generalTab(),
-                        self::brandingTab(),
-                        self::seoTab(),
-                    ]),
-            ]);
+            ->components(self::sections());
     }
 
-    protected static function generalTab(): Tab
+    /**
+     * Central data only (the site record and its domains). Branding, contact and SEO
+     * live in the site's own database: see the "Site settings" page.
+     *
+     * @return array<\Filament\Schemas\Components\Component>
+     */
+    protected static function sections(): array
     {
-        return Tab::make('General')->schema([
+        return [
             Section::make('Site')
                 ->columns(2)
                 ->schema([
@@ -99,78 +91,6 @@ class SiteForm
                         ->reorderable(false)
                         ->addActionLabel('Add domain'),
                 ]),
-        ]);
-    }
-
-    protected static function brandingTab(): Tab
-    {
-        return Tab::make('Branding')->schema([
-            Section::make('Look')
-                ->columns(2)
-                ->schema([
-                    FileUpload::make('settings.logo')
-                        ->label('Logo')
-                        ->image()
-                        ->disk('public')
-                        ->directory('sites/logos')
-                        ->maxSize(2048),
-
-                    FileUpload::make('settings.favicon')
-                        ->label('Favicon')
-                        ->image()
-                        ->disk('public')
-                        ->directory('sites/favicons')
-                        ->maxSize(512),
-
-                    ColorPicker::make('settings.primary_color')
-                        ->label('Primary color'),
-
-                    TextInput::make('settings.tagline')
-                        ->label('Tagline')
-                        ->maxLength(150),
-                ]),
-
-            Section::make('Contact & social')
-                ->columns(2)
-                ->schema([
-                    TextInput::make('settings.contact_email')
-                        ->label('Contact email')
-                        ->email(),
-
-                    Grid::make(2)
-                        ->columnSpanFull()
-                        ->schema(collect(['x' => 'X (Twitter)', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn', 'tiktok' => 'TikTok'])
-                            ->map(fn (string $label, string $key) => TextInput::make("settings.social.{$key}")
-                                ->label($label)
-                                ->url()
-                                ->maxLength(255))
-                            ->values()
-                            ->all()),
-                ]),
-        ]);
-    }
-
-    protected static function seoTab(): Tab
-    {
-        return Tab::make('SEO')->schema([
-            Section::make('Defaults')
-                ->description('Used on pages that have no SEO fields of their own, such as the home page.')
-                ->schema([
-                    TextInput::make('settings.seo.title')
-                        ->label('Meta title')
-                        ->maxLength(70),
-
-                    Textarea::make('settings.seo.description')
-                        ->label('Meta description')
-                        ->rows(3)
-                        ->maxLength(170),
-
-                    FileUpload::make('settings.seo.og_image')
-                        ->label('Default share image')
-                        ->image()
-                        ->disk('public')
-                        ->directory('sites/og'),
-                ]),
-        ]);
+        ];
     }
 }

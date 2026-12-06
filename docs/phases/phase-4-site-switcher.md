@@ -1,1 +1,0 @@
-# Phase 4 — Site switcher\n\nMerged into [Phase 3](phase-3-content.md) (step 1): the content screens need a selected site.\n

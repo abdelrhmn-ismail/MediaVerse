@@ -38,6 +38,14 @@ return [
             'report' => false,
         ],
 
+        // Livewire's temporary uploads. Not separated per site, because the upload request
+        // itself runs before the selected site's tenancy starts.
+        'livewire-tmp' => [
+            'driver' => 'local',
+            'root' => storage_path('app/livewire-tmp'),
+            'throw' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

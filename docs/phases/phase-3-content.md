@@ -21,9 +21,19 @@ Every site database has exactly the same tables. They come from the modules' `da
    - `tags`
    - `articles`: title, subtitle, slug, excerpt, body, featured image (+ alt, caption, credit), category (main or sub), author, tags, status (draft / scheduled / published / archived), `published_at`, featured, breaking, reading time and word count (auto), `created_by` / `updated_by` (admin user ids), soft deletes
    - Services + repositories, Filament resources, scheduled publishing command
-5. **Authors module** (tenant): public author profiles (name, slug, title, bio, avatar, socials, active) + SEO.
-6. **Default content per niche**: when a site is created, its default categories are created (finance: Markets, Gold & Metals, Crypto, Economy, Companies, Personal Finance with sub-categories). Existing sites get it from a command.
-7. Tests for the services (isolation between sites, publishing, slugs).
+5. **Site settings** in the site's own database (`site_settings`): branding, contact, social, SEO defaults (title template, robots, default share image, Google News), Organization schema, verification codes. Removed from the central site record.
+6. **Authors module** (tenant): public author profiles (name, slug, title, bio, avatar, socials, active) + SEO.
+7. **Default content per niche**: when a site is created, its default categories are created (finance: Markets, Gold & Metals, Crypto, Economy, Companies, Personal Finance with sub-categories). Existing sites get it from a command.
+8. Tests for the services (isolation between sites, publishing, slugs).
+
+## Progress
+- [x] Site switcher (dropdown, persistent middleware, `RequiresSelectedSite`)
+- [x] Media storage under `sites/{site_id}/`
+- [x] Site settings moved into the site database + Site settings page
+- [ ] Seo module
+- [ ] Articles module
+- [ ] Authors module
+- [ ] Default content per niche
 
 ## Done when
 - In the admin you pick **Finance**, create an article in *Crypto › Bitcoin* with an image, tags, an author and full SEO, publish it, and it is stored only in the finance database.

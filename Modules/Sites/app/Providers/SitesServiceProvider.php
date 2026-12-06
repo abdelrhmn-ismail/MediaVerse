@@ -31,6 +31,7 @@ class SitesServiceProvider extends ModuleServiceProvider
      */
     public array $bindings = [
         \Modules\Sites\Repositories\Contracts\SiteRepositoryInterface::class => \Modules\Sites\Repositories\Eloquent\SiteRepository::class,
+        \Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface::class => \Modules\Sites\Repositories\Eloquent\SiteSettingRepository::class,
     ];
 
     /**

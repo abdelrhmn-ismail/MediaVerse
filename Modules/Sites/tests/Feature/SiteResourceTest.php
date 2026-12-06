@@ -40,15 +40,13 @@ it('lists the sites', function () {
 
 it('creates a site from the admin panel', function () {
     Livewire::test(CreateSite::class)
-        ->fillForm(siteForm(['settings' => ['tagline' => 'Play more']]))
         ->call('create')
         ->assertHasNoFormErrors();
 
     $site = Tenant::with('domains')->find('gaming');
 
     expect($site)->not->toBeNull()
-        ->and($site->primaryDomain())->toBe('gaming.mediaverse.localhost')
-        ->and($site->settings['tagline'])->toBe('Play more');
+        ->and($site->primaryDomain())->toBe('gaming.mediaverse.localhost');
 });
 
 it('rejects invalid site ids, used domains and central domains', function (array $form, string $errorKey) {

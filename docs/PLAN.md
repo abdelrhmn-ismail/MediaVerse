@@ -139,10 +139,7 @@ URL: `http://admin.mediaverse.localhost/admin`
 
 ## 5. Analytics
 
-- **Tracking**: a tenant middleware on public article/category/home routes dispatches a queued job that writes to `page_views` (path, article_id, referrer host, device type, country if available, hashed IP + UA as the visitor hash, no raw IPs). Bots are skipped by user-agent.
-- **Roll-up**: a scheduled command (`analytics:rollup`, hourly) runs over all tenants (`tenancy()->runForMultiple`), aggregates into the tenant `daily_stats` table, and copies site totals into the central `site_daily_stats` table.
-- The global dashboard reads only `site_daily_stats`, so it never has to open every site DB on page load.
-- Old raw `page_views` are pruned after 90 days (configurable).
+Full design, packages and privacy rules: [docs/phases/phase-4-analytics.md](phases/phase-4-analytics.md). Everything is recorded in each site's own database; the central database keeps only daily totals per site.
 
 ---
 
@@ -213,10 +210,10 @@ Step-by-step checklist for each phase: [docs/phases/](phases/README.md).
 | 1 | Install stancl/tenancy, laravel-modules, Filament; configure multi-DB tenancy and domain routing | Creating a tenant creates its DB |
 | 2 | **Core**, **Sites**, **Admins** modules; Filament panel + login; Sites CRUD | Create the 3 sites from the admin |
 | 3 | Site switcher + **Seo**, **Articles** (categories/sub-categories, tags, articles), **Authors** modules; full SEO fields in the admin; default categories per niche | Pick Finance, write an SEO-ready article |
-| 4 | *(merged into phase 3)* | |
+| 4 | **Visitor analytics**: device-detector, referrer/UTM classification, GeoIP, sessions, engaged time; site + all-sites dashboards | Each visit shows source, device, country, pages |
 | 5 | Theme system + `base` theme + front controllers/routes | Each domain renders its articles |
 | 6 | Build the 3 themes: finance, gaming, news | 3 visually different sites |
-| 7 | **Analytics**: tracking, roll-ups, global + site dashboards | Charts fill with real views |
+| 7 | *(moved to phase 4)* | |
 | 8 | SEO output on the sites: meta tags, JSON-LD, sitemaps, RSS, robots | Valid sitemap/RSS per site |
 | 9 | Demo seeders (realistic articles per niche), feature tests, caching (page/fragment cache per tenant), README | `php artisan mediaverse:demo` sets everything up |
 | 10 | *(later)* Newsletter, Markets widgets, scheduled publishing UI polish, deployment guide (Nginx wildcard domains, queue worker, scheduler) | |

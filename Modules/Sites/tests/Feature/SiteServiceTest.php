@@ -28,12 +28,10 @@ function siteData(array $overrides = []): array
 it('creates a site with its database and domains', function () {
     $site = app(SiteService::class)->create(siteData([
         'domains' => [' Finance.MediaVerse.localhost ', 'money.mediaverse.localhost', 'money.mediaverse.localhost'],
-        'settings' => ['tagline' => 'Markets today'],
     ]));
 
     expect($site->domains->pluck('domain')->all())
         ->toEqualCanonicalizing(['finance.mediaverse.localhost', 'money.mediaverse.localhost'])
-        ->and($site->settings)->toBe(['tagline' => 'Markets today'])
         ->and(siteDatabaseExists('finance'))->toBeTrue();
 });
 

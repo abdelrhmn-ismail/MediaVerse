@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // See the "livewire-tmp" disk in config/filesystems.php.
+        config(['livewire.temporary_file_upload.disk' => 'livewire-tmp']);
     }
 }

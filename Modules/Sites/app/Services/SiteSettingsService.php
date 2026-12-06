@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Sites\Services;
+
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
+use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
+
+/**
+ * The current site's settings, grouped: branding, contact, social, seo, schema, verification.
+ * Read with dot notation: get('seo.title_template').
+ *
+ * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
+ */
+class SiteSettingsService
+{
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification'];
+
+    protected const CACHE_KEY = 'site_settings';
+
+    /** Values used when a setting has never been saved. */
+    protected const DEFAULTS = [
+        'seo' => [
+            'title_template' => '%title% %separator% %site%',
+            'separator' => '|',
+            'index' => true,
+            'follow' => true,
+            'max_image_preview' => 'large',
+        ],
+        'schema' => [
+            'organization_type' => 'NewsMediaOrganization',
+        ],
+    ];
+
+    public function __construct(
+        protected SiteSettingRepositoryInterface $settings,
+    ) {
+    }
+
+    /** @return array<string, array> */
+    public function all(): array
+    {
+        $saved = Cache::rememberForever(self::CACHE_KEY, fn () => $this->settings->all());
+
+        return array_replace_recursive(self::DEFAULTS, $saved);
+    }
+
+    public function get(string $key, mixed $default = null): mixed
+    {
+        return Arr::get($this->all(), $key, $default);
+    }
+
+    /**
+     * Save the known groups from a full settings array.
+     */
+    public function save(array $data): void
+    {
+        $this->settings->saveGroups(Arr::only($data, self::GROUPS));
+
+        Cache::forget(self::CACHE_KEY);
+    }
+}

@@ -16,7 +16,23 @@ MediaVerse is one Laravel 13 codebase that runs several English news sites (mult
 - No new Composer or npm package without a clear reason stated in the commit message.
 - Each phase is built on its own `phase-N-name` branch and merged into `main` when its checklist in `docs/phases/` is done. Tick the steps there as you go.
 
-## 2. Backend: Service + Repository
+## 2. Where data lives: central vs site databases
+
+| Central database (`mediaverse_central`) — global only | Each site's database (`mv_tenant_{id}`) — everything of that site |
+|---|---|
+| Sites (tenants): id, name, theme, niche, status | Categories, sub-categories, tags, articles, authors, pages |
+| Domains of each site | SEO data of every item, and the site's SEO defaults |
+| Admin users and roles | Site settings: branding, contact, social, verification codes |
+| Cross-site analytics summary (daily totals per site) | Visits, visitors, page views and the site's analytics roll-ups |
+| Cache, sessions, queued jobs | |
+
+Rules:
+1. Every site database has **exactly the same structure**: site tables are created only by migrations in `Modules/*/database/migrations/tenant/`. Never add a table or column to one site only. Sites differ in data and theme, never in schema.
+2. Anything that belongs to one site goes in that site's database, never in the central `tenants.data` column.
+3. Site files (images, logos) go to the `public` disk under `sites/{site_id}/...` (`Modules\Core\Support\SiteMedia`).
+4. Code that reads site data runs with tenancy initialized (public site requests by domain; admin through the site switcher). Admin screens for site data use the `RequiresSelectedSite` trait.
+
+## 3. Backend: Service + Repository
 
 Business logic is separated from database access.
 
@@ -80,7 +96,7 @@ Modules/{Module}/
 └── tests/Feature/
 ```
 
-## 3. Frontend: themes in plain Blade
+## 4. Frontend: themes in plain Blade
 
 Each public site renders one theme from `resources/themes/{theme}`. Shared pieces live in `resources/themes/base`, and any view missing from a theme falls back to `base`.
 
@@ -116,7 +132,7 @@ Each public site renders one theme from `resources/themes/{theme}`. Shared piece
 8. Each theme has its own CSS/JS entry in `vite.config.js`. A site loads only its own theme's assets.
 9. Accessible, semantic HTML (`header`, `nav`, `main`, `article`, `footer`, alt text on images), mobile first.
 
-## 4. Tests
+## 5. Tests
 
 - Pest. Module tests in `Modules/{Module}/tests/Feature`; framework/tenancy tests in `tests/Feature`.
 - Tests run on real MySQL (each site has its own database), so they are slow: run the tests of the module you changed (`php vendor/bin/pest Modules/Sites`), the full suite before merging a phase.
