@@ -1,5 +1,8 @@
 {
     "Core": true,
     "Sites": true,
-    "Admins": true
+    "Admins": true,
+    "Seo": true,
+    "Authors": true,
+    "Articles": true
 }

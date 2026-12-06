@@ -1,0 +1,22 @@
+{
+    "name": "mediaverse/articles",
+    "description": "MediaVerse Articles module",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Articles\\": "app/",
+            "Modules\\Articles\\Database\\Factories\\": "database/factories/",
+            "Modules\\Articles\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Articles\\Tests\\": "tests/"
+        }
+    }
+}
