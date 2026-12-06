@@ -1,0 +1,11 @@
+{
+    "name": "Markets",
+    "alias": "markets",
+    "description": "Market prices per site: ticker bar, home overview and /markets page, from a swappable data provider",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Markets\\Providers\\MarketsServiceProvider"
+    ],
+    "files": []
+}
