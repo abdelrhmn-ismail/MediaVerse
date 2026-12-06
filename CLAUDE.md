@@ -44,7 +44,9 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 3: site switcher, site settings in site DB, Seo / Authors / Articles modules. Merged into `main`
 - [ ] Phase 4 (branch `phase-4-analytics`, pushed): tracking, beacon, roll-ups, GeoIP, admin analytics section done; module tests being finished
 - [ ] Phase 5 (branch `phase-5-theme-system`, built on phase 4): ThemeManager, base theme, public routes/controllers, demo content (`articles:demo`) in progress
-- [ ] Phase 6–10: see docs/phases/ (phase 7 = advanced admin panel)
+- [x] Phase 6 (branch `phase-6-themes`): finance, gaming, news themes built and checked in the browser
+- [ ] Phase 7: advanced admin panel in progress (admin theme, content ops, SEO health, activity log, platform health)
+- [ ] Phase 8–10: see docs/phases/
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 
