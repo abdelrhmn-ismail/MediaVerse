@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Core\Providers;
 
 use Nwidart\Modules\Support\ModuleServiceProvider;
@@ -32,6 +34,36 @@ class CoreServiceProvider extends ModuleServiceProvider
     protected array $providers = [
         EventServiceProvider::class,
     ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(\Modules\Core\Themes\ThemeManager::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        \Modules\Core\Themes\ThemeManager::registerComponents();
+
+        // Error pages of a public site use its theme (theme::errors.404, ...).
+        $this->app->make(\Illuminate\Contracts\Debug\ExceptionHandler::class)->renderable(
+            fn (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, \Illuminate\Http\Request $request) => $this->renderThemeError($e, $request)
+        );
+    }
+
+    protected function renderThemeError(\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, \Illuminate\Http\Request $request): ?\Symfony\Component\HttpFoundation\Response
+    {
+        $view = 'theme::errors.'.$e->getStatusCode();
+
+        if (! tenancy()->initialized || $request->expectsJson() || in_array($request->getHost(), config('tenancy.central_domains', []), true) || ! view()->exists($view)) {
+            return null;
+        }
+
+        return response()->view($view, ['exception' => $e], $e->getStatusCode(), $e->getHeaders());
+    }
 
     /**
      * Health indicators to register with nwidart/laravel-actuator.
