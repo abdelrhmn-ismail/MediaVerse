@@ -1,0 +1,31 @@
+# Phase 11 — One dashboard per site
+
+Branch `phase-11-site-dashboards`. Asked by the owner (Dec 7, 2026): opening a site's admin should give full control of that site in one organised sidebar, instead of one general admin with a site switcher. Chosen: a separate link per site, plus comments, a media library, header & footer settings, pages and a "Pending review" status.
+
+The Markets module (phase 10) is paused on branch `phase-10-markets` and resumes after this phase.
+
+## How it is split
+- **Platform admin** `admin.{domain}/admin`: all-sites dashboard, Sites (with "Open dashboard"), Admin users, search all sites, platform health.
+- **Site dashboard** `admin.{domain}/admin/site/{site}`: everything of one site, nothing else. A site menu at the top switches to another site; "All sites" goes back.
+
+Site sidebar:
+```
+Dashboard        Home · Navigation (header & footer menus) · Pages
+Content          Add post · Posts ▾ (All, Published, Scheduled, Drafts, Pending review) · Categories · Tags · Authors · Calendar
+Media            Media library
+Community        Comments · Newsletter
+SEO tools        SEO health · SEO defaults
+Analytics        Overview pages (acquisition, audience, content, realtime, author performance)
+Settings         General · Header & footer code · Activity log
+```
+
+## Steps
+- [ ] 1. Site panel with its own link per site (Filament tenancy in the URL; stancl tenancy started from it). Platform panel keeps only platform screens. Session site switcher removed. "Open dashboard" on the Sites list and the all-sites dashboard. Tests moved to the new URLs.
+- [ ] 2. Sidebar organised as above; Posts sub-menu with one entry per status.
+- [ ] 3. "Pending review" status and a Writer role (writers save drafts and submit; editors and super admins publish).
+- [ ] 4. Pages: static pages per site (About, Contact, Privacy, ...), public URL `/{slug}`, SEO fields, in the sitemap.
+- [ ] 5. Navigation: header menu and footer menu per site (links to categories, pages or any URL), used by every theme.
+- [ ] 6. Header & footer settings: footer text and columns, custom code in `<head>`, after `<body>` and before `</body>` (analytics, ads, verification).
+- [ ] 7. Media library: each site's images in one place (upload, alt text, caption, credit, where used); pick a library image as an article's featured image.
+- [ ] 8. Comments: form under articles (honeypot, rate limit), held for moderation by default; admin Pending / Approved / Spam with approve, reject and spam actions; per-site settings (on/off, auto-approve) and the article's "Comments" switch.
+- [ ] 9. Tests for every step, full suite green, docs (README, themes guide, CLAUDE.md), merge into `main`.
