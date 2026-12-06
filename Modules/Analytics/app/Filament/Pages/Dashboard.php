@@ -11,11 +11,14 @@ use Modules\Analytics\Filament\Widgets\AllSitesStatsWidget;
 use Modules\Analytics\Filament\Widgets\AllSitesTrafficChart;
 use Modules\Analytics\Filament\Widgets\DevicesChart;
 use Modules\Analytics\Filament\Widgets\RealtimeWidget;
+use Modules\Analytics\Filament\Widgets\SitesAttentionWidget;
 use Modules\Analytics\Filament\Widgets\SitesComparisonWidget;
 use Modules\Analytics\Filament\Widgets\SiteStatsWidget;
 use Modules\Analytics\Filament\Widgets\SiteTrafficChart;
 use Modules\Analytics\Filament\Widgets\SourcesChart;
 use Modules\Analytics\Filament\Widgets\TopListWidget;
+use Modules\Articles\Filament\Widgets\ContentQueueWidget;
+use Modules\Seo\Filament\Widgets\SeoHealthStats;
 use UnitEnum;
 
 /**
@@ -43,17 +46,19 @@ class Dashboard extends AnalyticsPage
     public function getWidgets(): array
     {
         if (! tenancy()->initialized) {
-            return [AllSitesStatsWidget::class, AllSitesTrafficChart::class, SitesComparisonWidget::class];
+            return [AllSitesStatsWidget::class, SitesAttentionWidget::class, AllSitesTrafficChart::class, SitesComparisonWidget::class];
         }
 
         return [
             SiteStatsWidget::class,
             RealtimeWidget::class,
+            ContentQueueWidget::class,
             SiteTrafficChart::class,
             SourcesChart::class,
             DevicesChart::class,
             TopListWidget::make(['heading' => 'Top pages', 'dimension' => 'page', 'metric' => 'page_views']),
             TopListWidget::make(['heading' => 'Top referrers', 'dimension' => 'referrer_host']),
+            SeoHealthStats::class,
         ];
     }
 }
