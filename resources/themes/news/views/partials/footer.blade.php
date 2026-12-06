@@ -1,0 +1,28 @@
+@php($socialLabels = ['x' => 'X', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn', 'tiktok' => 'TikTok', 'telegram' => 'Telegram', 'whatsapp' => 'WhatsApp'])
+<footer class="mt-16 bg-[var(--ink)] text-[#e7e2d6]">
+    <div class="mx-auto max-w-7xl px-4 py-10">
+        <p class="masthead-title masthead-title--small text-center text-white">{{ $site->name ?? config('app.name') }}</p>
+
+        @if (! empty($menu) && count($menu))
+            <nav aria-label="Footer sections" class="mt-6 border-y border-white/20 py-4">
+                <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 ui text-sm uppercase tracking-wider">
+                    @foreach ($menu as $item)
+                        <li><a href="{{ $item->url() }}" class="hover:text-white">{{ $item->name }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 ui text-sm">
+            <p>© {{ date('Y') }} {{ $site->name ?? config('app.name') }}. All rights reserved.</p>
+            <ul class="flex flex-wrap gap-4">
+                @if (! empty($settings['contact']['email']))
+                    <li><a href="mailto:{{ $settings['contact']['email'] }}" class="hover:text-white">Contact</a></li>
+                @endif
+                @foreach (array_filter($settings['social'] ?? []) as $network => $url)
+                    <li><a href="{{ $url }}" rel="noopener" target="_blank" class="hover:text-white">{{ $socialLabels[$network] ?? ucfirst($network) }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@source "../views";
+@source "../../base/views";
+
+/* News theme: a classic printed newspaper. */
+:root {
+    --paper: #f8f5ee;
+    --ink: #161513;
+    --ink-soft: #3b3833;
+    --muted: #6f6a60;
+    --rule: #cfc8b8;
+}
+
+@theme {
+    --font-serif: "Lora", Georgia, "Times New Roman", serif;
+    --font-display: "Playfair Display", Georgia, serif;
+    --font-ui: "Libre Franklin", system-ui, sans-serif;
+}
+
+body.news {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-serif);
+}
+
+.ui { font-family: var(--font-ui); }
+
+.headline {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+}
+
+.masthead-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.75rem, 9vw, 6rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+.masthead-title--small { font-size: 2.25rem; }
+
+/* Double rule above and below the section nav (on mobile the masthead draws it). */
+.double-rule { border-bottom: 1px solid var(--ink); }
+@media (min-width: 768px) {
+    .double-rule { border-top: 4px double var(--ink); }
+}
+
+.kicker {
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.rule-title {
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 0.4rem 0;
+}
+
+.section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 4px double var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding: 0.5rem 0;
+    margin-bottom: 1rem;
+}
+
+/* Vertical rules between grid columns on wide screens. */
+@media (min-width: 1024px) {
+    .cols-ruled > * + * {
+        border-left: 1px solid var(--rule);
+        padding-left: 1.5rem;
+    }
+}
+
+.most-read-number {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--color-primary);
+    min-width: 1.5rem;
+}
+
+/* Breaking-news bar with a slow CSS marquee (paused on hover, static for reduced motion). */
+.breaking {
+    background: var(--color-primary);
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+}
+.breaking-label {
+    flex-shrink: 0;
+    padding: 0.55rem 0.9rem 0.55rem 0;
+    margin-right: 0.9rem;
+    border-right: 1px solid rgb(255 255 255 / 0.4);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+.breaking-track { overflow: hidden; flex: 1; display: flex; align-items: center; }
+.breaking-items {
+    display: flex;
+    gap: 3rem;
+    white-space: nowrap;
+    animation: news-marquee 40s linear infinite;
+    padding-left: 100%;
+}
+.breaking-track:hover .breaking-items { animation-play-state: paused; }
+@keyframes news-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .breaking-items { animation: none; padding-left: 0; }
+}
+
+/* Article body. */
+.news-prose {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+}
+.news-prose > * + * { margin-top: 1.25em; }
+.news-prose h2,
+.news-prose h3 {
+    font-family: var(--font-display);
+    color: var(--ink);
+    line-height: 1.2;
+    margin-top: 1.8em;
+}
+.news-prose h2 { font-size: 1.75rem; }
+.news-prose h3 { font-size: 1.35rem; }
+.news-prose a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+.news-prose ul { list-style: disc; padding-left: 1.5em; }
+.news-prose ol { list-style: decimal; padding-left: 1.5em; }
+.news-prose li + li { margin-top: 0.4em; }
+.news-prose blockquote {
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 1rem 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--ink);
+}
+.news-prose img { width: 100%; height: auto; }
+
+/* Drop cap on the first paragraph. */
+.drop-cap > p:first-child::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 4.6rem;
+    line-height: 0.85;
+    padding: 0.35rem 0.6rem 0 0;
+    color: var(--ink);
+}
