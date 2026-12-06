@@ -26,19 +26,7 @@ More sites can be added later from the admin panel without code changes, as long
 | Queue / cache | `database` driver to start, Redis later if needed | |
 
 ### Environment status
-
-Done:
-- Composer 2.11 installed locally at `~/.local/bin/composer` (runs with `php8.4`)
-- Project created at `/mnt/data/Work Area/Projects/MediaVerse`, Laravel 13.45.0
-
-Still needed (these need `sudo`, so you run them):
-```bash
-sudo apt install php8.4-intl php8.4-sqlite3      # intl is required by Filament; sqlite for fast tests
-sudo update-alternatives --set php /usr/bin/php8.4  # system `php` is currently 7.4
-# Node 18 is too old for Vite 8 (it needs Node >= 20.19). Install Node 22 LTS, for example with nvm (no sudo):
-#   nvm install 22 && nvm use 22
-```
-A MySQL user that can `CREATE DATABASE` is also needed, because the tenancy package creates each site's database itself.
+Current status and local commands are kept in [CLAUDE.md](../CLAUDE.md).
 
 ---
 
@@ -66,7 +54,8 @@ A MySQL user that can `CREATE DATABASE` is also needed, because the tenancy pack
 
 ### Tenancy configuration (stancl v3)
 - `Tenant` model (central) with custom columns: `id` (slug, e.g. `finance`), `name`, `theme`, `niche`, `status` (active/draft/maintenance), `settings` JSON (logo, colors, social links, SEO defaults, contact email).
-- Bootstrappers enabled: Database, Cache, Filesystem, Queue.
+- Bootstrappers enabled: Database, Filesystem, Queue, plus a custom `CachePrefixBootstrapper` (stancl's cache bootstrapper needs cache tags, which the database store lacks).
+- The `Tenant` model lives in `app/Models/Tenant.php`, next to the tenancy setup; the Sites module only adds its admin screens.
 - Database naming: `mv_tenant_{id}`.
 - Tenant migrations live in each module under `Database/Migrations/tenant` and run with `php artisan tenants:migrate`.
 - Creating a site from Filament fires `TenantCreated`, which creates the DB, migrates it, and seeds default categories and pages.
@@ -81,7 +70,7 @@ Each module owns its models, migrations (central and/or tenant), Filament resour
 | Module | DB | What it holds |
 |---|---|---|
 | **Core** | – | Shared base classes, helpers, settings service, theme resolver, base Blade components |
-| **Sites** | central | `Tenant` and `Domain` models, Filament `SiteResource` (create site, domains, theme, settings, status), site switcher |
+| **Sites** | central | Filament `SiteResource` for the `App\\Models\\Tenant` model (create site, domains, theme, settings, status), site switcher |
 | **Admins** | central | Admin users, roles (Super Admin, Editor), Filament auth |
 | **Articles** | tenant | Articles, categories, tags, publish workflow (draft / scheduled / published), featured / breaking flags, reading time, Filament resources, front controllers |
 | **Authors** | tenant | Author profiles (name, bio, avatar, socials) shown on articles and author pages |
