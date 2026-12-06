@@ -11,7 +11,7 @@ use Modules\Articles\Repositories\Contracts\ArticleRepositoryInterface;
 use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
 use Modules\Authors\Repositories\Contracts\AuthorRepositoryInterface;
 use Modules\Seo\Models\SeoMeta;
-use Modules\Seo\Support\FeedCache;
+use Modules\Core\Support\ContentCache;
 use Modules\Seo\Support\Xml;
 use Modules\Sites\Services\SiteSettingsService;
 
@@ -45,7 +45,7 @@ class SitemapService
 
     public function index(): string
     {
-        return FeedCache::remember('sitemap_index', function (): string {
+        return ContentCache::remember('sitemap_index', function (): string {
             $lastmod = $this->date($this->articles->lastLiveChange());
 
             $files = [['sitemap', ['loc' => url('/sitemap-main.xml'), 'lastmod' => $lastmod]]];
@@ -60,7 +60,7 @@ class SitemapService
 
     public function main(): string
     {
-        return FeedCache::remember('sitemap_main', function (): string {
+        return ContentCache::remember('sitemap_main', function (): string {
             $urls = [['url', ['loc' => url('/'), 'lastmod' => $this->date($this->articles->lastLiveChange()), 'changefreq' => 'hourly', 'priority' => '1.0']]];
 
             foreach ($this->categories->allActive() as $category) {
@@ -87,7 +87,7 @@ class SitemapService
             return null;
         }
 
-        return FeedCache::remember("sitemap_articles_{$page}", function () use ($page): string {
+        return ContentCache::remember("sitemap_articles_{$page}", function () use ($page): string {
             $urls = $this->articles->forSitemap(($page - 1) * self::PER_FILE, self::PER_FILE)
                 ->map(function (Article $article): array {
                     $entry = $this->entry(url($article->url()), $article->updated_at, $article->seo);
@@ -114,7 +114,7 @@ class SitemapService
             return null;
         }
 
-        return FeedCache::remember('sitemap_news', function (): string {
+        return ContentCache::remember('sitemap_news', function (): string {
             $publication = (string) ($this->settings->get('seo.news_publication_name') ?: tenant('name'));
 
             $urls = $this->articles->forNewsSitemap(now()->subHours(self::NEWS_HOURS), self::NEWS_LIMIT)

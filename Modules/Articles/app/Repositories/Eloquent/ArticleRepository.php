@@ -102,6 +102,11 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
             ->withQueryString();
     }
 
+    public function liveByIds(array $ids): Collection
+    {
+        return $ids === [] ? new Collection : $this->live()->whereKey(array_unique($ids))->get()->keyBy('id');
+    }
+
     public function mostReadLive(int $limit, int $days): Collection
     {
         return $this->live()

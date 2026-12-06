@@ -10,7 +10,7 @@ use Modules\Articles\Models\Article;
 use Modules\Articles\Models\Category;
 use Modules\Articles\Repositories\Contracts\ArticleRepositoryInterface;
 use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
-use Modules\Seo\Support\FeedCache;
+use Modules\Core\Support\ContentCache;
 use Modules\Seo\Support\Xml;
 use Modules\Sites\Services\SiteSettingsService;
 
@@ -31,7 +31,7 @@ class FeedService
 
     public function site(): string
     {
-        return FeedCache::remember('rss_site', fn (): string => $this->render(
+        return ContentCache::remember('rss_site', fn (): string => $this->render(
             title: (string) tenant('name'),
             link: url('/'),
             self: url('/feed'),
@@ -49,7 +49,7 @@ class FeedService
             return null;
         }
 
-        return FeedCache::remember('rss_category_'.$category->id, fn (): string => $this->render(
+        return ContentCache::remember('rss_category_'.$category->id, fn (): string => $this->render(
             title: $category->name.' | '.tenant('name'),
             link: url($category->url()),
             self: url('/feed/'.$category->path()),

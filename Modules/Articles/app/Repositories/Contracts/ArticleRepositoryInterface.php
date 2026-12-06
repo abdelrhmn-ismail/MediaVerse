@@ -51,6 +51,15 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     public function searchLive(string $term, int $perPage): LengthAwarePaginator;
 
+    /**
+     * Live articles with the given ids, keyed by id (for cached id lists). Ids that are
+     * no longer live are left out.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Article>
+     */
+    public function liveByIds(array $ids): Collection;
+
     /** Most viewed among articles published in the last $days days. */
     public function mostReadLive(int $limit, int $days): Collection;
 

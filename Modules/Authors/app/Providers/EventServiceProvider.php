@@ -15,7 +15,11 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array<string, array<int, string>>
      */
-    protected $listen = [];
+    protected $listen = [
+        // Author names and pages show on cached pages and feeds.
+        'eloquent.saved: '.\Modules\Authors\Models\Author::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        'eloquent.deleted: '.\Modules\Authors\Models\Author::class => [\Modules\Core\Listeners\FlushContentCache::class],
+    ];
 
     /**
      * Keep Laravel's email verification listener from being registered once more for this module.

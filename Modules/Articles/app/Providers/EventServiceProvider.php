@@ -19,6 +19,14 @@ class EventServiceProvider extends ServiceProvider
         \Modules\Analytics\Events\PageViewRecorded::class => [
             \Modules\Articles\Listeners\CountArticleView::class,
         ],
+
+        // The site's cached home page, menu, sitemaps and feeds are rebuilt when content changes.
+        'eloquent.saved: '.\Modules\Articles\Models\Article::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        'eloquent.deleted: '.\Modules\Articles\Models\Article::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        'eloquent.saved: '.\Modules\Articles\Models\Category::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        'eloquent.deleted: '.\Modules\Articles\Models\Category::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        'eloquent.saved: '.\Modules\Articles\Models\Tag::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        'eloquent.deleted: '.\Modules\Articles\Models\Tag::class => [\Modules\Core\Listeners\FlushContentCache::class],
     ];
 
     /**
