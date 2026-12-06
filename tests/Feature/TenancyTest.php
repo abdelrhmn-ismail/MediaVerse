@@ -33,7 +33,7 @@ it('stores the site columns and settings', function () {
 
     expect($site->name)->toBe('Finance Daily')
         ->and($site->theme)->toBe('finance')
-        ->and($site->niche)->toBe('business')
+        ->and($site->niche)->toBe(Modules\Core\Enums\SiteNiche::Business)
         ->and($site->settings)->toBe(['primary_color' => '#0a7cff'])
         ->and($site->isActive())->toBeTrue();
 });

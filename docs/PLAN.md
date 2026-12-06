@@ -2,6 +2,8 @@
 
 A single Laravel codebase that runs several English news sites (multi-tenant, database-per-tenant), managed from one Filament admin panel.
 
+Coding rules every contributor and AI agent follows (service + repository backend, theme structure): [AGENTS.md](../AGENTS.md).
+
 | Site (tenant) | Niche | Theme folder |
 |---|---|---|
 | Finance | Business, economy, markets, stocks | `resources/themes/finance` |

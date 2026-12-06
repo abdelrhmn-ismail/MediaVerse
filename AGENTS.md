@@ -1,1 +1,123 @@
-See [CLAUDE.md](CLAUDE.md) for project context, environment notes and progress.
+# MediaVerse — Rules for every developer and AI agent
+
+These rules are mandatory for all code in this repository. Read them before writing code.
+Project context, local environment and progress: [CLAUDE.md](CLAUDE.md). Full plan: [docs/PLAN.md](docs/PLAN.md). Phase checklists: [docs/phases/](docs/phases/README.md).
+
+MediaVerse is one Laravel 13 codebase that runs several English news sites (multi-tenant, one database per site, `stancl/tenancy` v3), with one Filament v5 admin panel on the central domain. The product is article-based and should stay **simple**: prefer the plain solution over the clever one.
+
+---
+
+## 1. General
+
+- Everything in the product is English: UI, content, code, comments, docs, commit messages.
+- PHP 8.4. Every PHP file starts with `declare(strict_types=1);`. Type all parameters and return values.
+- Feature code lives in a module under `Modules/` (`nwidart/laravel-modules`). `app/` holds only framework-level setup (tenancy, the `Tenant` and `User` models, panel provider).
+- Site (tenant) tables: migrations in the module's `database/migrations/tenant/`. Central tables: `database/migrations/`.
+- No new Composer or npm package without a clear reason stated in the commit message.
+- Each phase is built on its own `phase-N-name` branch and merged into `main` when its checklist in `docs/phases/` is done. Tick the steps there as you go.
+
+## 2. Backend: Service + Repository
+
+Business logic is separated from database access.
+
+```
+Controller / Filament page / Command / Job
+            │  calls
+            ▼
+        Service            ← business logic, rules, orchestration (no query building)
+            │  calls
+            ▼
+  RepositoryInterface      ← contract, bound in the module's service provider
+            │  implemented by
+            ▼
+   Eloquent Repository     ← the only place that builds queries
+            │
+            ▼
+          Model            ← relations, casts, small accessors; no business logic
+```
+
+### Rules
+1. **Repositories** are the only classes that query the database.
+   - Interface: `Modules/{Module}/app/Repositories/Contracts/{Name}RepositoryInterface.php`, extending `Modules\Core\Repositories\Contracts\RepositoryInterface`.
+   - Implementation: `Modules/{Module}/app/Repositories/Eloquent/{Name}Repository.php`, extending `Modules\Core\Repositories\Eloquent\BaseRepository`.
+   - Bind interface → implementation in the module service provider's `public array $bindings`.
+   - Methods are named after what they return: `findBySlug()`, `latestPublished(int $limit)`, `popularInCategory()`. No generic "query everything" methods that leak query builders out.
+2. **Services** hold the business logic: `Modules/{Module}/app/Services/{Name}Service.php`.
+   - Depend on repository **interfaces** (constructor injection), never on Eloquent query builders.
+   - One public method per use case: `create()`, `update()`, `publish()`, `schedule()`, `delete()`.
+   - Business rules are enforced here (e.g. "the last Super Admin cannot be demoted"), so every entry point (Filament, controller, command, job) gets them.
+   - Throw `ValidationException` for rule violations users should see.
+3. **Controllers, Filament pages, commands and jobs are thin**: validate input, call one service method, return a response/view. No queries, no business rules.
+4. **Filament**:
+   - Create/edit/delete go through the service: override `handleRecordCreation()` / `handleRecordUpdate()` on the pages and use `DeleteAction::make()->using(...)`.
+   - Table listings may use Filament's Eloquent query (Filament requires a query builder); keep filters and query tweaks small.
+   - Resource layout: `Filament/Resources/{Plural}/{Name}Resource.php` + `Schemas/{Name}Form.php` + `Tables/{Plural}Table.php` + `Pages/`. Modules' Filament classes are registered automatically by `Modules\Core\Filament\ModulesPlugin`.
+5. **Models**: relations, casts, scopes and tiny accessors only (e.g. `isActive()`, `url()`).
+6. **Enums** for fixed value sets (statuses, roles, niches), implementing Filament's `HasLabel` / `HasColor` where shown in the admin.
+7. Interfaces are for repositories (and anything with more than one implementation). Do not add interfaces for services unless a second implementation exists.
+
+### Module layout
+```
+Modules/{Module}/
+├── app/
+│   ├── Console/                 # artisan commands (thin, call services)
+│   ├── Enums/
+│   ├── Filament/Resources/      # admin screens (thin, call services)
+│   ├── Http/Controllers/Front/  # public site controllers (thin, call services)
+│   ├── Models/
+│   ├── Providers/               # {Module}ServiceProvider with $bindings, $commands
+│   ├── Repositories/
+│   │   ├── Contracts/           # interfaces
+│   │   └── Eloquent/            # implementations
+│   └── Services/
+├── config/config.php            # read as config('{module}.key')
+├── database/
+│   ├── migrations/              # central tables
+│   ├── migrations/tenant/       # site tables
+│   ├── factories/
+│   └── seeders/
+├── routes/tenant.php            # public site routes, if the module has any
+└── tests/Feature/
+```
+
+## 3. Frontend: themes in plain Blade
+
+Each public site renders one theme from `resources/themes/{theme}`. Shared pieces live in `resources/themes/base`, and any view missing from a theme falls back to `base`.
+
+### Rules
+1. **Plain Blade + Blade components only.** No Livewire, Alpine, Vue, React or other JS framework on the public sites. Small vanilla JS in the theme's `js/app.js` is allowed (mobile menu, search toggle, share buttons).
+2. **Keep it basic.** Simple, readable markup and Tailwind classes. No clever abstractions.
+3. **Everything is split into its own file**, with this exact structure in every theme:
+   ```
+   resources/themes/{theme}/
+   ├── views/
+   │   ├── layouts/
+   │   │   └── app.blade.php          # html/head/body skeleton only; includes partials, yields content
+   │   ├── partials/
+   │   │   ├── head.blade.php         # meta, fonts, Vite assets
+   │   │   ├── header.blade.php
+   │   │   ├── nav.blade.php
+   │   │   └── footer.blade.php
+   │   ├── components/                # reusable UI: <x-theme::article-card />
+   │   │   ├── article-card.blade.php
+   │   │   ├── article-list.blade.php
+   │   │   ├── category-block.blade.php
+   │   │   ├── sidebar.blade.php
+   │   │   └── ...
+   │   ├── sections/                  # big blocks of a page (home hero, latest, most read)
+   │   └── pages/                     # one file per route: home, article, category, tag, author, search, page
+   ├── css/app.css
+   └── js/app.js
+   ```
+4. **Pages compose, components render.** A page file only arranges sections/components; markup that appears twice becomes a component.
+5. **No logic in views**: no queries, no model method chains that hit the database, no `@php` blocks with business logic. Controllers pass ready data (from services) to the view.
+6. **Components** are anonymous Blade components with typed `@props`, named in kebab-case, used as `<x-theme::name />`. Shared ones (seo-meta, pagination, image, time-ago, share-buttons) live in `base`.
+7. Views are referenced through the theme namespace only: `view('theme::pages.article')`. Never hard-code a theme name in a controller.
+8. Each theme has its own CSS/JS entry in `vite.config.js`. A site loads only its own theme's assets.
+9. Accessible, semantic HTML (`header`, `nav`, `main`, `article`, `footer`, alt text on images), mobile first.
+
+## 4. Tests
+
+- Pest. Module tests in `Modules/{Module}/tests/Feature`; framework/tenancy tests in `tests/Feature`.
+- Tests run on real MySQL (each site has its own database), so they are slow: run the tests of the module you changed (`php vendor/bin/pest Modules/Sites`), the full suite before merging a phase.
+- Test services directly, and Filament pages with Livewire tests for the main flows.

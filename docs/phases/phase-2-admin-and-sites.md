@@ -13,8 +13,17 @@
    - List: name, domain, theme, status, created date, "Open site ↗" link
    - Form: id (slug), name, niche, theme (dropdown of the folders in `resources/themes`), status, domains (repeater), settings (logo, colors, socials, SEO defaults, contact email)
    - Deleting a site asks for confirmation (it drops the site's database)
-7. Seed default content when a site is created (default categories per niche, About/Contact/Privacy pages) — hooked into `TenantCreated`.
+7. ~~Seed default content when a site is created~~ — moved to Phase 3 (the content tables are created there).
 8. Tests: admin login, site create/edit/delete, domain uniqueness.
+
+## Progress
+- [x] Core module: enums, themes list, base repository, `ModulesPlugin`
+- [x] Filament panel: brand, colors, modules plugin, central domain only
+- [x] Admins module: role, admin users screen, `AdminUserService` + repository, `mediaverse:admin`
+- [x] Sites module: `SiteResource`, `SiteService` + repository
+- [x] Project rules in `AGENTS.md` (imported by `CLAUDE.md`)
+- [ ] Fix the 4 failing module tests (postponed)
+- [ ] Create the 3 sites from the admin and check them in the browser
 
 ## Done when
 - You log in to the admin, create Finance, Gaming and News, and each one gets its own database and opens on its domain.

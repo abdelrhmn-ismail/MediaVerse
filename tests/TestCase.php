@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Models\Tenant;
+use Modules\Core\Enums\SiteStatus;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
 
@@ -35,7 +36,7 @@ abstract class TestCase extends BaseTestCase
             'id' => $id,
             'name' => ucfirst($id),
             'theme' => $id,
-            'status' => Tenant::STATUS_ACTIVE,
+            'status' => SiteStatus::Active,
         ], $attributes));
 
         $tenant->domains()->create(['domain' => "{$id}.mediaverse.localhost"]);

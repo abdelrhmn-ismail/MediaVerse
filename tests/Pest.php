@@ -11,4 +11,4 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(DatabaseMigrations::class)
-    ->in('Feature');
+    ->in('Feature', '../Modules/*/tests/Feature');

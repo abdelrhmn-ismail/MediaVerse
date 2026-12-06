@@ -4,6 +4,9 @@ Multi-tenant Laravel platform that runs several English news sites (Finance, Gam
 
 The owner talks in Egyptian Arabic; everything in the product (UI, content, code, docs) is English.
 
+**Mandatory coding rules (backend service + repository, frontend theme structure):**
+@AGENTS.md
+
 ## Stack
 - Laravel 13, PHP 8.4, MySQL 8
 - `stancl/tenancy` v3 (multi-database, domain identification)
@@ -32,7 +35,7 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 ## Progress
 - [x] Phase 0: environment (PHP 8.4 + intl default, Node 22, MySQL user/databases)
 - [x] Phase 1: tenancy + modules + Filament installed, 7 tests passing (merged into `main`)
-- [ ] Phase 2: Core, Sites, Admins modules + Filament panel
+- [ ] Phase 2: Core, Sites, Admins modules + Filament panel (branch `phase-2-admin-and-sites`). Modules, service/repository layer and Filament screens written; 15/19 module tests pass, 4 still failing (not investigated yet, postponed by the owner)
 - [ ] Phase 3–10: see docs/phases/
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.

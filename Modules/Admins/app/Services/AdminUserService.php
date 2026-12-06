@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Admins\Services;
+
+use App\Models\User;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
+use Modules\Admins\Enums\AdminRole;
+use Modules\Admins\Repositories\Contracts\AdminUserRepositoryInterface;
+
+/**
+ * Managing admin panel users. The panel must always keep at least one Super Admin.
+ */
+class AdminUserService
+{
+    public function __construct(
+        protected AdminUserRepositoryInterface $users,
+    ) {
+    }
+
+    public function create(array $data): User
+    {
+        /** @var User */
+        return $this->users->create($data);
+    }
+
+    public function createSuperAdmin(string $name, string $email, string $password): User
+    {
+        return $this->create([
+            'name' => $name,
+            'email' => $email,
+            'password' => $password,
+            'role' => AdminRole::SuperAdmin,
+        ]);
+    }
+
+    /**
+     * An empty password keeps the current one.
+     */
+    public function update(User $user, array $data): User
+    {
+        if (blank($data['password'] ?? null)) {
+            $data = Arr::except($data, ['password']);
+        }
+
+        $newRole = isset($data['role']) ? AdminRole::from($data['role'] instanceof AdminRole ? $data['role']->value : $data['role']) : $user->role;
+
+        if ($user->isSuperAdmin() && $newRole !== AdminRole::SuperAdmin && $this->isLastSuperAdmin($user)) {
+            throw ValidationException::withMessages(['role' => 'The last Super Admin cannot be demoted.']);
+        }
+
+        /** @var User */
+        return $this->users->update($user, $data);
+    }
+
+    public function canDelete(User $user, ?User $actingUser): bool
+    {
+        if ($actingUser !== null && $user->is($actingUser)) {
+            return false;
+        }
+
+        return ! ($user->isSuperAdmin() && $this->isLastSuperAdmin($user));
+    }
+
+    public function delete(User $user, ?User $actingUser = null): void
+    {
+        if (! $this->canDelete($user, $actingUser)) {
+            throw ValidationException::withMessages(['user' => 'You cannot delete your own account or the last Super Admin.']);
+        }
+
+        $this->users->delete($user);
+    }
+
+    protected function isLastSuperAdmin(User $user): bool
+    {
+        return $user->isSuperAdmin() && $this->users->countByRole(AdminRole::SuperAdmin) <= 1;
+    }
+}

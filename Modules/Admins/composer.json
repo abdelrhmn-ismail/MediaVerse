@@ -1,0 +1,22 @@
+{
+    "name": "mediaverse/admins",
+    "description": "MediaVerse Admins module",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Admins\\": "app/",
+            "Modules\\Admins\\Database\\Factories\\": "database/factories/",
+            "Modules\\Admins\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Admins\\Tests\\": "tests/"
+        }
+    }
+}
