@@ -5,5 +5,6 @@
     "Seo": true,
     "Authors": true,
     "Articles": true,
-    "Analytics": true
+    "Analytics": true,
+    "Activity": true
 }

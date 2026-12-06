@@ -1,0 +1,11 @@
+{
+    "name": "Activity",
+    "alias": "activity",
+    "description": "Activity log of admin changes per site",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Activity\\Providers\\ActivityServiceProvider"
+    ],
+    "files": []
+}

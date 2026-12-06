@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Activity\Filament\Resources\ActivityLogs\Tables;
+
+use Filament\Actions\Action;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Support\Str;
+use Modules\Activity\Enums\ActivityAction;
+use Modules\Activity\Models\ActivityLog;
+use Modules\Activity\Services\ActivityService;
+
+class ActivityLogsTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('created_at')->label('When')->since()->dateTimeTooltip()->sortable(),
+                TextColumn::make('admin_name')->label('Admin')->placeholder('—')->searchable(),
+                TextColumn::make('action')->badge(),
+                TextColumn::make('subject_label')
+                    ->label('Item')
+                    ->description(fn (ActivityLog $record) => $record->subjectName())
+                    ->limit(60)
+                    ->searchable(),
+                TextColumn::make('changes')
+                    ->label('Changes')
+                    ->state(fn (ActivityLog $record) => self::summary($record))
+                    ->placeholder('—')
+                    ->limit(70)
+                    ->color('gray'),
+            ])
+            ->defaultSort('created_at', 'desc')
+            ->filters([
+                SelectFilter::make('action')->options(ActivityAction::class),
+                SelectFilter::make('subject_type')->label('Item type')->options(fn () => app(ActivityService::class)->subjectTypeOptions()),
+                SelectFilter::make('admin_name')->label('Admin')->options(fn () => app(ActivityService::class)->adminOptions()),
+            ])
+            ->recordActions([
+                Action::make('view')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('gray')
+                    ->modalHeading(fn (ActivityLog $record) => $record->action->getLabel().': '.$record->subject_label)
+                    ->modalContent(fn (ActivityLog $record) => view('activity::filament.changes', ['record' => $record]))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Close'),
+            ])
+            ->poll('60s');
+    }
+
+    /** "status, title, category_id" */
+    protected static function summary(ActivityLog $record): ?string
+    {
+        if (empty($record->changes)) {
+            return null;
+        }
+
+        return collect(array_keys($record->changes))->map(fn (string $key) => Str::headline($key))->implode(', ');
+    }
+}
