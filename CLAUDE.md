@@ -48,7 +48,7 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 7 (branch `phase-7-admin-panel`): admin theme, command center, editorial calendar, article stats, SEO health report, search all sites, CSV export, activity log (`Activity` module), platform health
 - [x] Phase 8 (branch `phase-8-seo`): per-site sitemaps (index, main, paged articles with images), Google News sitemap, RSS per site and category, robots.txt, JSON-LD (Organization, WebSite, NewsArticle, breadcrumb, author), full meta tags; feeds cached and flushed on content changes
 - [x] Phase 9 (branch `phase-9-polish`): `mediaverse:demo` (3 sites, content, traffic, Super Admin), niche demo content, per-site `ContentCache` (home, most read, sitemaps, feeds; id lists), README + docs/DEPLOYMENT.md. Full suite green (79 tests). Phases 4–9 merged into `main`
-- [ ] Phase 10 (optional, owner decides): deployment guide done; newsletter done (branch `phase-10-newsletter`: sign-ups per site, footer box in every theme, unsubscribe links, admin list + CSV export). Markets widgets and comments not chosen yet
+- [ ] Phase 10 (optional, owner decides): deployment guide done; newsletter done and merged (sign-ups per site, footer box in every theme, unsubscribe links, admin list + CSV export; full suite green, 82 tests). Markets widgets and comments not chosen yet
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 
