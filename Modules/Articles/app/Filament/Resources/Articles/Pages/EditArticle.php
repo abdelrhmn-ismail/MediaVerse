@@ -40,6 +40,11 @@ class EditArticle extends EditRecord
         ];
     }
 
+    protected function getHeaderWidgets(): array
+    {
+        return [\Modules\Articles\Filament\Widgets\ArticleStatsWidget::class];
+    }
+
     protected function mutateFormDataBeforeFill(array $data): array
     {
         $data['tags'] = $this->record->tags()->pluck('tags.id')->all();

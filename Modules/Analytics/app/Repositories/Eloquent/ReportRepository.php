@@ -145,6 +145,16 @@ class ReportRepository implements ReportRepositoryInterface
             ->get();
     }
 
+    public function itemSeries(string $dimension, string $value, CarbonInterface $from, CarbonInterface $to): Collection
+    {
+        return DailyStat::query()
+            ->where('dimension', $dimension)
+            ->where('value', $value)
+            ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
+            ->orderBy('date')
+            ->get(['date', 'page_views', 'visitors', 'engaged_seconds']);
+    }
+
     public function latestVisits(int $limit = 15): Collection
     {
         return Visit::query()

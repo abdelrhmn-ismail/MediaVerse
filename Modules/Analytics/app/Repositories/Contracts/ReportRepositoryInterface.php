@@ -40,4 +40,11 @@ interface ReportRepositoryInterface
      * @return Collection<int, \Modules\Analytics\Models\Visit>
      */
     public function latestVisits(int $limit = 15): Collection;
+
+    /**
+     * Daily rows of one item of a dimension (e.g. dimension "article", value = article id).
+     *
+     * @return Collection<int, \Modules\Analytics\Models\DailyStat>
+     */
+    public function itemSeries(string $dimension, string $value, CarbonInterface $from, CarbonInterface $to): Collection;
 }

@@ -78,6 +78,26 @@ class AnalyticsReportService
         return $this->reports->activePages(now()->subMinutes($minutes));
     }
 
+    /**
+     * One item (an article, a category, ...) over the last $days days: totals and a day-by-day series.
+     *
+     * @return array{page_views: int, visitors: int, avg_engaged_seconds: int, series: Collection}
+     */
+    public function itemOverview(string $dimension, string $value, int $days = 30): array
+    {
+        $to = CarbonImmutable::today();
+        $from = $to->subDays($days - 1);
+        $rows = $this->reports->itemSeries($dimension, $value, $from, $to);
+        $views = (int) $rows->sum('page_views');
+
+        return [
+            'page_views' => $views,
+            'visitors' => (int) $rows->sum('visitors'),
+            'avg_engaged_seconds' => $views > 0 ? (int) round($rows->sum('engaged_seconds') / $views) : 0,
+            'series' => $this->fillDays($rows, $from, $to),
+        ];
+    }
+
     /** @return Collection<int, \Modules\Analytics\Models\Visit> */
     public function latestVisits(int $limit = 15): Collection
     {
