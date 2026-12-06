@@ -7,7 +7,6 @@ namespace Modules\Sites\Filament\Pages;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -25,7 +24,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
-use Modules\Core\Support\SiteMedia;
+use Modules\Core\Filament\MediaUpload;
 use Modules\Sites\Services\SiteSettingsService;
 use UnitEnum;
 
@@ -100,25 +99,16 @@ class SiteSettings extends Page
     {
         return Tab::make('Branding')->icon(Heroicon::OutlinedSwatch)->schema([
             Section::make()->columns(2)->schema([
-                FileUpload::make('branding.logo')
-                    ->label('Logo')
-                    ->image()
-                    ->disk(SiteMedia::DISK)
-                    ->directory(fn () => SiteMedia::directory('branding'))
-                    ->maxSize(2048),
+                MediaUpload::image('branding.logo', 'branding', name: fn () => tenant('name').' logo')
+                    ->label('Logo'),
 
-                FileUpload::make('branding.logo_dark')
-                    ->label('Logo for dark backgrounds')
-                    ->image()
-                    ->disk(SiteMedia::DISK)
-                    ->directory(fn () => SiteMedia::directory('branding'))
-                    ->maxSize(2048),
+                MediaUpload::image('branding.logo_dark', 'branding', name: fn () => tenant('name').' logo dark')
+                    ->label('Logo for dark backgrounds'),
 
-                FileUpload::make('branding.favicon')
+                // Kept as PNG/ICO: browsers and Google expect a classic favicon format.
+                MediaUpload::image('branding.favicon', 'branding', name: 'favicon', optimize: false)
                     ->label('Favicon')
-                    ->image()
-                    ->disk(SiteMedia::DISK)
-                    ->directory(fn () => SiteMedia::directory('branding'))
+                    ->helperText('Square PNG, at least 48×48 (Google shows it next to your results).')
                     ->maxSize(512),
 
                 TextInput::make('branding.tagline')
@@ -183,11 +173,8 @@ class SiteSettings extends Page
             ]),
 
             Section::make('Defaults for every page')->columns(2)->schema([
-                FileUpload::make('seo.default_og_image')
+                MediaUpload::image('seo.default_og_image', 'seo', name: fn () => tenant('name').' share image')
                     ->label('Default share image (1200×630)')
-                    ->image()
-                    ->disk(SiteMedia::DISK)
-                    ->directory(fn () => SiteMedia::directory('seo'))
                     ->columnSpanFull(),
 
                 TextInput::make('seo.twitter_site')->label('X (Twitter) @handle')->prefix('@'),

@@ -12,7 +12,7 @@ use Modules\Sites\Services\SiteSettingsService;
 
 /** Phase 9: one command sets up the three demo sites, their content and a Super Admin. */
 beforeEach(function () {
-    Storage::fake(SiteMedia::DISK); // demo cover images
+    Storage::fake(SiteMedia::diskName()); // demo cover images
     $this->withoutVite();
 });
 

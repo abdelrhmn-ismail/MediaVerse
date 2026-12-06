@@ -69,6 +69,20 @@ return [
             'report' => false,
         ],
 
+        // Cloudflare R2 (S3 compatible): where site media goes in production (MEDIA_DISK=r2, config/media.php).
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),           // https://{account_id}.r2.cloudflarestorage.com
+            'url' => env('R2_PUBLIC_URL'),              // public bucket URL or custom domain, e.g. https://media.example.com
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

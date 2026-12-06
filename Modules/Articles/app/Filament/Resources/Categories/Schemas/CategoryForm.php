@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Articles\Filament\Resources\Categories\Schemas;
 
 use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -20,7 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 use Modules\Articles\Models\Category;
 use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
-use Modules\Core\Support\SiteMedia;
+use Modules\Core\Filament\MediaUpload;
 use Modules\Seo\Filament\SeoFields;
 
 class CategoryForm
@@ -64,11 +63,7 @@ class CategoryForm
 
                         ColorPicker::make('color'),
 
-                        FileUpload::make('image')
-                            ->image()
-                            ->disk(SiteMedia::DISK)
-                            ->directory(fn () => SiteMedia::directory('categories'))
-                            ->maxSize(4096),
+                        MediaUpload::image('image', 'categories', name: fn (Get $get) => $get('name')),
 
                         Toggle::make('is_active')->label('Active')->default(true),
                         Toggle::make('show_in_menu')->label('Show in menu')->default(true),

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Articles\Filament\Resources\Articles\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -27,7 +26,7 @@ use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
 use Modules\Articles\Repositories\Contracts\TagRepositoryInterface;
 use Modules\Articles\Services\TagService;
 use Modules\Authors\Repositories\Contracts\AuthorRepositoryInterface;
-use Modules\Core\Support\SiteMedia;
+use Modules\Core\Filament\MediaUpload;
 use Modules\Seo\Filament\SeoFields;
 
 class ArticleForm
@@ -90,13 +89,10 @@ class ArticleForm
                 ->maxLength(500)
                 ->live(onBlur: true),
 
-            RichEditor::make('body')
+            MediaUpload::attachments(RichEditor::make('body'), fn () => 'articles/content/'.now()->format('Y/m'))
                 ->label('Article')
                 ->required()
                 ->live(onBlur: true)
-                ->fileAttachmentsDisk(SiteMedia::DISK)
-                ->fileAttachmentsDirectory(fn () => SiteMedia::directory('articles/content'))
-                ->fileAttachmentsVisibility('public')
                 ->toolbarButtons([
                     ['bold', 'italic', 'underline', 'strike', 'link'],
                     ['h2', 'h3'],
@@ -111,15 +107,12 @@ class ArticleForm
     protected static function mediaTab(): Tab
     {
         return Tab::make('Featured image')->icon(Heroicon::OutlinedPhoto)->schema([
-            FileUpload::make('featured_image')
+            // Saved as WebP, named after the article title (SEO), on the media disk.
+            MediaUpload::image('featured_image', fn () => 'articles/'.now()->format('Y/m'), name: fn (Get $get) => $get('title'))
                 ->label('Image')
-                ->image()
                 ->imageEditor()
                 ->imageEditorAspectRatioOptions(['16:9', '4:3', '1:1'])
-                ->disk(SiteMedia::DISK)
-                ->directory(fn () => SiteMedia::directory('articles/'.now()->format('Y/m')))
-                ->maxSize(8192)
-                ->helperText('At least 1200 px wide, so it looks sharp in Google Discover and social shares.')
+                ->helperText('At least 1200 px wide, so it looks sharp in Google Discover and social shares. Saved as WebP and named after the title.')
                 ->live(),
 
             TextInput::make('featured_image_alt')

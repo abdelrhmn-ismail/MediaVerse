@@ -54,7 +54,7 @@ class AuthorPerformance extends Page implements HasTable
         return $table
             ->query(fn (): Builder => $this->authorsQuery())
             ->columns([
-                ImageColumn::make('avatar')->label('')->disk(SiteMedia::DISK)->circular()->imageSize(32),
+                ImageColumn::make('avatar')->label('')->disk(SiteMedia::diskName())->circular()->imageSize(32),
                 TextColumn::make('name')->searchable()->sortable()->description(fn (Author $author) => $author->job_title),
                 TextColumn::make('published_count')->label('Articles published')->numeric()->sortable()->alignEnd(),
                 TextColumn::make('period_views')->label('Views of those articles')->numeric()->sortable()->alignEnd()->default(0),
