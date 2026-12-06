@@ -70,7 +70,7 @@ Each module owns its models, migrations (central and/or tenant), Filament resour
 | Module | DB | What it holds |
 |---|---|---|
 | **Core** | – | Shared base classes, helpers, settings service, theme resolver, base Blade components |
-| **Sites** | central | Filament `SiteResource` for the `App\\Models\\Tenant` model (create site, domains, theme, settings, status), site switcher |
+| **Sites** | central | Filament `SiteResource` for the `App\Models\Tenant` model (create site, domains, theme, settings, status), site switcher |
 | **Admins** | central | Admin users, roles (Super Admin, Editor), Filament auth |
 | **Articles** | tenant | Articles, categories, tags, publish workflow (draft / scheduled / published), featured / breaking flags, reading time, Filament resources, front controllers |
 | **Authors** | tenant | Author profiles (name, bio, avatar, socials) shown on articles and author pages |
