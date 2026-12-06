@@ -96,6 +96,24 @@ class PageMetaService
         return $meta;
     }
 
+    /**
+     * A plain site page that is not content (e.g. the newsletter sign-up).
+     *
+     * @return array<string, mixed>
+     */
+    public function page(string $title, ?string $description, string $path, bool $indexable = true): array
+    {
+        $meta = $this->make(title: $title, description: $description, canonical: url($path));
+        $meta['schema'] = $this->schema->basic();
+        $meta['feed'] = url('/feed');
+
+        if (! $indexable) {
+            $meta['robots'] = 'noindex, follow';
+        }
+
+        return $meta;
+    }
+
     /** @return array<string, mixed> */
     protected function listing(Model $item, string $name, ?string $description, string $path, int $page, ?string $image = null, string $type = 'website'): array
     {

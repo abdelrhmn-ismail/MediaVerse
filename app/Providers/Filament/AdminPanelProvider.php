@@ -34,7 +34,7 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Indigo,
                 'gray' => Color::Slate,
             ])
-            ->navigationGroups(['Content', 'Analytics', 'Site', 'Platform'])
+            ->navigationGroups(['Content', 'Audience', 'Analytics', 'Site', 'Platform'])
             ->sidebarCollapsibleOnDesktop()
             // Own look (resources/css/filament/admin/theme.css), built by Vite.
             ->viteTheme('resources/css/filament/admin/theme.css')

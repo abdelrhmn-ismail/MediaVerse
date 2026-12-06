@@ -6,5 +6,6 @@
     "Authors": true,
     "Articles": true,
     "Analytics": true,
-    "Activity": true
+    "Activity": true,
+    "Newsletter": true
 }
