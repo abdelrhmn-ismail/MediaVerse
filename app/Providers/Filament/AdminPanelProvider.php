@@ -36,6 +36,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups(['Content', 'Analytics', 'Site', 'Platform'])
             ->sidebarCollapsibleOnDesktop()
+            // Own look (resources/css/filament/admin/theme.css), built by Vite.
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->font('Inter')
             // Every module's app/Filament/{Resources,Pages,Widgets} is registered automatically.
             ->plugin(ModulesPlugin::make())
             // "All sites / one site" dropdown; starts the selected site's tenancy on every request.

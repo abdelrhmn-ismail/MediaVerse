@@ -1,0 +1,112 @@
+/*
+| MediaVerse admin theme (Filament v5).
+| Built by Vite (vite.config.js) and loaded with ->viteTheme() in AdminPanelProvider.
+| Having our own theme also compiles the Tailwind classes used in module views and widgets.
+*/
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../Modules/*/app/Filament/**/*';
+@source '../../../../Modules/*/resources/views/**/*';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---- Page background and layout ---- */
+.fi-body {
+    background:
+        radial-gradient(1200px 400px at 100% -10%, color-mix(in oklab, var(--primary-500) 10%, transparent), transparent),
+        var(--gray-50);
+}
+
+.dark .fi-body {
+    background:
+        radial-gradient(1200px 400px at 100% -10%, color-mix(in oklab, var(--primary-500) 14%, transparent), transparent),
+        var(--gray-950);
+}
+
+/* ---- Sidebar: darker, console-like ---- */
+.fi-sidebar {
+    background: #0b1220;
+    border-inline-end: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.fi-sidebar .fi-sidebar-header {
+    background: transparent;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.fi-sidebar .fi-logo,
+.fi-sidebar .fi-sidebar-group-label,
+.fi-sidebar .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-item-icon,
+.fi-sidebar .fi-sidebar-group-collapse-btn {
+    color: rgb(203 213 225);
+}
+
+.fi-sidebar .fi-sidebar-group-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(100 116 139);
+}
+
+.fi-sidebar .fi-sidebar-item-btn:hover {
+    background: rgb(255 255 255 / 0.05);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+    background: color-mix(in oklab, var(--primary-500) 22%, transparent);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: #fff;
+}
+
+/* ---- Top bar ---- */
+.fi-topbar nav,
+.fi-topbar {
+    backdrop-filter: blur(8px);
+    background: color-mix(in oklab, white 80%, transparent);
+}
+
+.dark .fi-topbar nav,
+.dark .fi-topbar {
+    background: color-mix(in oklab, var(--gray-900) 80%, transparent);
+}
+
+/* ---- Cards, sections, widgets ---- */
+.fi-section,
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn {
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -8px rgb(15 23 42 / 0.08);
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+/* ---- Denser data tables (database-console feel) ---- */
+.fi-ta-header-cell {
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.fi-ta-cell {
+    padding-block: 0.5rem;
+}
+
+.fi-ta-text-item {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Page header ---- */
+.fi-header-heading {
+    letter-spacing: -0.02em;
+}
