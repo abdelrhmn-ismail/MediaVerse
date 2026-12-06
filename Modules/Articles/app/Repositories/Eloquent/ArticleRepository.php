@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Articles\Repositories\Eloquent;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Models\Article;
@@ -53,5 +55,87 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
     public function forceDelete(Article $article): void
     {
         $article->forceDelete();
+    }
+
+    public function latestLive(int $limit, array $exceptIds = []): Collection
+    {
+        return $this->live()->when($exceptIds !== [], fn ($q) => $q->whereKeyNot($exceptIds))->limit($limit)->get();
+    }
+
+    public function featuredLive(int $limit): Collection
+    {
+        return $this->live()->where('is_featured', true)->limit($limit)->get();
+    }
+
+    public function breakingLive(int $limit): Collection
+    {
+        return $this->live()->where('is_breaking', true)->where('published_at', '>=', now()->subDays(2))->limit($limit)->get();
+    }
+
+    public function latestLiveInCategories(array $categoryIds, int $limit): Collection
+    {
+        return $this->live()->whereIn('category_id', $categoryIds)->limit($limit)->get();
+    }
+
+    public function paginateLiveInCategories(array $categoryIds, int $perPage): LengthAwarePaginator
+    {
+        return $this->live()->whereIn('category_id', $categoryIds)->paginate($perPage);
+    }
+
+    public function paginateLiveByTag(int $tagId, int $perPage): LengthAwarePaginator
+    {
+        return $this->live()->whereHas('tags', fn ($q) => $q->whereKey($tagId))->paginate($perPage);
+    }
+
+    public function paginateLiveByAuthor(int $authorId, int $perPage): LengthAwarePaginator
+    {
+        return $this->live()->where('author_id', $authorId)->paginate($perPage);
+    }
+
+    public function searchLive(string $term, int $perPage): LengthAwarePaginator
+    {
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
+
+        return $this->live()
+            ->where(fn ($q) => $q->where('title', 'like', $like)->orWhere('excerpt', 'like', $like)->orWhere('subtitle', 'like', $like))
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    public function mostReadLive(int $limit, int $days): Collection
+    {
+        return $this->live()
+            ->where('published_at', '>=', now()->subDays($days))
+            ->reorder()
+            ->orderByDesc('views_count')
+            ->orderByDesc('published_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function relatedLive(Article $article, int $limit): Collection
+    {
+        $tagIds = $article->tags->modelKeys();
+
+        return $this->live()
+            ->whereKeyNot($article->getKey())
+            ->where(fn ($q) => $q->where('category_id', $article->category_id)
+                ->when($tagIds !== [], fn ($q) => $q->orWhereHas('tags', fn ($t) => $t->whereIn('tags.id', $tagIds))))
+            ->reorder()
+            ->orderByRaw('category_id = ? desc', [$article->category_id])
+            ->orderByDesc('published_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function findLiveBySlug(string $slug): ?Article
+    {
+        return $this->live()->with(['tags', 'seo', 'author'])->where('slug', $slug)->first();
+    }
+
+    /** Live articles, newest first, with what cards need. */
+    protected function live(): Builder
+    {
+        return $this->query()->live()->with(['category.parent', 'author'])->orderByDesc('published_at');
     }
 }

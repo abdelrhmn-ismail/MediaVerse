@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Sites\Providers;
 
 use Nwidart\Modules\Support\ModuleServiceProvider;
@@ -42,6 +44,24 @@ class SitesServiceProvider extends ModuleServiceProvider
     protected array $providers = [
         EventServiceProvider::class,
     ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->scoped(\Modules\Sites\View\SiteComposer::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        // Every theme view gets $site, $settings and $media.
+        \Illuminate\Support\Facades\View::composer('theme::*', \Modules\Sites\View\SiteComposer::class);
+
+        // Draft sites are hidden, sites in maintenance show their maintenance page.
+        $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->appendMiddlewareToGroup('site', \Modules\Sites\Http\Middleware\EnsureSiteIsAvailable::class);
+    }
 
     /**
      * Health indicators to register with nwidart/laravel-actuator.

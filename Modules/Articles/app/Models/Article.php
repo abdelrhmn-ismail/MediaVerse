@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Articles\Models;
 
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
+use Modules\Core\Themes\ThemeManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -82,5 +84,28 @@ class Article extends Model
     public function isLive(): bool
     {
         return $this->status === ArticleStatus::Published && $this->published_at?->isPast();
+    }
+
+    /** Relative URL on the site: "/crypto/bitcoin/btc-tops-100k". */
+    public function url(): string
+    {
+        return '/'.$this->path();
+    }
+
+    public function imageUrl(): ?string
+    {
+        return ThemeManager::mediaUrl($this->featured_image);
+    }
+
+    /** The body as HTML, ready to print (written by admins in the rich editor). */
+    public function bodyHtml(): string
+    {
+        $body = $this->body;
+
+        if (blank($body)) {
+            return '';
+        }
+
+        return RichContentRenderer::make(is_string($body) && str_starts_with(ltrim($body), '{') ? json_decode($body, true) : $body)->toHtml();
     }
 }

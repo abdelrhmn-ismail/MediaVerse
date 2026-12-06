@@ -21,4 +21,6 @@ interface AuthorRepositoryInterface extends RepositoryInterface
     public function active(): Collection;
 
     public function hasArticles(Author $author): bool;
+
+    public function findActiveBySlug(string $slug): ?Author;
 }

@@ -30,4 +30,13 @@ interface CategoryRepositoryInterface extends RepositoryInterface
     public function nextSortOrder(?int $parentId): int;
 
     public function isEmpty(): bool;
+
+    /** Active category by its URL path ("crypto" or "crypto/bitcoin"), with parent and children. */
+    public function findActiveByPath(string $path): ?Category;
+
+    /** Active main categories shown in the menu, with their active children. */
+    public function menu(): Collection;
+
+    /** Active main categories for the home page sections (featured first). */
+    public function homeSections(int $limit): Collection;
 }

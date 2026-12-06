@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Articles\Models;
 
+use Modules\Core\Themes\ThemeManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -68,5 +69,15 @@ class Category extends Model
     public function path(): string
     {
         return $this->parent ? $this->parent->slug.'/'.$this->slug : $this->slug;
+    }
+
+    public function url(): string
+    {
+        return '/'.$this->path();
+    }
+
+    public function imageUrl(): ?string
+    {
+        return ThemeManager::mediaUrl($this->image);
     }
 }

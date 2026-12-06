@@ -66,4 +66,45 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
     {
         return ! $this->query()->exists();
     }
+
+    public function findActiveByPath(string $path): ?Category
+    {
+        $slugs = explode('/', trim($path, '/'));
+
+        if (count($slugs) > 2) {
+            return null;
+        }
+
+        $query = $this->query()->where('is_active', true)->where('slug', end($slugs));
+
+        $query = count($slugs) === 2
+            ? $query->whereHas('parent', fn ($q) => $q->where('slug', $slugs[0])->where('is_active', true))
+            : $query->whereNull('parent_id');
+
+        return $query->with(['parent', 'children' => fn ($q) => $q->where('is_active', true)])->first();
+    }
+
+    public function menu(): Collection
+    {
+        return $this->query()
+            ->whereNull('parent_id')
+            ->where('is_active', true)
+            ->where('show_in_menu', true)
+            ->with(['children' => fn ($q) => $q->where('is_active', true)->where('show_in_menu', true)])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function homeSections(int $limit): Collection
+    {
+        return $this->query()
+            ->whereNull('parent_id')
+            ->where('is_active', true)
+            ->with(['children' => fn ($q) => $q->where('is_active', true)])
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->limit($limit)
+            ->get();
+    }
 }

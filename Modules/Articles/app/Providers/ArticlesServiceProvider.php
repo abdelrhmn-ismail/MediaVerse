@@ -25,6 +25,7 @@ class ArticlesServiceProvider extends ModuleServiceProvider
     protected array $commands = [
         \Modules\Articles\Console\PublishScheduledArticlesCommand::class,
         \Modules\Articles\Console\SeedDefaultCategoriesCommand::class,
+        \Modules\Articles\Console\DemoContentCommand::class,
     ];
 
     /**
@@ -46,6 +47,21 @@ class ArticlesServiceProvider extends ModuleServiceProvider
     protected array $providers = [
         EventServiceProvider::class,
     ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->scoped(\Modules\Articles\View\MenuComposer::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        // Every theme view gets $menu.
+        \Illuminate\Support\Facades\View::composer('theme::*', \Modules\Articles\View\MenuComposer::class);
+    }
 
     /**
      * Health indicators to register with nwidart/laravel-actuator.

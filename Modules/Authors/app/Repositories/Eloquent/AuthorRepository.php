@@ -38,4 +38,9 @@ class AuthorRepository extends BaseRepository implements AuthorRepositoryInterfa
     {
         return $author->articles()->withTrashed()->exists();
     }
+
+    public function findActiveBySlug(string $slug): ?Author
+    {
+        return $this->query()->where('slug', $slug)->where('is_active', true)->with('seo')->first();
+    }
 }

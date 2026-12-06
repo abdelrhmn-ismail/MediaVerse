@@ -1,0 +1,166 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Seo\Services;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use Modules\Articles\Models\Article;
+use Modules\Articles\Models\Category;
+use Modules\Articles\Models\Tag;
+use Modules\Authors\Models\Author;
+use Modules\Core\Themes\ThemeManager;
+use Modules\Seo\Models\SeoMeta;
+use Modules\Sites\Services\SiteSettingsService;
+
+/**
+ * Builds the $meta array every theme page prints with <x-theme::seo-meta />:
+ * the item's own SEO fields first, then the site's SEO defaults.
+ */
+class PageMetaService
+{
+    public function __construct(protected SiteSettingsService $settings)
+    {
+    }
+
+    /** @return array<string, mixed> */
+    public function home(): array
+    {
+        $seo = $this->settings->get('seo', []);
+
+        return $this->make(
+            title: ($seo['home_title'] ?? null) ?: (string) tenant('name'),
+            description: $seo['home_description'] ?? $this->settings->get('branding.tagline'),
+            canonical: url('/'),
+            applyTemplate: false,
+        );
+    }
+
+    /** @return array<string, mixed> */
+    public function article(Article $article): array
+    {
+        $seo = $article->seo;
+
+        return $this->make(
+            title: $seo?->meta_title ?: $article->title,
+            description: $seo?->meta_description ?: ($article->excerpt ?: Str::limit(strip_tags($article->bodyHtml()), 160)),
+            canonical: $seo?->canonical_url ?: url($article->url()),
+            image: $seo?->og_image ?: $article->featured_image,
+            seo: $seo,
+            type: 'article',
+            category: $article->category->name,
+        ) + [
+            'published_time' => $article->published_at?->toIso8601String(),
+            'modified_time' => $article->updated_at?->toIso8601String(),
+            'author' => $article->author?->name,
+            'section' => $article->category->name,
+            'tags' => $article->tags->pluck('name')->all(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function category(Category $category, int $page = 1): array
+    {
+        return $this->listing($category, $category->name, $category->description, $category->url(), $page, $category->image);
+    }
+
+    /** @return array<string, mixed> */
+    public function tag(Tag $tag, int $page = 1): array
+    {
+        return $this->listing($tag, $tag->name, $tag->description ?: "Latest articles about {$tag->name}.", $tag->url(), $page);
+    }
+
+    /** @return array<string, mixed> */
+    public function author(Author $author, int $page = 1): array
+    {
+        return $this->listing($author, $author->name, $author->bio ? Str::limit(strip_tags($author->bio), 160) : null, $author->url(), $page, $author->avatar, 'profile');
+    }
+
+    /** @return array<string, mixed> */
+    public function search(string $query): array
+    {
+        $meta = $this->make(title: $query === '' ? 'Search' : "Search results for “{$query}”", description: null, canonical: url('/search'));
+        $meta['robots'] = 'noindex, follow';
+
+        return $meta;
+    }
+
+    /** @return array<string, mixed> */
+    protected function listing(Model $item, string $name, ?string $description, string $path, int $page, ?string $image = null, string $type = 'website'): array
+    {
+        /** @var SeoMeta|null $seo */
+        $seo = $item->getRelationValue('seo');
+        $title = $seo?->meta_title ?: $name;
+
+        return $this->make(
+            title: $page > 1 ? "{$title} – Page {$page}" : $title,
+            description: $seo?->meta_description ?: $description,
+            canonical: $seo?->canonical_url ?: url($path).($page > 1 ? "?page={$page}" : ''),
+            image: $seo?->og_image ?: $image,
+            seo: $seo,
+            type: $type,
+        );
+    }
+
+    /** @return array<string, mixed> */
+    protected function make(string $title, ?string $description, string $canonical, ?string $image = null, ?SeoMeta $seo = null, string $type = 'website', ?string $category = null, bool $applyTemplate = true): array
+    {
+        $defaults = $this->settings->get('seo', []);
+        $fullTitle = $applyTemplate ? $this->applyTemplate($title, $category) : $title;
+        $image = ThemeManager::mediaUrl($image ?: ($defaults['default_og_image'] ?? null));
+        $description = $description !== null ? Str::limit(trim($description), 300, '') : null;
+
+        return [
+            'title' => $fullTitle,
+            'description' => $description,
+            'canonical' => $canonical,
+            'image' => $image !== null ? url($image) : null,
+            'type' => $seo?->og_type ?: $type,
+            'robots' => $this->robots($seo, $defaults),
+            'site_name' => (string) tenant('name'),
+            'og_title' => $seo?->og_title ?: $title,
+            'og_description' => $seo?->og_description ?: $description,
+            'twitter_card' => $seo?->twitter_card ?: 'summary_large_image',
+            'twitter_title' => $seo?->twitter_title ?: ($seo?->og_title ?: $title),
+            'twitter_description' => $seo?->twitter_description ?: ($seo?->og_description ?: $description),
+            'twitter_image' => $seo?->twitter_image ? url((string) ThemeManager::mediaUrl($seo->twitter_image)) : ($image !== null ? url($image) : null),
+            'twitter_site' => filled($defaults['twitter_site'] ?? null) ? '@'.ltrim((string) $defaults['twitter_site'], '@') : null,
+        ];
+    }
+
+    protected function applyTemplate(string $title, ?string $category): string
+    {
+        $template = (string) $this->settings->get('seo.title_template', '%title% %separator% %site%');
+
+        return trim(strtr($template, [
+            '%title%' => $title,
+            '%site%' => (string) tenant('name'),
+            '%separator%' => (string) $this->settings->get('seo.separator', '|'),
+            '%category%' => (string) $category,
+        ]));
+    }
+
+    /** @param  array<string, mixed>  $defaults */
+    protected function robots(?SeoMeta $seo, array $defaults): string
+    {
+        $index = ($defaults['index'] ?? true) && ($seo?->robots_index ?? true);
+        $follow = ($defaults['follow'] ?? true) && ($seo?->robots_follow ?? true);
+
+        $parts = [$index ? 'index' : 'noindex', $follow ? 'follow' : 'nofollow'];
+
+        foreach (['noarchive', 'nosnippet', 'noimageindex'] as $flag) {
+            if ($seo?->{"robots_{$flag}"}) {
+                $parts[] = $flag;
+            }
+        }
+
+        if ($seo?->robots_max_snippet !== null) {
+            $parts[] = "max-snippet:{$seo->robots_max_snippet}";
+        }
+
+        $parts[] = 'max-image-preview:'.($seo?->robots_max_image_preview ?: ($defaults['max_image_preview'] ?? 'large'));
+
+        return implode(', ', $parts);
+    }
+}
