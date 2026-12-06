@@ -123,6 +123,8 @@ URL: `http://admin.mediaverse.localhost/admin`
 | | Site settings (logo, colors, socials, SEO defaults) |
 
 ### Dashboards
+The admin should feel like a full CMS / database admin console, with analysis on every screen, not a stock Filament install. Analytics get their own section (Overview, Realtime, Acquisition, Audience, Content) in phase 4; the rest of the advanced admin (command center, content operations, SEO health, site health) is phase 7.
+
 **Global dashboard (All sites)**
 - Stat cards: total views today / 7d / 30d, articles published (30d), active sites.
 - Line chart: daily views per site (one line per site).
@@ -145,7 +147,9 @@ Full design, packages and privacy rules: [docs/phases/phase-4-analytics.md](phas
 
 ## 6. Frontend (Blade themes)
 
-Plain Blade with Blade components. No SPA, no Livewire on the public sites. Tailwind 4 + a little vanilla JS (mobile menu, search toggle, share buttons).
+Plain Blade with Blade components. No SPA, no Livewire on the public sites.
+
+**Each site has its own front end, on one shared backend.** All sites use the same controllers, services, routes and database structure, and get the same data. Each theme has its own code and its own way of presenting the home page, article pages, category pages, tags and authors, so no two sites look alike. Site differences live only in the theme views, never as site checks in controllers. No sidebar on any theme. Tailwind 4 + a little vanilla JS (mobile menu, search toggle, share buttons).
 
 ### Folder structure
 ```
@@ -159,7 +163,7 @@ resources/themes/
 │   ├── views/
 │   │   ├── layouts/app.blade.php
 │   │   ├── partials/ (header, footer, nav, ticker-bar)
-│   │   ├── components/ (article-card, article-hero, category-block, sidebar, market-widget, ...)
+│   │   ├── components/ (article-card, article-hero, category-block, market-widget, ...)
 │   │   └── pages/ (home, article, category, tag, author, search, page)
 │   ├── css/app.css
 │   └── js/app.js
@@ -213,7 +217,7 @@ Step-by-step checklist for each phase: [docs/phases/](phases/README.md).
 | 4 | **Visitor analytics**: device-detector, referrer/UTM classification, GeoIP, sessions, engaged time; site + all-sites dashboards | Each visit shows source, device, country, pages |
 | 5 | Theme system + `base` theme + front controllers/routes | Each domain renders its articles |
 | 6 | Build the 3 themes: finance, gaming, news | 3 visually different sites |
-| 7 | *(moved to phase 4)* | |
+| 7 | **Advanced admin panel**: own look, command-center dashboard, content operations, SEO health report, site/database health, activity log, global search | The admin sees every site's state and what needs attention |
 | 8 | SEO output on the sites: meta tags, JSON-LD, sitemaps, RSS, robots | Valid sitemap/RSS per site |
 | 9 | Demo seeders (realistic articles per niche), feature tests, caching (page/fragment cache per tenant), README | `php artisan mediaverse:demo` sets everything up |
 | 10 | *(later)* Newsletter, Markets widgets, scheduled publishing UI polish, deployment guide (Nginx wildcard domains, queue worker, scheduler) | |

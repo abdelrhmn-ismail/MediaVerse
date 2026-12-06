@@ -100,6 +100,8 @@ Modules/{Module}/
 
 Each public site renders one theme from `resources/themes/{theme}`. Shared pieces live in `resources/themes/base`, and any view missing from a theme falls back to `base`.
 
+**One backend, different front ends.** Every site uses the same controllers, services, routes and database structure, and receives the same data. What differs is only the theme: each site has its own front-end code and its own way of showing the home page, articles, categories, tags and authors (layout, cards, grids, sections). Never add a site-specific branch (`if site == finance`) to a controller or service; put the difference in that site's theme views. Themes have **no sidebar**.
+
 ### Rules
 1. **Plain Blade + Blade components only.** No Livewire, Alpine, Vue, React or other JS framework on the public sites. Small vanilla JS in the theme's `js/app.js` is allowed (mobile menu, search toggle, share buttons).
 2. **Keep it basic.** Simple, readable markup and Tailwind classes. No clever abstractions.
@@ -118,7 +120,6 @@ Each public site renders one theme from `resources/themes/{theme}`. Shared piece
    │   │   ├── article-card.blade.php
    │   │   ├── article-list.blade.php
    │   │   ├── category-block.blade.php
-   │   │   ├── sidebar.blade.php
    │   │   └── ...
    │   ├── sections/                  # big blocks of a page (home hero, latest, most read)
    │   └── pages/                     # one file per route: home, article, category, tag, author, search, page

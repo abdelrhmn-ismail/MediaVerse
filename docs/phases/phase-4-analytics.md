@@ -25,15 +25,26 @@ Replaces the old Phase 7 (analytics now comes right after the content).
 - Honors Do-Not-Track / Global Privacy Control when enabled in Site settings
 
 ## Steps
-1. **Analytics** module: tenant migrations, models, repositories, services
-2. `TrackVisit` middleware on public pages → queued job (pages stay fast)
-3. Visitor / session resolution, device detection, referrer + UTM classification, geo lookup
-4. JS beacon for engaged time and scroll depth (`POST /_mv/beacon`)
-5. `analytics:rollup` (hourly) and `analytics:prune` (raw page views older than 90 days, configurable)
-6. `analytics:update-geoip` (monthly) downloading the DB-IP Lite database
-7. **Site dashboard**: real-time visitors (last 30 min), views / visitors / visits / bounce / engaged time with trends, traffic sources, top referrers, search engines, social networks, UTM campaigns, countries and cities, devices / OS / browsers, top articles, categories and authors, entry and exit pages
-8. **All sites dashboard**: totals and trends per site from `site_daily_stats`
-9. Tests: classification of sources and devices, sessions, roll-up math, isolation between sites
+- [x] 1. **Analytics** module: tenant migrations, models, repositories, services
+- [x] 2. `TrackPageView` middleware on public pages → recorded after the response or on the queue (pages stay fast)
+- [x] 3. Visitor / session resolution, device detection, referrer + UTM classification, geo lookup
+- [x] 4. JS beacon for engaged time and scroll depth (`POST /_mv/beacon`, `resources/themes/base/js/analytics.js` + `<x-theme::analytics-beacon />`)
+- [x] 5. `analytics:rollup` (hourly) and `analytics:prune` (daily; raw data older than `ANALYTICS_RETENTION_DAYS`, default 400) — scheduled in the module provider
+- [x] 6. `analytics:update-geoip` (monthly) downloading the DB-IP City Lite database (CC BY 4.0: the admin must show "IP Geolocation by DB-IP" with a link)
+- [ ] 7. **Analytics section in the admin** (an "Analytics" navigation group with its own pages, not just widgets on the home dashboard), all with a period filter and comparison with the previous period:
+   - **Overview**: KPI cards with trends and sparklines, traffic chart, sources and devices split
+   - **Realtime**: visitors on the site now, active pages, latest visits feed (source, device, country), auto-refresh
+   - **Acquisition**: source types, referrers, search engines, social networks, UTM sources / campaigns
+   - **Audience**: countries and cities, devices / OS / browsers / screen sizes, languages, new vs returning
+   - **Content**: top pages, top articles, categories and authors, landing and exit pages, engaged time and scroll depth per page
+- [ ] 8. **All sites** view (when "All sites" is selected): totals and trends, one line per site, a site comparison table (views, visitors, bounce, engaged time, articles published, change vs previous period)
+- [ ] 9. Tests: classification of sources and devices, sessions, roll-up math, isolation between sites
+
+## How it works
+- Public site routes use the `site` middleware group (`bootstrap/app.php`: web + tenancy by domain). The Analytics module pushes `TrackPageView` into it, so every HTML page of every site is tracked; front controllers say what the page is with `TrackingContext::set()`.
+- `ANALYTICS_DISPATCH` decides when a page view is written: `after_response` (default, no worker needed), `queue` (production, with a queue worker) or `sync` (tests).
+- Site settings → **Privacy & analytics**: turn analytics on/off per site, and respect Do-Not-Track / Global Privacy Control.
+- No raw IP is stored: it is used only for the geo lookup and the daily visitor hash. The GeoIP database lives in `storage/app/geoip/` (git-ignored).
 
 > Tracking needs public pages, which come in Phase 5. This phase builds and tests the tracking pipeline; it starts recording as soon as the site pages exist.
 

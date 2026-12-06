@@ -32,14 +32,18 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - Central routes (`routes/web.php`) are wrapped in `Route::domain()` for each central domain. Site routes use `InitializeTenancyByDomain` + `PreventAccessFromCentralDomains`.
 - Tenant migrations: `database/migrations/tenant` and each module's `database/migrations/tenant` (picked up by the glob in `config/tenancy.php`). Laravel does not scan sub-folders, so these never run on the central DB.
 - Modules do not get their own views/assets/vite (disabled in `config/modules.php`); front-end lives in `resources/themes`.
+- Public site routes use the `site` middleware group (`bootstrap/app.php`: web + `InitializeTenancyByDomain` + `PreventAccessFromCentralDomains`). `routes/tenant.php` uses it and also loads every `Modules/*/routes/tenant.php`. Analytics pushes `TrackPageView` into the group.
+- Each site has its own theme front end (its own markup for home, articles, categories, ...) on one shared backend: same controllers, data and DB structure. No sidebar in any theme.
+- GeoIP database: `storage/app/geoip/dbip-city-lite.mmdb` (git-ignored); download with `php artisan analytics:update-geoip`.
 - Filament's built-in tenancy is single-database, so it is **not** used. The admin gets a custom site switcher that calls `tenancy()->initialize()` from the session (phase 4).
 
 ## Progress
 - [x] Phase 0: environment (PHP 8.4 + intl default, Node 22, MySQL user/databases)
 - [x] Phase 1: tenancy + modules + Filament installed, 7 tests passing (merged into `main`)
-- [ ] Phase 2: Core, Sites, Admins modules + Filament panel (branch `phase-2-admin-and-sites`). Modules, service/repository layer and Filament screens written; 15/19 module tests pass, 4 still failing (not investigated yet, postponed by the owner)
-- [ ] Phase 3 (branch `phase-3-content`, built on phase 2): site switcher, site settings in site DB, Seo / Authors / Articles modules done, finance seeded; waiting for the owner to try it
-- [ ] Phase 4–10: see docs/phases/
+- [ ] Phase 2: Core, Sites, Admins modules + Filament panel (branch `phase-2-admin-and-sites`). Fix for the 4 failing Sites tests is committed; full verification run in progress. Merge into `main` once green
+- [x] Phase 3 (branch `phase-3-content`, built on phase 2): site switcher, site settings in site DB, Seo / Authors / Articles modules, finance seeded. Not merged yet (waits for the phase 2 test run)
+- [ ] Phase 4 (branch `phase-4-analytics`, built on phase 3): tracking pipeline, beacon, roll-ups, GeoIP done; admin analytics section in progress
+- [ ] Phase 5–10: see docs/phases/ (phase 7 = advanced admin panel)
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 
