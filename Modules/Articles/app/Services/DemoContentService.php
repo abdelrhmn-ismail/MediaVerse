@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Articles\Services;
+
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Modules\Articles\Enums\ArticleStatus;
+use Modules\Articles\Models\Category;
+use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
+use Modules\Authors\Services\AuthorService;
+use Modules\Core\Support\SiteMedia;
+
+/**
+ * Generates realistic-looking demo content (authors, tags, articles with placeholder
+ * images) for the current site, so themes can be built and tried locally.
+ * Everything goes through the normal services, so all rules apply.
+ */
+class DemoContentService
+{
+    protected const AUTHORS = [
+        ['Sarah Mitchell', 'Senior Markets Reporter'], ['David Chen', 'Economics Editor'], ['Amira Hassan', 'Staff Writer'],
+        ['James O\'Connor', 'Contributing Editor'], ['Lina Farouk', 'Data Journalist'], ['Marcus Reed', 'Senior Correspondent'],
+    ];
+
+    /** Headline templates per niche; {n} = number, {p} = percent. */
+    protected const HEADLINES = [
+        'business' => [
+            'Stocks rally as investors bet on {p}% rate cut', 'Gold climbs to a record as the dollar weakens', 'Bitcoin jumps {p}% after ETF inflows top ${n} million',
+            'Oil slips as supply worries ease', 'Central bank holds rates steady and signals patience', 'Inflation cools to {p}%, lowest in two years',
+            'Tech giants lead the market higher on AI optimism', 'Bank shares fall after weaker-than-expected earnings', 'Startup funding rebounds to ${n} million in the quarter',
+            'Ethereum upgrade goes live: what changes for investors', 'Five dividend stocks analysts like right now', 'How to build an emergency fund that lasts',
+            'Mortgage rates drop for a third straight week', 'Silver outperforms gold as industrial demand grows', 'Jobs report beats forecasts with {n},000 new jobs',
+            'Merger talks lift shares {p}% in early trading', 'Forex: euro edges higher against the dollar', 'Retirement savings: the mistakes to avoid in your 40s',
+            'Analysts raise year-end target for the S&P 500', 'Regulators propose new rules for crypto exchanges', 'Commodities slide as demand outlook dims',
+            'Earnings preview: what to watch this week', 'Real estate prices steady as sales pick up', 'Chart of the day: the index nears a key level',
+        ],
+        'gaming' => [
+            'New open-world RPG gets a release date', 'Review: a stunning sequel that plays it safe', 'Console sales jump {p}% after the price cut',
+            'Patch {n}.0 brings ranked mode and new maps', 'Esports final draws {n} million viewers', 'Studio confirms remake of a cult classic',
+            'Ten tips to survive your first night', 'Hardware review: the handheld everyone wants', 'Indie hit sells {n} million copies',
+            'Guide: every secret ending explained', 'Mobile game tops the charts in {n} countries', 'Developer announces a free weekend',
+        ],
+        'news' => [
+            'Leaders meet for talks on regional security', 'Election results: what we know so far', 'Storm forces thousands to leave their homes',
+            'New study links sleep to heart health', 'Tech firm unveils its latest AI assistant', 'Football: late goal seals the title',
+            'Parliament passes the new budget', 'Scientists report a breakthrough in battery design', 'Film festival opens with a record {n} premieres',
+            'Health officials urge caution as cases rise {p}%', 'Tennis star wins a fifth major', 'City unveils plan for {n} new parks',
+        ],
+    ];
+
+    protected const SENTENCES = [
+        'The move came after weeks of speculation among analysts and investors.',
+        'Officials said the decision reflected a careful look at the latest data.',
+        'Experts expect the trend to continue over the coming months, though risks remain.',
+        'The announcement surprised many observers, who had expected a slower pace.',
+        'Several factors are behind the shift, including changing demand and new rules.',
+        'Critics argue the change does not go far enough, while supporters call it a strong first step.',
+        'Data released on Tuesday showed a clear improvement compared with last year.',
+        'Industry leaders welcomed the news but warned that challenges lie ahead.',
+        'The full impact may not be clear until the next quarterly figures are published.',
+        'Some analysts caution that the gains could prove short-lived.',
+        'Readers should keep an eye on the next set of numbers due later this month.',
+        'The development marks a turning point after a difficult period.',
+    ];
+
+    public function __construct(
+        protected ArticleService $articles,
+        protected TagService $tags,
+        protected AuthorService $authors,
+        protected CategoryRepositoryInterface $categories,
+    ) {
+    }
+
+    /** Returns how many articles were created. */
+    public function generate(string $niche, int $count): int
+    {
+        $headlines = self::HEADLINES[$niche] ?? self::HEADLINES['news'];
+        $categories = $this->categories->tree(activeOnly: true)
+            ->flatMap(fn (Category $root) => $root->children->isEmpty() ? [$root] : $root->children->all())
+            ->values();
+
+        if ($categories->isEmpty()) {
+            return 0;
+        }
+
+        $authors = collect(self::AUTHORS)->map(fn (array $a) => $this->authors->create([
+            'name' => $a[0], 'job_title' => $a[1], 'is_active' => true,
+            'bio' => "{$a[0]} covers the biggest stories of the day and has written for the site since 2022.",
+        ]));
+
+        $tagIds = collect(['Analysis', 'Breaking', 'Explainer', 'Interview', 'Opinion', 'Data', 'Weekly Wrap', 'Guide'])
+            ->map(fn (string $name) => $this->tags->create(['name' => $name])->id);
+
+        for ($i = 0; $i < $count; $i++) {
+            $title = strtr($headlines[$i % count($headlines)], ['{n}' => (string) random_int(2, 900), '{p}' => (string) (random_int(5, 95) / 10)]);
+            $title = $i >= count($headlines) ? $title.' — '.['update', 'analysis', 'what it means', 'key takeaways'][$i % 4] : $title;
+            $category = $categories[$i % $categories->count()];
+
+            $this->articles->create([
+                'title' => $title,
+                'excerpt' => Arr::random(self::SENTENCES).' '.Arr::random(self::SENTENCES),
+                'body' => $this->body($title),
+                'category_id' => $category->id,
+                'author_id' => $authors->random()->id,
+                'status' => ArticleStatus::Published,
+                'published_at' => now()->subMinutes(random_int(10, 60 * 24 * 20)),
+                'is_featured' => $i < 5,
+                'is_breaking' => $i < 2,
+                'featured_image' => $this->placeholderImage($title, $category->color ?: '#1e3a8a'),
+                'featured_image_alt' => $title,
+                'tags' => $tagIds->random(2)->all(),
+            ]);
+        }
+
+        return $count;
+    }
+
+    protected function body(string $title): string
+    {
+        $paragraph = fn () => '<p>'.implode(' ', Arr::random(self::SENTENCES, 4)).'</p>';
+
+        return $paragraph().$paragraph()
+            .'<h2>What happened</h2>'.$paragraph().$paragraph()
+            .'<blockquote><p>“'.Arr::random(self::SENTENCES).'”</p></blockquote>'
+            .'<h2>Why it matters</h2>'.$paragraph()
+            .'<ul><li>'.implode('</li><li>', Arr::random(self::SENTENCES, 3)).'</li></ul>'
+            .'<h2>What comes next</h2>'.$paragraph().$paragraph();
+    }
+
+    /** A simple SVG cover (1200×675) with the headline, stored in the site's media folder. */
+    protected function placeholderImage(string $title, string $color): string
+    {
+        $lines = array_slice(explode("\n", wordwrap(e($title), 34, "\n", true)), 0, 3);
+        $text = collect($lines)->map(fn (string $line, int $i) => '<text x="64" y="'.(470 + $i * 64).'" font-family="Georgia,serif" font-size="52" fill="#fff">'.$line.'</text>')->implode('');
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">'
+            .'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'.$color.'"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>'
+            .'<rect width="1200" height="675" fill="url(#g)"/><circle cx="1020" cy="140" r="220" fill="#fff" opacity=".06"/>'.$text.'</svg>';
+
+        $path = SiteMedia::directory('demo').'/'.Str::slug(Str::limit($title, 60, '')).'-'.Str::random(5).'.svg';
+        Storage::disk(SiteMedia::DISK)->put($path, $svg);
+
+        return $path;
+    }
+}
