@@ -38,6 +38,25 @@
         </x-filament::section>
     </div>
 
+    @if ($r2)
+        {{-- Cloudflare R2: a tiny file is written, read and deleted under platform/health-check/ on each visit. --}}
+        <x-filament::section compact heading="Media storage (Cloudflare R2)" :description="$r2['active'] ? 'In use (MEDIA_DISK=r2)' : 'Set up but not in use yet (MEDIA_DISK is not r2)'">
+            <p style="font-size:1rem;font-weight:600;color:{{ $r2['ok'] ? '#10b981' : '#ef4444' }}">{{ $r2['ok'] ? 'Working' : 'Not working' }}</p>
+            <p style="font-size:.875rem;margin-top:.25rem">{{ $r2['message'] }}</p>
+            <div style="display:flex;gap:1rem;margin-top:.5rem;font-size:.85rem">
+                @foreach ($r2['steps'] as $step => $passed)
+                    <span style="color:{{ $passed ? '#10b981' : '#9ca3af' }}">{{ $passed ? '✓' : '✗' }} {{ ucfirst($step) }}</span>
+                @endforeach
+            </div>
+            <p style="opacity:.65;font-size:.8rem;margin-top:.5rem">
+                Bucket: <code>{{ $r2['bucket'] ?: '—' }}</code> · Public URL: <code>{{ $r2['public_url'] ?: '—' }}</code>
+            </p>
+            @if ($r2['warning'])
+                <p style="font-size:.8rem;margin-top:.4rem;color:#f59e0b">{{ $r2['warning'] }}</p>
+            @endif
+        </x-filament::section>
+    @endif
+
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem">
         <x-filament::section compact heading="Versions">
             @foreach ($platform['versions'] as $name => $version)
