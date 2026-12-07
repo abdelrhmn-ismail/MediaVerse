@@ -1,0 +1,20 @@
+{
+    "name": "mediaverse/newsroom",
+    "description": "MediaVerse Newsroom module",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Newsroom\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Newsroom\\Tests\\": "tests/"
+        }
+    }
+}

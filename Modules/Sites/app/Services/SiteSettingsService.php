@@ -11,14 +11,14 @@ use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
  * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy,
- * robots, indexing, indexnow, layout, code, comments, markets, analytics.
+ * robots, indexing, indexnow, layout, code, comments, markets, analytics, newsroom.
  * Read with dot notation: get('seo.title_template').
  *
  * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets', 'analytics'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets', 'analytics', 'newsroom'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -70,6 +70,25 @@ class SiteSettingsService
         'analytics' => [
             'weekly_report' => true,
             'weekly_report_emails' => '',
+        ],
+        // AI newsroom (Newsroom module, Settings › Newsroom): off until a site turns it on.
+        'newsroom' => [
+            'enabled' => false,
+            'mode' => 'review',
+            'daily_min' => 20,
+            'daily_max' => 30,
+            'publish_from' => '07:00',
+            'publish_until' => '22:00',
+            'region' => 'US',
+            'new_categories_per_day' => 2,
+            'style_guide' => '',
+            'banned_topics' => '',
+            'lengths' => [
+                'news' => ['min' => 600, 'max' => 900],
+                'analysis' => ['min' => 1000, 'max' => 1500],
+                'explainer' => ['min' => 1200, 'max' => 1800],
+                'guide' => ['min' => 1500, 'max' => 2500],
+            ],
         ],
     ];
 

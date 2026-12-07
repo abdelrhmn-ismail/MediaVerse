@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Newsroom\Services;
+
+use Carbon\CarbonImmutable;
+use Modules\Newsroom\Ai\AiClientFactory;
+use Modules\Newsroom\Ai\AiException;
+use Modules\Newsroom\Ai\AiResult;
+use Modules\Newsroom\Ai\NoAiAvailableException;
+use Modules\Newsroom\Repositories\Contracts\AiUsageRepositoryInterface;
+use Modules\Newsroom\Repositories\Contracts\RunRepositoryInterface;
+
+/**
+ * Asks the AI chain for a JSON answer.
+ *
+ * Providers are tried in config('newsroom.order'), each model of a provider in turn. A model is
+ * skipped while it rests (after a rate limit or an error) or when today's allowance is used up
+ * (requests / tokens, counted here because the free limits are per account). The first good
+ * answer wins. Every call is counted in the central database and logged in the site's database.
+ */
+class AiService
+{
+    public function __construct(
+        protected AiUsageRepositoryInterface $usage,
+        protected RunRepositoryInterface $runs,
+        protected AiClientFactory $clients,
+    ) {
+    }
+
+    /**
+     * @param  array{story_id?: int|null, article_id?: int|null}  $context
+     * @param  list<string>  $preferNot  "provider:model" keys to try last (e.g. the writer, for the fact check)
+     *
+     * @throws NoAiAvailableException
+     */
+    public function json(string $stage, string $system, string $user, int $maxTokens = 2000, array $context = [], array $preferNot = []): AiResult
+    {
+        $messages = [
+            ['role' => 'system', 'content' => $system."\n\nAnswer with one JSON object only, no text before or after it."],
+            ['role' => 'user', 'content' => $user],
+        ];
+        $estimate = (int) ceil((mb_strlen($system) + mb_strlen($user)) / 4) + $maxTokens;
+        $errors = [];
+
+        foreach ($this->candidates($estimate, $preferNot) as [$provider, $model]) {
+            $started = microtime(true);
+
+            try {
+                $reply = $this->clients->make($provider, $this->config($provider))->chat($model, $messages, $maxTokens, true);
+            } catch (AiException $e) {
+                $this->usage->addFailure($provider, $model, $this->restUntil($e), $e->getMessage());
+                $this->log($stage, $provider, $model, $context, $started, $e->getMessage());
+                $errors[] = "{$provider}:{$model}: {$e->getMessage()}";
+
+                continue;
+            }
+
+            $this->usage->addUse($provider, $model, $reply->tokens());
+            $data = $reply->finishReason === 'length' ? null : self::decode($reply->content);
+
+            if ($data === null) {
+                $error = $reply->finishReason === 'length' ? 'The answer was cut off (too long).' : 'The answer was not valid JSON.';
+                $this->log($stage, $provider, $model, $context, $started, $error, $reply->promptTokens, $reply->completionTokens);
+                $errors[] = "{$provider}:{$model}: {$error}";
+
+                continue;
+            }
+
+            $this->log($stage, $provider, $model, $context, $started, null, $reply->promptTokens, $reply->completionTokens);
+
+            return new AiResult($data, $provider, $model, $reply);
+        }
+
+        throw new NoAiAvailableException($errors === []
+            ? 'No AI provider is available: add an API key in .env, or every model has used up today\'s free allowance.'
+            : 'Every AI provider failed: '.implode(' | ', array_slice($errors, -5)));
+    }
+
+    /**
+     * The chain as it stands today, for the settings screen.
+     *
+     * @return list<array{provider: string, label: string, model: string|null, configured: bool, free: bool, requests: int, tokens: int, daily_requests: int, daily_tokens: int, resting_until: CarbonImmutable|null, last_error: string|null}>
+     */
+    public function status(): array
+    {
+        $rows = [];
+
+        foreach ($this->providers() as $provider => $config) {
+            $configured = filled($config['key'] ?? null) && ($config['models'] ?? []) !== [];
+
+            foreach (($config['models'] ?? []) ?: [null] as $model) {
+                $usage = $model !== null ? $this->usage->today($provider, $model) : null;
+
+                $rows[] = [
+                    'provider' => $provider,
+                    'label' => (string) ($config['label'] ?? $provider),
+                    'model' => $model,
+                    'configured' => $configured,
+                    'free' => (bool) ($config['free'] ?? false),
+                    'requests' => (int) ($usage->requests ?? 0),
+                    'tokens' => (int) ($usage->tokens ?? 0),
+                    'daily_requests' => (int) ($config['daily_requests'] ?? 0),
+                    'daily_tokens' => (int) ($config['daily_tokens'] ?? 0),
+                    'resting_until' => $usage?->isResting() ? CarbonImmutable::instance($usage->cooldown_until) : null,
+                    'last_error' => $usage->last_error ?? null,
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    /** True when at least one provider has a key and a model. */
+    public function isConfigured(): bool
+    {
+        foreach ($this->providers() as $config) {
+            if (filled($config['key'] ?? null) && ($config['models'] ?? []) !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Pull the JSON object out of an answer (some models wrap it in ``` fences or add a sentence).
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function decode(string $content): ?array
+    {
+        $content = trim($content);
+        $start = strpos($content, '{');
+        $end = strrpos($content, '}');
+
+        if ($start === false || $end === false || $end < $start) {
+            return null;
+        }
+
+        $data = json_decode(substr($content, $start, $end - $start + 1), true);
+
+        return is_array($data) ? $data : null;
+    }
+
+    /**
+     * Provider models that may take a call of about $estimate tokens now, in order.
+     *
+     * @param  list<string>  $preferNot
+     * @return list<array{0: string, 1: string}>
+     */
+    protected function candidates(int $estimate, array $preferNot): array
+    {
+        $first = [];
+        $last = [];
+
+        foreach ($this->providers() as $provider => $config) {
+            if (blank($config['key'] ?? null)) {
+                continue;
+            }
+
+            $perAccount = (bool) ($config['per_account'] ?? false);
+            $dailyRequests = (int) ($config['daily_requests'] ?? 0);
+            $dailyTokens = (int) ($config['daily_tokens'] ?? 0);
+
+            foreach ($config['models'] ?? [] as $model) {
+                $usage = $this->usage->today($provider, $model);
+
+                if ($usage?->isResting()) {
+                    continue;
+                }
+
+                $requests = $perAccount ? $this->usage->providerRequestsToday($provider) : (int) ($usage->requests ?? 0);
+
+                if ($dailyRequests > 0 && $requests >= $dailyRequests) {
+                    continue;
+                }
+
+                if ($dailyTokens > 0 && (int) ($usage->tokens ?? 0) + $estimate > $dailyTokens) {
+                    continue;
+                }
+
+                if (in_array("{$provider}:{$model}", $preferNot, true)) {
+                    $last[] = [$provider, $model];
+                } else {
+                    $first[] = [$provider, $model];
+                }
+            }
+        }
+
+        return [...$first, ...$last];
+    }
+
+    /**
+     * The providers of the chain, in order, with their config.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function providers(): array
+    {
+        $providers = [];
+
+        foreach ((array) config('newsroom.order', []) as $name) {
+            $config = $this->config((string) $name);
+
+            if ($config !== []) {
+                $providers[(string) $name] = $config;
+            }
+        }
+
+        return $providers;
+    }
+
+    /** @return array<string, mixed> */
+    protected function config(string $provider): array
+    {
+        return (array) config("newsroom.providers.{$provider}", []);
+    }
+
+    protected function restUntil(AiException $e): ?CarbonImmutable
+    {
+        $minutes = max(1, (int) config('newsroom.cooldown_minutes', 15));
+
+        return match ($e->kind) {
+            AiException::BAD_REQUEST => null,
+            AiException::AUTH => CarbonImmutable::now()->addDay(),
+            AiException::RATE_LIMIT => CarbonImmutable::now()->addSeconds($e->retryAfterSeconds ?? $minutes * 60),
+            default => CarbonImmutable::now()->addMinutes($minutes),
+        };
+    }
+
+    /**
+     * @param  array{story_id?: int|null, article_id?: int|null}  $context
+     */
+    protected function log(string $stage, string $provider, string $model, array $context, float $started, ?string $error, int $promptTokens = 0, int $completionTokens = 0): void
+    {
+        if (! tenancy()->initialized) {
+            return;
+        }
+
+        $this->runs->create([
+            'stage' => $stage,
+            'provider' => $provider,
+            'model' => $model,
+            'story_id' => $context['story_id'] ?? null,
+            'article_id' => $context['article_id'] ?? null,
+            'status' => $error === null ? 'ok' : 'failed',
+            'prompt_tokens' => $promptTokens,
+            'completion_tokens' => $completionTokens,
+            'duration_ms' => (int) round((microtime(true) - $started) * 1000),
+            'error' => $error !== null ? mb_substr($error, 0, 1000) : null,
+        ]);
+    }
+}
