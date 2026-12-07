@@ -51,6 +51,7 @@ class MediaMoveService
 
         $onTarget = []; // old path => new path, for every file that is (or would be) on the target disk
         $taken = [];    // new path => old path, to catch two different old files that would get the same name
+        $available = []; // new path => whether the file is (or would be) on the target disk
 
         foreach ($this->sitePaths($from) as $old) {
             $new = $this->newPath($old, $from);
@@ -66,18 +67,23 @@ class MediaMoveService
                 $taken[$new] = $old;
             }
 
-            if ($this->copy($old, $new, $from, $to, $report)) {
+            // Each target file is copied (and counted) once, even when old and moved paths both point to it.
+            if (! ($available[$new] ?? false)) {
+                $available[$new] = $this->copy($old, $new, $from, $to, $report);
+            }
+
+            if ($available[$new]) {
                 $onTarget[$old] = $new;
             }
         }
 
         $moved = array_filter($onTarget, fn (string $new, string $old): bool => $new !== $old, ARRAY_FILTER_USE_BOTH);
 
+        $this->rewriteLibrary($onTarget, $toDisk, $report);
         $this->rewriteSettings($moved, $report);
         $this->rewriteArticles($moved, $to, $report);
         $this->rewritePages($moved, $to, $report);
         $this->rewriteColumns($moved, $report);
-        $this->rewriteLibrary($onTarget, $toDisk, $report);
 
         if (! $dryRun && $report->totalUpdated() > 0) {
             ContentCache::flush(); // cached home sections, feeds, ... hold the old paths
@@ -214,7 +220,7 @@ class MediaMoveService
         }
 
         if ($changed !== [] && ! $report->dryRun) {
-            $this->settings->save($changed);
+            $this->settings->save($changed, releaseFiles: false); // the old paths are not "replaced" files
         }
     }
 
@@ -400,7 +406,7 @@ class MediaMoveService
             $time = null;
         }
 
-        return date('Y/m', $time ?: time());
+        return date('Y/m', $time ?: now()->getTimestamp());
     }
 
     protected function mimeOf(string $path, Filesystem $from): string

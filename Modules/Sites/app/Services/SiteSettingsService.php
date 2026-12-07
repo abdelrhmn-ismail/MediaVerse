@@ -92,17 +92,18 @@ class SiteSettingsService
 
     /**
      * Save the known groups from a full settings array.
+     * A replaced or removed logo, favicon or share image is deleted when nothing else uses it;
+     * $releaseFiles = false keeps them (media:move-to-r2 only renames paths).
      */
-    public function save(array $data): void
+    public function save(array $data, bool $releaseFiles = true): void
     {
         $groups = Arr::only($data, self::GROUPS);
-        $filesBefore = $this->mediaPaths(Arr::only($this->all(), array_keys($groups)));
+        $filesBefore = $releaseFiles ? $this->mediaPaths(Arr::only($this->all(), array_keys($groups))) : [];
 
         $this->settings->saveGroups($groups);
 
         Cache::forget(self::CACHE_KEY);
 
-        // A replaced or removed logo, favicon or share image is deleted when nothing else uses it.
         SiteMedia::release(...array_diff($filesBefore, $this->mediaPaths($groups)));
     }
 
