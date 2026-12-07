@@ -10,6 +10,7 @@ use Modules\Admins\Services\AdminUserService;
 use Modules\Articles\Services\DemoContentService;
 use Modules\Core\Enums\SiteNiche;
 use Modules\Core\Enums\SiteStatus;
+use Modules\Markets\Services\MarketService;
 use Modules\Newsletter\Services\NewsletterService;
 use Modules\Pages\Services\DemoPagesService;
 use Modules\Sites\Repositories\Contracts\SiteRepositoryInterface;
@@ -17,17 +18,17 @@ use Modules\Sites\Repositories\Contracts\SiteRepositoryInterface;
 /**
  * Sets up the local demo: the three sites (finance, gaming, news), each with its own
  * database, default categories, demo content, pages and menus, and newsletter sign-ups, plus a Super
- * Admin for the panel.
+ * Admin for the panel. The finance site also gets market prices (default instruments, demo provider).
  * Everything goes through the normal services. Existing sites are kept as they are
  * unless $fresh is set, which deletes and recreates them (and their databases).
  */
 class DemoSetupService
 {
-    /** @var list<array{id: string, name: string, theme: string, niche: SiteNiche, tagline: string}> */
+    /** @var list<array{id: string, name: string, theme: string, niche: SiteNiche, tagline: string, markets: bool}> */
     public const SITES = [
-        ['id' => 'finance', 'name' => 'MediaVerse Finance', 'theme' => 'finance', 'niche' => SiteNiche::Business, 'tagline' => 'Markets, money and the economy'],
-        ['id' => 'gaming', 'name' => 'MediaVerse Gaming', 'theme' => 'gaming', 'niche' => SiteNiche::Gaming, 'tagline' => 'Reviews, guides and esports'],
-        ['id' => 'news', 'name' => 'MediaVerse News', 'theme' => 'news', 'niche' => SiteNiche::GeneralNews, 'tagline' => 'The stories that matter, every day'],
+        ['id' => 'finance', 'name' => 'MediaVerse Finance', 'theme' => 'finance', 'niche' => SiteNiche::Business, 'tagline' => 'Markets, money and the economy', 'markets' => true],
+        ['id' => 'gaming', 'name' => 'MediaVerse Gaming', 'theme' => 'gaming', 'niche' => SiteNiche::Gaming, 'tagline' => 'Reviews, guides and esports', 'markets' => false],
+        ['id' => 'news', 'name' => 'MediaVerse News', 'theme' => 'news', 'niche' => SiteNiche::GeneralNews, 'tagline' => 'The stories that matter, every day', 'markets' => false],
     ];
 
     public function __construct(
@@ -38,6 +39,7 @@ class DemoSetupService
         protected DemoContentService $content,
         protected NewsletterService $newsletter,
         protected DemoPagesService $pages,
+        protected MarketService $markets,
     ) {
     }
 
@@ -83,6 +85,12 @@ class DemoSetupService
 
                 $articles = $this->content->generate($demo['niche']->value, $articlesPerSite);
                 $this->pages->generate($demo['name']);
+
+                if ($demo['markets']) {
+                    $this->settings->save(['markets' => ['enabled' => true, 'ticker' => true, 'page' => true]]);
+                    $this->markets->installDefaults();
+                    $this->markets->refresh();
+                }
 
                 return $articles;
             });
