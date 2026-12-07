@@ -15,6 +15,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Articles\Models\Category;
 use Modules\Articles\Services\CategoryService;
+use Modules\Core\Filament\Tables\TableActions;
 
 class CategoriesTable
 {
@@ -57,8 +58,10 @@ class CategoriesTable
                 TernaryFilter::make('is_active')->label('Active'),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make()->using(fn (Category $record) => app(CategoryService::class)->delete($record)),
+                TableActions::menu([
+                    EditAction::make(),
+                    DeleteAction::make()->using(fn (Category $record) => app(CategoryService::class)->delete($record)),
+                ]),
             ])
             ->paginated([25, 50, 100]);
     }

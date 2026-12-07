@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Articles\Filament\Resources\Articles;
 
 use BackedEnum;
+use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -21,6 +22,8 @@ use Modules\Articles\Models\Article;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
 
+use function Filament\Support\original_request;
+
 class ArticleResource extends Resource
 {
     use RequiresSelectedSite;
@@ -34,6 +37,57 @@ class ArticleResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Content';
 
     protected static ?int $navigationSort = 10;
+
+    protected static ?string $navigationLabel = 'Posts';
+
+    protected static ?string $modelLabel = 'post';
+
+    /**
+     * Sidebar: "Add post", then "Posts" with one entry per status (the list's tabs), like a classic CMS.
+     *
+     * @return array<NavigationItem>
+     */
+    public static function getNavigationItems(): array
+    {
+        $route = static::getRouteBaseName();
+        $onList = fn (): bool => original_request()->routeIs("{$route}.index");
+        $tab = fn (): ?string => original_request()->query('tab');
+
+        $items = [
+            NavigationItem::make('Add post')
+                ->key(static::class.'.create')
+                ->group(static::getNavigationGroup())
+                ->icon(Heroicon::OutlinedPlusCircle)
+                ->sort(static::getNavigationSort() - 1)
+                ->activeWhen(fn (): bool => original_request()->routeIs("{$route}.create"))
+                ->url(fn (): string => static::getUrl('create', panel: 'site')),
+
+            NavigationItem::make('Posts')
+                ->key(static::class)
+                ->group(static::getNavigationGroup())
+                ->icon(static::getNavigationIcon())
+                ->sort(static::getNavigationSort())
+                ->badge(static::getNavigationBadge())
+                ->badgeTooltip(static::getNavigationBadgeTooltip())
+                ->activeWhen(fn (): bool => original_request()->routeIs("{$route}.edit") || ($onList() && blank($tab())))
+                ->url(fn (): string => static::getUrl('index', panel: 'site')),
+        ];
+
+        $statuses = ['Published' => ArticleStatus::Published, 'Scheduled' => ArticleStatus::Scheduled, 'Drafts' => ArticleStatus::Draft, 'Archived' => ArticleStatus::Archived];
+
+        foreach (array_keys($statuses) as $i => $label) {
+            $status = $statuses[$label];
+            $items[] = NavigationItem::make($label)
+                ->key(static::class.'.'.$status->value)
+                ->group(static::getNavigationGroup())
+                ->parentItem('Posts')
+                ->sort($i)
+                ->activeWhen(fn (): bool => $onList() && $tab() === $status->value)
+                ->url(fn (): string => static::getUrl('index', ['tab' => $status->value], panel: 'site'));
+        }
+
+        return $items;
+    }
 
     public static function getNavigationBadge(): ?string
     {

@@ -26,7 +26,7 @@ class ListArticles extends ListRecords
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 ->action(fn (ArticleExportService $export) => $export->csv()),
-            CreateAction::make()->label('Write article'),
+            CreateAction::make()->label('Add post'),
         ];
     }
 

@@ -10,6 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Admins\Services\AdminUserService;
+use Modules\Core\Filament\Tables\TableActions;
 
 class AdminUsersTable
 {
@@ -34,9 +35,11 @@ class AdminUsersTable
             ])
             ->defaultSort('name')
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make()
-                    ->using(fn (User $record) => app(AdminUserService::class)->delete($record, auth()->user())),
+                TableActions::menu([
+                    EditAction::make(),
+                    DeleteAction::make()
+                        ->using(fn (User $record) => app(AdminUserService::class)->delete($record, auth()->user())),
+                ]),
             ]);
     }
 }

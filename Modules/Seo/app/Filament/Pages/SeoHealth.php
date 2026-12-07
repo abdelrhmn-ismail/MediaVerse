@@ -21,6 +21,7 @@ use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Filament\Resources\Articles\ArticleResource;
 use Modules\Articles\Models\Article;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Tables\TableActions;
 use Modules\Seo\Filament\Widgets\SeoHealthStats;
 use Modules\Seo\Services\SeoAnalyzer;
 use UnitEnum;
@@ -39,9 +40,9 @@ class SeoHealth extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Content';
+    protected static string|UnitEnum|null $navigationGroup = 'SEO tools';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 10;
 
     protected function getHeaderWidgets(): array
     {
@@ -128,10 +129,12 @@ class SeoHealth extends Page implements HasTable
                     ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null) ? $query->where('articles.status', $data['value']) : $query),
             ])
             ->recordActions([
-                Action::make('fix')
-                    ->label('Fix')
-                    ->icon(Heroicon::OutlinedWrenchScrewdriver)
-                    ->url(fn (Article $record) => ArticleResource::getUrl('edit', ['record' => $record])),
+                TableActions::menu([
+                    Action::make('fix')
+                        ->label('Fix')
+                        ->icon(Heroicon::OutlinedWrenchScrewdriver)
+                        ->url(fn (Article $record) => ArticleResource::getUrl('edit', ['record' => $record])),
+                ]),
             ])
             ->recordUrl(fn (Article $record) => ArticleResource::getUrl('edit', ['record' => $record]))
             ->emptyStateHeading('No articles yet');

@@ -13,6 +13,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Modules\Authors\Models\Author;
 use Modules\Authors\Services\AuthorService;
+use Modules\Core\Filament\Tables\TableActions;
 use Modules\Core\Support\SiteMedia;
 
 class AuthorsTable
@@ -32,8 +33,10 @@ class AuthorsTable
                 TernaryFilter::make('is_active')->label('Active'),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make()->using(fn (Author $record) => app(AuthorService::class)->delete($record)),
+                TableActions::menu([
+                    EditAction::make(),
+                    DeleteAction::make()->using(fn (Author $record) => app(AuthorService::class)->delete($record)),
+                ]),
             ]);
     }
 }

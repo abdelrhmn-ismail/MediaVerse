@@ -33,7 +33,7 @@ it('opens the content screens in the site\'s own dashboard only', function () {
 
     $this->get('http://admin.mediaverse.localhost/admin/site/finance')->assertOk()->assertSee('Finance')->assertSee('All sites');
 
-    foreach (['articles', 'articles/create', 'categories', 'categories/create', 'tags', 'authors', 'authors/create', 'site-settings'] as $page) {
+    foreach (['articles', 'articles/create', 'categories', 'categories/create', 'tags', 'authors', 'authors/create', 'site-settings', 'seo-settings', 'seo-health'] as $page) {
         $this->get("http://admin.mediaverse.localhost/admin/site/finance/{$page}")->assertOk();
     }
 

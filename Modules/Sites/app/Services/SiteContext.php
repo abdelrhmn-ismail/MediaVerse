@@ -28,6 +28,6 @@ class SiteContext
     /** URL of a site's dashboard home: admin/site/{site}. */
     public static function dashboardUrl(Tenant|string $site): string
     {
-        return filament()->getPanel('site')->route('home', ['tenant' => $site instanceof Tenant ? $site->getTenantKey() : $site]);
+        return filament()->getPanel('site')->route('pages.home', ['tenant' => $site instanceof Tenant ? $site->getTenantKey() : $site]);
     }
 }

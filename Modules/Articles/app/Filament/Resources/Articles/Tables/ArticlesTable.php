@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Articles\Filament\Resources\Articles\Tables;
 
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -26,6 +25,7 @@ use Illuminate\Support\Collection;
 use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Models\Article;
 use Modules\Articles\Services\ArticleService;
+use Modules\Core\Filament\Tables\TableActions;
 use Modules\Core\Support\SiteMedia;
 
 class ArticlesTable
@@ -71,7 +71,7 @@ class ArticlesTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                ActionGroup::make([
+                TableActions::menu([
                     EditAction::make(),
 
                     Action::make('view')

@@ -34,7 +34,7 @@ class EditorialCalendar extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Content';
 
-    protected static ?int $navigationSort = 15;
+    protected static ?int $navigationSort = 50;
 
     protected string $view = 'articles::filament.pages.editorial-calendar';
 
@@ -68,7 +68,7 @@ class EditorialCalendar extends Page
             Action::make('previous')->label('Previous')->icon(Heroicon::OutlinedChevronLeft)->color('gray')->action(fn () => $this->previousMonth()),
             Action::make('today')->label('This month')->color('gray')->action(fn () => $this->month = now()->format('Y-m')),
             Action::make('next')->label('Next')->icon(Heroicon::OutlinedChevronRight)->iconPosition('after')->color('gray')->action(fn () => $this->nextMonth()),
-            Action::make('new')->label('New article')->icon(Heroicon::OutlinedPlus)->url(ArticleResource::getUrl('create')),
+            Action::make('new')->label('Add post')->icon(Heroicon::OutlinedPlus)->url(ArticleResource::getUrl('create')),
         ];
     }
 
