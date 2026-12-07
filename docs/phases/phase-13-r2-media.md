@@ -1,6 +1,6 @@
-# Phase 12 — Site media on Cloudflare R2
+# Phase 13 — Site media on Cloudflare R2
 
-Branch `phase-12-r2-media`. Asked by the owner (Dec 7, 2026), to start after phase 11 and the Markets work (phase 10) are done.
+Branch `phase-13-r2-media`. Asked by the owner (Dec 7, 2026), to start after phase 11 and the Markets work (phase 10) are done.
 
 The owner created the R2 bucket `media-verse` (location Western Europe). Every file uploaded anywhere (article images, logos, favicons, author photos, media library, future videos) goes to R2 through the one upload place, `Modules\Core\Support\SiteMedia`. Nothing is uploaded around it.
 

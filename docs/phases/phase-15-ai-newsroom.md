@@ -1,0 +1,81 @@
+# Phase 15 — AI newsroom: an AI that runs a site's content on its own
+
+Branch `phase-15-ai-newsroom`. Asked by the owner (Dec 7, 2026). **Plan only: this is the last phase. Nothing here is built until the owner says to start it.**
+
+## What the owner wants
+Open a site's dashboard (e.g. Finance) and have an AI that:
+- runs that dashboard: it can do what an editor does (categories, sub-categories, tags, posts, SEO fields, images);
+- every day, finds out on its own what is happening in the site's niche today;
+- plans the day: which stories to cover, under which category, and creates a category or sub-category when one is missing;
+- writes and publishes about **30–50 articles a day**, each **2,500–3,000 words**;
+- gives every article a good image that fits the story and is **free of copyright problems**;
+- works alone, day after day, with the owner able to watch and step in.
+
+## Read this first: risks the plan has to handle
+Research done before writing this plan (sources at the end). These shape every step below:
+
+1. **Google's "scaled content abuse" spam policy.** Publishing many pages mainly to rank, without adding value, breaks Google's spam policies whether a person, a script or an AI wrote them. Google's guidance on generative AI says the same. Google is reported to look at whole **site networks**, not just single pages, which matters for MediaVerse because it runs several sites from one owner. 50 long AI articles a day on a new site is exactly the pattern these updates target. The answer is not to stop. It is to make every article worth reading (real reporting, sources, analysis, data), ramp up slowly, and watch Search Console.
+2. **Finance is "Your Money or Your Life" content.** Wrong numbers or invented facts hurt readers and the site's trust. Every article needs a fact check against its sources, and the site needs a review mode.
+3. **3,000 words is not right for every story.** A short market move padded to 3,000 words reads as filler, which is the signal Google penalises. The plan uses article types (news, analysis, explainer, guide): long-form for analysis, explainers and guides, shorter for breaking news. The owner sets the length per type. The 2,500–3,000 default stays for long-form.
+4. **Bylines must be honest.** Google News expects real bylines and author information. Inventing reporters (made-up names, AI headshots, fake credentials) counts as deception. The AI writes under an openly labelled desk author such as "Finance Desk", with a page that explains how articles are produced and checked.
+5. **Images need a licence record.** "Free" image sites have conditions:
+   - **Unsplash API:** images must be hot-linked from Unsplash (not copied to our storage) and credited ("Photo by X on Unsplash" with links).
+   - **Pexels:** free with no credit required by the licence. The API asks for a visible link to Pexels, has rate limits (200/hour, 20,000/month), and bans bulk copying. Pexels also does not promise that people shown in photos have signed releases.
+   - **Wikimedia Commons:** each file has its own licence (public domain, CC0, CC BY, CC BY-SA). Credit is often required.
+   - A stock photo never shows the real event. It illustrates it.
+
+   Every image gets its source, author, licence and link stored next to it, and the credit is shown when the licence asks for it.
+6. **Never copy the sources.** The AI reads several sources and writes its own article with its own structure and analysis, citing the sources. An originality check blocks articles too close to a source.
+7. **Cost.** At Claude Opus 5.5 prices ($4 per million input tokens, $20 per million output tokens), a 3,000-word article with research and a fact check is roughly **$0.40–0.80**. 50 a day is roughly **$20–40 a day per site** before web search fees. The Message Batches API halves the price for articles that can wait. These are estimates, to be measured in step 2. Every site gets a daily budget cap.
+
+## How it works (one day, one site)
+```
+ 06:00  Discover   ─ read the site's sources (RSS feeds of trusted outlets, news APIs, web search),
+                     group items that are about the same story, drop what the site already covered
+ 06:15  Plan       ─ AI editor picks today's 30–50 stories, gives each an angle, type, length,
+                     category (creates missing ones within limits), tags, keywords, publish time
+ 06:30→ Research   ─ per story: fetch and read 3+ sources, pull facts, numbers, quotes, with links
+        Write      ─ article in the site's style: title, excerpt, body, sub-headings, FAQ, sources list,
+                     SEO title and description, internal links to the site's own articles
+        Check      ─ fact check every number and claim against the research notes; originality check;
+                     SEO and readability check; finance disclaimer; fix or hold for a human
+        Image      ─ search licensed images, AI vision picks the best fitting one, or makes a branded card
+        Publish    ─ through ArticleService: published, scheduled across the day, or "Pending review"
+ 23:00  Report     ─ what was published, held, failed, cost, early traffic, tomorrow's ideas
+```
+
+## Building blocks
+- **Module** `Modules/Newsroom` (Service + Repository like the rest). The AI uses the existing services (`ArticleService`, `CategoryService`, `SiteMedia`, ...) as its tools. It never writes to the database directly, so every business rule (slugs, review flow, cache flush, IndexNow, sitemap) still applies.
+- **Claude API** through the official Anthropic PHP SDK (`anthropic-ai/sdk`), model `claude-opus-5-5`. Streaming for long articles. Structured outputs for plans and articles (JSON with fixed fields). Server tools `web_search` / `web_fetch` for research. Vision to judge images. Prompt caching for each site's style guide. Message Batches for articles that are not urgent. The API key lives in `.env` only.
+- **Queue jobs + scheduler**: one job per stage per story, so a failure retries one step, not the day. Runs on the central queue with the site's tenancy started (like analytics jobs).
+- **Site databases** (same tables in every site, by tenant migration): `newsroom_sources`, `newsroom_stories`, `newsroom_plans`, `newsroom_runs` (each AI call: stage, tokens, cost, result), `newsroom_article_sources` (citations per article), `image_licences`.
+- **Central database**: only cross-site totals (cost per site per day) for the platform admin.
+
+## Steps
+- [ ] 0. Owner decisions (before any code): which sites; start in **review mode** (AI saves as "Pending review", an editor approves) or full auto; daily range per site (default 30–50); article types and lengths; daily budget cap; trusted sources per site; image sources allowed.
+- [ ] 1. Foundations: Newsroom module, tenant tables, settings page per site (on/off, mode, daily range, lengths per type, budget, publishing hours, banned topics, style guide: tone, reading level, region, spelling), the desk author and the "How we use AI" page, Anthropic SDK + key, a cost logger.
+- [ ] 2. One article by hand: the editor types a topic → research → write → check → image → save as draft. Measure quality, real tokens and cost per article, and tune the prompts with a small eval set (10–20 topics per niche with a checklist: facts right, sources cited, no copied passages, structure, SEO fields).
+- [ ] 3. Discovery: sources per site (RSS feeds of trusted outlets; optional news APIs such as GDELT, which needs no key, or a paid finance news API; Claude web search), story clustering, de-duplication against the site's own articles, scoring (fresh, fits the niche, search interest, gaps in the site's coverage).
+- [ ] 4. Daily planner: the AI editor builds the day's plan from the scored stories, inside the daily range and budget. It may create categories and sub-categories, with limits: at most 2 new per day, only when at least 3 planned stories need it, never a duplicate or near duplicate, always placed under the right parent. The plan is visible in the dashboard and can be edited before it runs.
+- [ ] 5. Writer: article types and lengths, the site's style guide, a clear structure (key points box, sub-headings, data tables where useful, FAQ, sources list), internal links, SEO title / description / slug / tags, finance disclaimer on finance sites. Facts only from the research notes; nothing invented.
+- [ ] 6. Quality gate: a second AI pass checks each claim and number against the notes; an originality check compares n-grams with each source; SEO and readability checks; a duplicate check against the site's articles. A fail gets one automatic revision, then is held for a human with the reasons shown.
+- [ ] 7. Images: search licensed sources (Pexels, Wikimedia Commons filtered to public domain / CC0 / CC BY, Unsplash only as a hot-linked image with credit); AI vision scores each candidate for fit and quality and rejects watermarks, logos, text-heavy or misleading images (no stock photo passed off as the real event); fallback to a branded card made in code (headline, chart or ticker over the site's colours). Stored through `SiteMedia` (R2, WebP), with alt text, caption, credit and the licence record. Optional later, owner's decision: an image-generation model for illustrations, clearly labelled as illustrations.
+- [ ] 8. Publishing: spread across the publishing hours (not 50 at 06:00); "Pending review" in review mode; IndexNow ping and sitemap through the existing flow; corrections: when a fact changes later, the AI can propose an update with an "Updated" note.
+- [ ] 9. AI assistant inside the dashboard: a chat panel in each site's dashboard. The owner writes "create a sub-category ETFs under Markets", "rewrite the intro of this post", "what did best yesterday?", "pause today's plan". It works through the same services as tools and is limited by the user's role. Anything that deletes or publishes asks for a click to confirm.
+- [ ] 10. Newsroom screens: Today (plan, progress, held items with reasons), Runs (every AI call with cost), Sources, Settings, cost per day and month, and a kill switch per site and for all sites (platform admin).
+- [ ] 11. Ramp-up and monitoring: start each site low (e.g. 5–10 a day in review mode), raise the daily range week by week while quality and Search Console stay healthy; alerts on falling impressions, a manual action, a fact-check failure spike, or the budget cap.
+- [ ] 12. Learning loop: feed each article's analytics (phase 14: engaged time, scroll depth, sources of traffic) back into planning, so the AI favours the kinds of stories readers actually finish.
+- [ ] 13. Tests (fake Claude responses, no real API calls in tests), docs, merge into `main`.
+
+## Done when
+With the newsroom on for one site, it runs a full day alone: finds the day's stories, plans them, creates a missing sub-category when needed, and publishes (or queues for review) the planned articles with sources, a licensed image and SEO fields, within the budget. The dashboard shows each step, its cost and anything it held back.
+
+## Sources (research for this plan)
+- Google spam policies (scaled content abuse): https://developers.google.com/search/docs/essentials/spam-policies
+- Google guidance on generative AI content: https://developers.google.com/search/docs/fundamentals/using-gen-ai-content
+- Google Search and AI-generated content (bylines, disclosure): https://developers.google.com/search/blog/2023/02/google-search-and-ai-content
+- Google News policies (transparency, bylines): https://support.google.com/news/publisher-center/answer/6204050
+- Reports on network-level AI spam detection: https://www.cmswire.com/digital-experience/googles-new-ai-spam-detector-judges-networks-not-pages-high-ai-sites-are-already-slipping/
+- Unsplash API guidelines (hot-linking, attribution): https://help.unsplash.com/api-guidelines/unsplash-api-guidelines
+- Pexels licence and API: https://www.pexels.com/api/ · https://pexels.com/terms-of-service
+- News API comparison (GDELT, Finnhub, NewsAPI): https://geekflare.com/guides/global-news-api/

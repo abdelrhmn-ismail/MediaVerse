@@ -1,6 +1,6 @@
-# Phase 13 — Full visitor analysis in every site dashboard
+# Phase 14 — Full visitor analysis in every site dashboard
 
-Branch `phase-13-analytics-pro`. Asked by the owner (Dec 7, 2026), to start after phase 12.
+Branch `phase-14-analytics-pro`. Asked by the owner (Dec 7, 2026), to start after phase 13.
 
 The owner will also add Google Analytics 4 through the custom code in Header & footer settings (phase 11 step 6), but wants a full analysis from MediaVerse's own backend, inside each site's dashboard. Phase 4 already records visits, page views, sources, devices, country/city, sessions, engaged time and scroll depth in each site's database. This phase turns that data into complete reports.
 
