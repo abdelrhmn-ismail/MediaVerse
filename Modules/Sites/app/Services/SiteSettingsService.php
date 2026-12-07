@@ -16,7 +16,7 @@ use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'layout', 'code'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -36,6 +36,9 @@ class SiteSettingsService
             'analytics_enabled' => true,
             'respect_dnt' => true,
         ],
+        'layout' => [
+            'copyright' => '© {year} {site}. All rights reserved.',
+        ],
     ];
 
     public function __construct(
@@ -54,6 +57,16 @@ class SiteSettingsService
     public function get(string $key, mixed $default = null): mixed
     {
         return Arr::get($this->all(), $key, $default);
+    }
+
+    /**
+     * The footer copyright line, with {year} and {site} filled in.
+     */
+    public function copyright(string $siteName): string
+    {
+        $template = (string) ($this->get('layout.copyright') ?: self::DEFAULTS['layout']['copyright']);
+
+        return strtr($template, ['{year}' => date('Y'), '{site}' => $siteName]);
     }
 
     /**

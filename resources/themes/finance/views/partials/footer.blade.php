@@ -7,6 +7,9 @@
             @if (! empty($settings['branding']['tagline']))
                 <p class="mt-2 text-gray-400">{{ $settings['branding']['tagline'] }}</p>
             @endif
+            @if (! empty($settings['layout']['footer_about']))
+                <p class="mt-3 text-gray-400">{{ $settings['layout']['footer_about'] }}</p>
+            @endif
             @if (! empty($settings['contact']['email']))
                 <p class="mt-4"><a href="mailto:{{ $settings['contact']['email'] }}" class="hover:text-white">{{ $settings['contact']['email'] }}</a></p>
             @endif
@@ -39,7 +42,7 @@
     </div>
     <div class="border-t border-white/10">
         <div class="mx-auto max-w-7xl px-4 py-4 flex flex-col sm:flex-row gap-2 justify-between text-xs text-gray-500">
-            <p>© {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
+            <p>{{ $copyright ?? '' }}</p>
             <p>Market data shown is for illustration only and may be delayed.</p>
         </div>
     </div>

@@ -7,6 +7,9 @@
             @if (! empty($settings['branding']['tagline']))
                 <p class="mt-1 text-gray-500">{{ $settings['branding']['tagline'] }}</p>
             @endif
+            @if (! empty($settings['layout']['footer_about']))
+                <p class="mt-3 text-gray-500">{{ $settings['layout']['footer_about'] }}</p>
+            @endif
             @if (! empty($settings['contact']['email']))
                 <p class="mt-3"><a href="mailto:{{ $settings['contact']['email'] }}" class="hover:underline">{{ $settings['contact']['email'] }}</a></p>
             @endif
@@ -38,6 +41,6 @@
         <x-theme::newsletter-box id="footer-newsletter-email" />
     </div>
     <div class="border-t border-gray-200">
-        <p class="mx-auto max-w-6xl px-4 py-4 text-gray-500">© {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
+        <p class="mx-auto max-w-6xl px-4 py-4 text-gray-500">{{ $copyright ?? '' }}</p>
     </div>
 </footer>
