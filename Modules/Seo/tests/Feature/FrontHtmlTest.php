@@ -34,7 +34,7 @@ it('sends clean SEO markup on the main pages', function (string $theme, SiteNich
     app(SiteSettingsService::class)->save(['branding' => ['logo' => "sites/{$theme}/branding/logo.png"]]);
     $article = app(ArticleService::class)->create([
         'title' => 'Markets close higher after a quiet week',
-        'excerpt' => 'Stocks ended the week higher.',
+        'excerpt' => 'Stocks ended the week higher as investors looked ahead to next month\'s rate decision.',
         'body' => '<p>Body.</p>',
         'category_id' => $category->id,
         'featured_image' => "sites/{$theme}/demo/cover.svg",
