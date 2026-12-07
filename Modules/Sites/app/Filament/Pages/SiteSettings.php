@@ -18,7 +18,7 @@ use Modules\Media\Filament\LibraryPicker;
 use UnitEnum;
 
 /**
- * General settings of the selected site: branding, contact and social profiles, privacy.
+ * General settings of the selected site: branding, contact and social profiles, comments, privacy.
  * SEO settings have their own page (SeoSettings) under "SEO tools".
  */
 class SiteSettings extends SettingsPage
@@ -37,7 +37,31 @@ class SiteSettings extends SettingsPage
 
     protected function tabs(): array
     {
-        return [$this->brandingTab(), $this->contactTab(), $this->privacyTab()];
+        return [$this->brandingTab(), $this->contactTab(), $this->commentsTab(), $this->privacyTab()];
+    }
+
+    protected function commentsTab(): Tab
+    {
+        return Tab::make('Comments')->icon(Heroicon::OutlinedChatBubbleLeftRight)->schema([
+            Section::make('Reader comments')
+                ->description('The comment form under posts. Each post also has its own "Comments" switch. Comments are moderated in Community → Comments.')
+                ->schema([
+                    Toggle::make('comments.enabled')
+                        ->label('Allow comments on this site')
+                        ->helperText('Off: no comment form and no comments are shown on any post.')
+                        ->default(true),
+
+                    Toggle::make('comments.auto_approve')
+                        ->label('Publish new comments at once')
+                        ->helperText('Off: new comments wait in "Pending" until an editor approves them.')
+                        ->default(false),
+
+                    Toggle::make('comments.require_email')
+                        ->label('Ask for an email address')
+                        ->helperText('The email is never shown on the site.')
+                        ->default(true),
+                ]),
+        ]);
     }
 
     protected function brandingTab(): Tab

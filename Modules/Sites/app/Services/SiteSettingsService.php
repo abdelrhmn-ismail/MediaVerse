@@ -10,14 +10,14 @@ use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
  * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy,
- * robots, indexing, indexnow.
+ * robots, indexing, indexnow, layout, code, comments.
  * Read with dot notation: get('seo.title_template').
  *
  * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -52,6 +52,12 @@ class SiteSettingsService
         // Footer texts (Settings › Header & footer).
         'layout' => [
             'copyright' => '© {year} {site}. All rights reserved.',
+        ],
+        // Comments under articles (Settings › General › Comments).
+        'comments' => [
+            'enabled' => true,
+            'auto_approve' => false,
+            'require_email' => true,
         ],
     ];
 

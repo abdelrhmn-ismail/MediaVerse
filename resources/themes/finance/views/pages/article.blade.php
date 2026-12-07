@@ -58,6 +58,10 @@
                 </div>
             @endif
         </footer>
+
+        @isset($comments)
+            <x-theme::comments :comments="$comments" class="mt-12 border-t border-gray-900 pt-6" />
+        @endisset
     </article>
 
     <div class="mx-auto max-w-7xl px-4 space-y-12">
