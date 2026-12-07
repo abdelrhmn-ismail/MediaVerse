@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
 use Modules\Core\Filament\MediaUpload;
+use Modules\Media\Filament\LibraryPicker;
 use UnitEnum;
 
 /**
@@ -43,11 +44,11 @@ class SiteSettings extends SettingsPage
     {
         return Tab::make('Branding')->icon(Heroicon::OutlinedSwatch)->schema([
             Section::make()->columns(2)->schema([
-                MediaUpload::image('branding.logo', 'branding', name: fn () => tenant('name').' logo')
-                    ->label('Logo'),
+                LibraryPicker::on(MediaUpload::image('branding.logo', 'branding', name: fn () => tenant('name').' logo')
+                    ->label('Logo')),
 
-                MediaUpload::image('branding.logo_dark', 'branding', name: fn () => tenant('name').' logo dark')
-                    ->label('Logo for dark backgrounds'),
+                LibraryPicker::on(MediaUpload::image('branding.logo_dark', 'branding', name: fn () => tenant('name').' logo dark')
+                    ->label('Logo for dark backgrounds')),
 
                 // Kept as PNG/ICO: browsers and Google expect a classic favicon format.
                 MediaUpload::image('branding.favicon', 'branding', name: 'favicon', optimize: false)

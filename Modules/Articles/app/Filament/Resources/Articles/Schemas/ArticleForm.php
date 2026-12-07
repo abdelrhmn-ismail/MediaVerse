@@ -27,6 +27,7 @@ use Modules\Articles\Repositories\Contracts\TagRepositoryInterface;
 use Modules\Articles\Services\TagService;
 use Modules\Authors\Repositories\Contracts\AuthorRepositoryInterface;
 use Modules\Core\Filament\MediaUpload;
+use Modules\Media\Filament\LibraryPicker;
 use Modules\Seo\Filament\SeoFields;
 
 class ArticleForm
@@ -107,13 +108,17 @@ class ArticleForm
     protected static function mediaTab(): Tab
     {
         return Tab::make('Featured image')->icon(Heroicon::OutlinedPhoto)->schema([
-            // Saved as WebP, named after the article title (SEO), on the media disk.
-            MediaUpload::image('featured_image', fn () => 'articles/'.now()->format('Y/m'), name: fn (Get $get) => $get('title'))
-                ->label('Image')
-                ->imageEditor()
-                ->imageEditorAspectRatioOptions(['16:9', '4:3', '1:1'])
-                ->helperText('At least 1200 px wide, so it looks sharp in Google Discover and social shares. Saved as WebP and named after the title.')
-                ->live(),
+            // Saved as WebP, named after the article title (SEO), on the media disk; or picked from the
+            // media library, which also fills the alt text, caption and credit saved with the image.
+            LibraryPicker::on(
+                MediaUpload::image('featured_image', fn () => 'articles/'.now()->format('Y/m'), name: fn (Get $get) => $get('title'))
+                    ->label('Image')
+                    ->imageEditor()
+                    ->imageEditorAspectRatioOptions(['16:9', '4:3', '1:1'])
+                    ->helperText('At least 1200 px wide, so it looks sharp in Google Discover and social shares. Saved as WebP and named after the title.')
+                    ->live(),
+                fill: ['alt' => 'featured_image_alt', 'caption' => 'featured_image_caption', 'credit' => 'featured_image_credit'],
+            ),
 
             TextInput::make('featured_image_alt')
                 ->label('Alt text')

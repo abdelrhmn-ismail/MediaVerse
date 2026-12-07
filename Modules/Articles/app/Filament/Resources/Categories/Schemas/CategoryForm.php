@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
 use Modules\Articles\Models\Category;
 use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
 use Modules\Core\Filament\MediaUpload;
+use Modules\Media\Filament\LibraryPicker;
 use Modules\Seo\Filament\SeoFields;
 
 class CategoryForm
@@ -63,7 +64,7 @@ class CategoryForm
 
                         ColorPicker::make('color'),
 
-                        MediaUpload::image('image', 'categories', name: fn (Get $get) => $get('name')),
+                        LibraryPicker::on(MediaUpload::image('image', 'categories', name: fn (Get $get) => $get('name'))),
 
                         Toggle::make('is_active')->label('Active')->default(true),
                         Toggle::make('show_in_menu')->label('Show in menu')->default(true),

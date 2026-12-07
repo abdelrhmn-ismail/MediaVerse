@@ -8,6 +8,8 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Core\Events\MediaDeleted;
+use Modules\Core\Events\MediaStored;
 use Modules\Core\Media\ImageOptimizer;
 use Modules\Core\Media\StoredFile;
 use RuntimeException;
@@ -20,6 +22,8 @@ use RuntimeException;
  * - Files go to sites/{site_id}/{folder}/ on the media disk.
  * - Photos are converted to WebP and scaled down (ImageOptimizer).
  * - File names are SEO friendly: the title or original name as a slug, plus a short random part.
+ * - Each save dispatches MediaStored and each delete MediaDeleted, so the Media module keeps the
+ *   site's media library in step without Core depending on it.
  *
  * Admin forms use Modules\Core\Filament\MediaUpload, which calls store().
  */
@@ -68,14 +72,46 @@ class SiteMedia
             $path = $base.'.webp';
             self::disk()->put($path, $webp['contents']);
 
-            return new StoredFile($path, 'image/webp', strlen($webp['contents']), $webp['width'], $webp['height']);
+            return self::stored(new StoredFile($path, 'image/webp', strlen($webp['contents']), $webp['width'], $webp['height']), $folder, $name);
         }
 
         $path = $base.'.'.strtolower($extension ?: Str::afterLast($mime, '/'));
         self::disk()->put($path, $contents);
         $size = str_starts_with($mime, 'image/') ? $optimizer->size($contents) : null;
 
-        return new StoredFile($path, $mime, strlen($contents), $size['width'] ?? null, $size['height'] ?? null);
+        return self::stored(new StoredFile($path, $mime, strlen($contents), $size['width'] ?? null, $size['height'] ?? null), $folder, $name);
+    }
+
+    /**
+     * Every file of the current site on the media disk (paths like sites/finance/articles/x.webp).
+     *
+     * @return list<string>
+     */
+    public static function allFiles(): array
+    {
+        $root = rtrim(self::directory(''), '/');
+
+        return array_values(array_filter(
+            self::disk()->allFiles($root),
+            fn (string $path): bool => ! str_starts_with(basename($path), '.'),
+        ));
+    }
+
+    /** What a file already on the disk is: type, size and, for images, dimensions. */
+    public static function describe(string $path): StoredFile
+    {
+        $disk = self::disk();
+
+        try {
+            $mime = (string) $disk->mimeType($path);
+        } catch (\Throwable) {
+            $mime = '';
+        }
+
+        $mime = $mime !== '' ? $mime : 'application/octet-stream';
+        $size = str_starts_with($mime, 'image/') ? app(ImageOptimizer::class)->size((string) $disk->get($path)) : null;
+
+        return new StoredFile($path, $mime, (int) $disk->size($path), $size['width'] ?? null, $size['height'] ?? null);
     }
 
     /** Public URL of a stored file (full URLs are returned as they are). */
@@ -97,6 +133,8 @@ class SiteMedia
     {
         if (filled($path) && ! str_starts_with($path, 'http')) {
             self::disk()->delete($path);
+
+            MediaDeleted::dispatch($path);
         }
     }
 
@@ -106,5 +144,12 @@ class SiteMedia
         $slug = Str::slug(Str::limit($name, 70, '')) ?: 'file';
 
         return $slug.'-'.Str::lower(Str::random(6));
+    }
+
+    protected static function stored(StoredFile $file, string $folder, string $name): StoredFile
+    {
+        MediaStored::dispatch($file, trim($folder, '/'), $name);
+
+        return $file;
     }
 }

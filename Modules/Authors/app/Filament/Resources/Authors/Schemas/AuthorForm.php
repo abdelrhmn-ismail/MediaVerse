@@ -17,6 +17,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 use Modules\Core\Filament\MediaUpload;
+use Modules\Media\Filament\LibraryPicker;
 use Modules\Seo\Filament\SeoFields;
 
 class AuthorForm
@@ -46,9 +47,9 @@ class AuthorForm
 
                         TextInput::make('email')->email()->maxLength(255),
 
-                        MediaUpload::image('avatar', 'authors', name: fn (Get $get) => $get('name'))
+                        LibraryPicker::on(MediaUpload::image('avatar', 'authors', name: fn (Get $get) => $get('name'))
                             ->avatar()
-                            ->imageEditor(),
+                            ->imageEditor()),
 
                         Toggle::make('is_active')->label('Active')->default(true)->inline(false),
 

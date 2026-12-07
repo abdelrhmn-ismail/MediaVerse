@@ -53,6 +53,10 @@ class DemoCommand extends Command
             }
         }
 
+        // New demo images are added to the media library as they are saved; this also adds the
+        // files of sites kept from an earlier run (before the library existed).
+        $this->callSilently('media:sync');
+
         $password = (string) ($this->option('password') ?: Str::password(16, symbols: false));
         $email = (string) $this->option('email');
         $admin = $demo->createAdmin($email, $password);
