@@ -6,11 +6,11 @@
             <p class="mx-auto mt-3 max-w-2xl text-center ui text-sm text-[#cfc8b8]">{{ $settings['layout']['footer_about'] }}</p>
         @endif
 
-        @if (! empty($menu) && count($menu))
-            <nav aria-label="Footer sections" class="mt-6 border-y border-white/20 py-4">
+        @if (! empty($footerMenu))
+            <nav aria-label="Footer" class="mt-6 border-y border-white/20 py-4">
                 <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 ui text-sm uppercase tracking-wider">
-                    @foreach ($menu as $item)
-                        <li><a href="{{ $item->url() }}" class="hover:text-white">{{ $item->name }}</a></li>
+                    @foreach ($footerMenu as $link)
+                        <li><a href="{{ $link->url }}" @if ($link->newTab) target="_blank" rel="noopener" @endif class="hover:text-white">{{ $link->label }}</a></li>
                     @endforeach
                 </ul>
             </nav>

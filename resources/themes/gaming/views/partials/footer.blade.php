@@ -13,12 +13,12 @@
             @endif
         </div>
 
-        @if (! empty($menu) && count($menu))
-            <nav aria-label="Sections">
-                <p class="font-semibold uppercase tracking-wide text-zinc-400 mb-3">Sections</p>
+        @if (! empty($footerMenu))
+            <nav aria-label="Footer">
+                <p class="font-semibold uppercase tracking-wide text-zinc-400 mb-3">Explore</p>
                 <ul class="grid grid-cols-2 gap-2">
-                    @foreach ($menu as $item)
-                        <li><a href="{{ $item->url() }}" class="text-zinc-300 hover:text-white">{{ $item->name }}</a></li>
+                    @foreach ($footerMenu as $link)
+                        <li><a href="{{ $link->url }}" @if ($link->newTab) target="_blank" rel="noopener" @endif class="text-zinc-300 hover:text-white">{{ $link->label }}</a></li>
                     @endforeach
                 </ul>
             </nav>

@@ -9,5 +9,6 @@
     "Activity": true,
     "Newsletter": true,
     "Media": true,
-    "Comments": true
+    "Comments": true,
+    "Pages": true
 }
