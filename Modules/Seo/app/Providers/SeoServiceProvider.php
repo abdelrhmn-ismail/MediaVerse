@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Seo\Providers;
 
-use Nwidart\Modules\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Modules\Seo\Http\Middleware\HandleMissingPages;
+use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class SeoServiceProvider extends ModuleServiceProvider
 {
@@ -24,6 +27,7 @@ class SeoServiceProvider extends ModuleServiceProvider
      */
     protected array $commands = [
         \Modules\Seo\Console\RescoreCommand::class,
+        \Modules\Seo\Console\PruneCommand::class,
     ];
 
     /**
@@ -33,6 +37,9 @@ class SeoServiceProvider extends ModuleServiceProvider
      */
     public array $bindings = [
         \Modules\Seo\Repositories\Contracts\SeoMetaRepositoryInterface::class => \Modules\Seo\Repositories\Eloquent\SeoMetaRepository::class,
+        \Modules\Seo\Repositories\Contracts\RedirectRepositoryInterface::class => \Modules\Seo\Repositories\Eloquent\RedirectRepository::class,
+        \Modules\Seo\Repositories\Contracts\NotFoundLogRepositoryInterface::class => \Modules\Seo\Repositories\Eloquent\NotFoundLogRepository::class,
+        \Modules\Seo\Repositories\Contracts\IndexNowSubmissionRepositoryInterface::class => \Modules\Seo\Repositories\Eloquent\IndexNowSubmissionRepository::class,
     ];
 
     /**
@@ -44,21 +51,17 @@ class SeoServiceProvider extends ModuleServiceProvider
         EventServiceProvider::class,
     ];
 
-    /**
-     * Health indicators to register with nwidart/laravel-actuator.
-     * Each one is registered as "module:seo:{key}".
-     *
-     * @var array<string, class-string|array{0: class-string, 1?: array<string, mixed>}>
-     */
-    // protected array $healthIndicators = [];
+    public function boot(): void
+    {
+        parent::boot();
 
-    /**
-     * Define module schedules.
-     * 
-     * @param $schedule
-     */
-    // protected function configureSchedules(Schedule $schedule): void
-    // {
-    //     $schedule->command('inspire')->hourly();
-    // }
+        // Redirects and the 404 monitor on every public site page (bootstrap/app.php "site" group),
+        // through the HTTP kernel like Analytics' TrackPageView.
+        $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->appendMiddlewareToGroup('site', HandleMissingPages::class);
+    }
+
+    protected function configureSchedules(Schedule $schedule): void
+    {
+        $schedule->command('seo:prune')->dailyAt('03:45')->withoutOverlapping();
+    }
 }

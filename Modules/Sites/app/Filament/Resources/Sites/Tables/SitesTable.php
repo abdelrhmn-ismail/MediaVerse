@@ -13,6 +13,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Modules\Core\Enums\SiteStatus;
+use Modules\Core\Filament\Tables\TableActions;
+use Modules\Sites\Services\SiteContext;
 use Modules\Sites\Services\SiteService;
 
 class SitesTable
@@ -52,21 +54,30 @@ class SitesTable
             ->filters([
                 SelectFilter::make('status')->options(SiteStatus::class),
             ])
+            // Clicking a site opens its own dashboard.
+            ->recordUrl(fn (Tenant $record) => SiteContext::dashboardUrl($record))
             ->recordActions([
-                Action::make('open')
-                    ->label('Open site')
-                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
-                    ->color('gray')
-                    ->url(fn (Tenant $record) => $record->url())
-                    ->openUrlInNewTab()
-                    ->visible(fn (Tenant $record) => $record->url() !== null),
+                TableActions::menu([
+                    Action::make('dashboard')
+                        ->label('Open dashboard')
+                        ->icon(Heroicon::OutlinedSquares2x2)
+                        ->url(fn (Tenant $record) => SiteContext::dashboardUrl($record)),
 
-                EditAction::make(),
+                    Action::make('open')
+                        ->label('Open site')
+                        ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                        ->color('gray')
+                        ->url(fn (Tenant $record) => $record->url())
+                        ->openUrlInNewTab()
+                        ->visible(fn (Tenant $record) => $record->url() !== null),
 
-                DeleteAction::make()
-                    ->using(fn (Tenant $record) => app(SiteService::class)->delete($record))
-                    ->modalHeading(fn (Tenant $record) => "Delete {$record->name}?")
-                    ->modalDescription('This permanently deletes the site, its domains and its whole database (all articles, pages and stats). This cannot be undone.'),
+                    EditAction::make(),
+
+                    DeleteAction::make()
+                        ->using(fn (Tenant $record) => app(SiteService::class)->delete($record))
+                        ->modalHeading(fn (Tenant $record) => "Delete {$record->name}?")
+                        ->modalDescription('This permanently deletes the site, its domains and its whole database (all articles, pages and stats). This cannot be undone.'),
+                ]),
             ]);
     }
 }

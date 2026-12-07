@@ -14,6 +14,11 @@ Work goes one phase at a time. Each phase has its own branch (`phase-N-name`), a
 | 7 | [Advanced admin panel (command center, content ops, SEO health, site health)](phase-7-admin-panel.md) | ✅ Done (merged) |
 | 8 | [SEO output on the sites (sitemaps, JSON-LD, RSS)](phase-8-seo.md) | ✅ Done (merged) |
 | 9 | [Demo data, tests, caching](phase-9-polish.md) | ✅ Done (full suite green, merged) |
-| 10 | [Later: newsletter, markets, deployment](phase-10-later.md) | 🟡 Deployment guide + Newsletter done (merged); markets widgets and comments not chosen yet |
+| 10 | [Later: newsletter, markets, deployment](phase-10-later.md) | 🟡 Deployment guide + Newsletter done (merged); Markets in progress on `phase-10-markets` |
+| 11 | [One dashboard per site (own link, organised sidebar, pages, menus, media, comments)](phase-11-site-dashboards.md) | ✅ Done (merged) |
+| 12 | [SEO audit of the site fronts (HTML, images, attributes)](phase-12-seo-html-audit.md) | ✅ Done (merged with phase 11) |
+| 13 | [Site media on Cloudflare R2 (one folder per site)](phase-13-r2-media.md) | ⚪ Not started (after phase 11 and Markets) |
+| 14 | [Full visitor analysis in every site dashboard](phase-14-analytics-pro.md) | ⚪ Not started (after phase 13) |
+| 15 | [AI newsroom: an AI that plans, writes and publishes on its own](phase-15-ai-newsroom.md) | ⏸ Plan only, the last phase: starts only when the owner says |
 
-Status: ✅ done · 🟡 in progress · ⚪ not started
+Status: ✅ done · 🟡 in progress · ⚪ not started · ⏸ waiting for the owner

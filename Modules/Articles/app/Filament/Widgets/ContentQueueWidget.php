@@ -38,6 +38,12 @@ class ContentQueueWidget extends Widget
         return [
             'columns' => [
                 [
+                    'heading' => 'Pending review',
+                    'color' => '#6366f1',
+                    'empty' => 'Nothing waiting for review.',
+                    'rows' => $queues['pending']->map(fn (Article $a) => $row($a, 'submitted '.$a->updated_at?->diffForHumans()))->all(),
+                ],
+                [
                     'heading' => 'Drafts',
                     'color' => '#64748b',
                     'empty' => 'No drafts.',

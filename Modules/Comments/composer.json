@@ -1,0 +1,20 @@
+{
+    "name": "mediaverse/comments",
+    "description": "MediaVerse Comments module",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Comments\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Comments\\Tests\\": "tests/"
+        }
+    }
+}

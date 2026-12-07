@@ -1,6 +1,7 @@
 {{-- Lead featured article full width, then the next featured ones in a row. --}}
 @if ($featured->isNotEmpty())
     <section aria-label="Featured" class="space-y-5">
+        <h2 class="sr-only">Top stories</h2>
         <x-theme::game-card :article="$featured->first()" size="hero" :eager="true" />
 
         @if ($featured->count() > 1)

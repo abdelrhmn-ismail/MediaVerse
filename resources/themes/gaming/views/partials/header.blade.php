@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-7xl px-4 h-16 flex items-center gap-4">
         <a href="/" class="flex items-center gap-2 shrink-0">
             @if (! empty($settings['branding']['logo_dark'] ?? $settings['branding']['logo'] ?? null) && isset($media))
-                <img src="{{ $media($settings['branding']['logo_dark'] ?? $settings['branding']['logo']) }}" alt="{{ $site->name ?? config('app.name') }}" class="h-9 w-auto">
+                <img src="{{ $media($settings['branding']['logo_dark'] ?? $settings['branding']['logo']) }}" alt="{{ $site->name ?? config('app.name') }}" width="180" height="40" class="h-9 w-auto">
             @else
                 <span class="grid place-items-center w-9 h-9 rounded-lg bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-accent)] font-display text-xl text-white">{{ mb_substr($site->name ?? 'G', 0, 1) }}</span>
                 <span class="font-display text-2xl uppercase tracking-wider">{{ $site->name ?? config('app.name') }}</span>

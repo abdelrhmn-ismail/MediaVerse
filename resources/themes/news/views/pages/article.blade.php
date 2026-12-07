@@ -38,6 +38,10 @@
             <x-theme::tag-list :tags="$article->tags" />
             <x-theme::share-buttons :url="$meta['canonical'] ?? url()->current()" :title="$article->title" />
         </footer>
+
+        @isset($comments)
+            <x-theme::comments :comments="$comments" class="mt-12 border-t border-[var(--rule)] pt-8" />
+        @endisset
     </article>
 
     <div class="mx-auto max-w-7xl px-4 pb-8 space-y-14">

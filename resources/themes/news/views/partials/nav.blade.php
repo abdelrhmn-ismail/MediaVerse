@@ -2,13 +2,13 @@
     <div class="mx-auto max-w-7xl px-4">
         <ul class="double-rule flex flex-col md:flex-row md:flex-wrap md:justify-center ui text-sm font-semibold uppercase tracking-wider">
             <li><a href="/" class="block px-3 py-2.5 hover:text-[var(--color-primary)]">Front page</a></li>
-            @foreach ($menu ?? [] as $item)
+            @foreach ($headerMenu ?? [] as $link)
                 <li class="group relative">
-                    <a href="{{ $item->url() }}" class="block px-3 py-2.5 hover:text-[var(--color-primary)]">{{ $item->name }}</a>
-                    @if ($item->children->isNotEmpty())
+                    <a href="{{ $link->url }}" @if ($link->newTab) target="_blank" rel="noopener" @endif class="block px-3 py-2.5 hover:text-[var(--color-primary)]">{{ $link->label }}</a>
+                    @if ($link->hasChildren())
                         <ul class="pl-4 md:pl-0 md:absolute md:left-0 md:top-full md:z-20 md:hidden md:group-hover:block md:group-focus-within:block md:min-w-48 md:bg-[var(--paper)] md:border md:border-[var(--ink)] normal-case tracking-normal font-normal">
-                            @foreach ($item->children as $child)
-                                <li><a href="{{ $child->url() }}" class="block px-3 py-2 hover:text-[var(--color-primary)]">{{ $child->name }}</a></li>
+                            @foreach ($link->children as $child)
+                                <li><a href="{{ $child->url }}" @if ($child->newTab) target="_blank" rel="noopener" @endif class="block px-3 py-2 hover:text-[var(--color-primary)]">{{ $child->label }}</a></li>
                             @endforeach
                         </ul>
                     @endif

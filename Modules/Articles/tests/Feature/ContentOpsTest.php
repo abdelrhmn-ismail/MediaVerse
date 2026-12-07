@@ -23,8 +23,7 @@ beforeEach(function () {
     $this->admin = User::factory()->superAdmin()->create();
     $this->site = $this->createSite('finance', ['niche' => SiteNiche::Business]);
 
-    tenancy()->initialize($this->site);
-    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $this->openSiteDashboard($this->site);
     Filament::setCurrentDomain('admin.mediaverse.localhost');
     $this->actingAs($this->admin);
 

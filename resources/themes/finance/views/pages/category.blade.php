@@ -22,11 +22,11 @@
             @if ($articles->onFirstPage() && ($lead = $articles->first()))
                 @include('theme::sections.category-lead', ['article' => $lead])
                 <div class="max-w-5xl">
-                    <x-theme::article-list :articles="$articles->getCollection()->skip(1)" variant="timeline" />
+                    <x-theme::article-list :articles="$articles->getCollection()->skip(1)" :heading="'Latest in '.$category->name" variant="timeline" />
                 </div>
             @else
                 <div class="max-w-5xl">
-                    <x-theme::article-list :articles="$articles" variant="timeline" />
+                    <x-theme::article-list :articles="$articles" :heading="'Latest in '.$category->name" variant="timeline" />
                 </div>
             @endif
             <x-theme::pagination :paginator="$articles" />

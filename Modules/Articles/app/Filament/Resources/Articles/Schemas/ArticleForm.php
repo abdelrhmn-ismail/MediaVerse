@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Articles\Filament\Resources\Articles\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -27,7 +26,8 @@ use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
 use Modules\Articles\Repositories\Contracts\TagRepositoryInterface;
 use Modules\Articles\Services\TagService;
 use Modules\Authors\Repositories\Contracts\AuthorRepositoryInterface;
-use Modules\Core\Support\SiteMedia;
+use Modules\Core\Filament\MediaUpload;
+use Modules\Media\Filament\LibraryPicker;
 use Modules\Seo\Filament\SeoFields;
 
 class ArticleForm
@@ -90,13 +90,10 @@ class ArticleForm
                 ->maxLength(500)
                 ->live(onBlur: true),
 
-            RichEditor::make('body')
+            MediaUpload::attachments(RichEditor::make('body'), fn () => 'articles/content/'.now()->format('Y/m'))
                 ->label('Article')
                 ->required()
                 ->live(onBlur: true)
-                ->fileAttachmentsDisk(SiteMedia::DISK)
-                ->fileAttachmentsDirectory(fn () => SiteMedia::directory('articles/content'))
-                ->fileAttachmentsVisibility('public')
                 ->toolbarButtons([
                     ['bold', 'italic', 'underline', 'strike', 'link'],
                     ['h2', 'h3'],
@@ -111,20 +108,24 @@ class ArticleForm
     protected static function mediaTab(): Tab
     {
         return Tab::make('Featured image')->icon(Heroicon::OutlinedPhoto)->schema([
-            FileUpload::make('featured_image')
-                ->label('Image')
-                ->image()
-                ->imageEditor()
-                ->imageEditorAspectRatioOptions(['16:9', '4:3', '1:1'])
-                ->disk(SiteMedia::DISK)
-                ->directory(fn () => SiteMedia::directory('articles/'.now()->format('Y/m')))
-                ->maxSize(8192)
-                ->helperText('At least 1200 px wide, so it looks sharp in Google Discover and social shares.')
-                ->live(),
+            // Saved as WebP, named after the article title (SEO), on the media disk; or picked from the
+            // media library, which also fills the alt text, caption and credit saved with the image.
+            LibraryPicker::on(
+                MediaUpload::image('featured_image', fn () => 'articles/'.now()->format('Y/m'), name: fn (Get $get) => $get('title'))
+                    ->label('Image')
+                    ->imageEditor()
+                    ->imageEditorAspectRatioOptions(['16:9', '4:3', '1:1'])
+                    ->helperText('At least 1200 px wide, so it looks sharp in Google Discover and social shares. Saved as WebP and named after the title.')
+                    ->live(),
+                fill: ['alt' => 'featured_image_alt', 'caption' => 'featured_image_caption', 'credit' => 'featured_image_credit'],
+            ),
 
             TextInput::make('featured_image_alt')
                 ->label('Alt text')
-                ->helperText('Describe the image for screen readers and image search.')
+                ->helperText('Describe the image for screen readers and image search. Required to publish an article with an image.')
+                // Image SEO (also enforced by ArticleService): published or scheduled articles need it.
+                ->required(fn (Get $get): bool => filled($get('featured_image'))
+                    && in_array($get('status') instanceof ArticleStatus ? $get('status') : ArticleStatus::tryFrom((string) $get('status')), [ArticleStatus::Published, ArticleStatus::Scheduled], true))
                 ->maxLength(255)
                 ->live(onBlur: true),
 
@@ -138,8 +139,11 @@ class ArticleForm
     protected static function publishSection(): Section
     {
         return Section::make('Publish')->schema([
+            // Writers can only save a draft or send it for review.
             Select::make('status')
-                ->options(ArticleStatus::class)
+                ->options(fn (): array => collect(auth()->user()?->canPublish() ? ArticleStatus::cases() : ArticleStatus::forWriters())
+                    ->mapWithKeys(fn (ArticleStatus $status) => [$status->value => $status->getLabel()])
+                    ->all())
                 ->default(ArticleStatus::Draft)
                 ->required()
                 ->live(),
@@ -189,7 +193,10 @@ class ArticleForm
             Toggle::make('is_featured')->label('Featured'),
             Toggle::make('is_breaking')->label('Breaking'),
             Toggle::make('is_sponsored')->label('Sponsored'),
-            Toggle::make('allow_comments')->label('Comments'),
+            Toggle::make('allow_comments')
+                ->label('Comments')
+                ->helperText('Readers can comment on this post (when comments are on in the site settings).')
+                ->default(true),
         ]);
     }
 

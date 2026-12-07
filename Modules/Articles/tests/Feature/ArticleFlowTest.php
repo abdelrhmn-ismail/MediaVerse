@@ -12,7 +12,6 @@ use Modules\Articles\Services\ArticleService;
 use Modules\Articles\Services\CategoryService;
 use Modules\Authors\Services\AuthorService;
 use Modules\Core\Enums\SiteNiche;
-use Modules\Sites\Services\SiteContext;
 
 beforeEach(function () {
     $this->admin = User::factory()->superAdmin()->create();
@@ -20,28 +19,30 @@ beforeEach(function () {
 });
 
 it('gives a new finance site its default categories', function () {
-    tenancy()->initialize($this->site);
+    $this->openSiteDashboard($this->site);
 
     expect(Category::whereNull('parent_id')->pluck('name')->all())->toContain('Markets', 'Crypto', 'Gold & Metals')
         ->and(Category::where('slug', 'bitcoin')->first()->parent->name)->toBe('Crypto');
 });
 
-it('shows the content screens only when a site is selected', function () {
+it('opens the content screens in the site\'s own dashboard only', function () {
     $this->actingAs($this->admin);
 
-    $this->get('http://admin.mediaverse.localhost/admin/articles')->assertForbidden();
+    // Site screens are not part of the platform admin.
+    $this->get('http://admin.mediaverse.localhost/admin/articles')->assertNotFound();
 
-    $this->get('http://admin.mediaverse.localhost/admin/switch-site/finance')->assertRedirect();
-    expect(session(SiteContext::SESSION_KEY))->toBe('finance');
+    $this->get('http://admin.mediaverse.localhost/admin/site/finance')->assertOk()->assertSee('Finance')->assertSee('All sites');
 
-    foreach (['articles', 'articles/create', 'categories', 'categories/create', 'tags', 'authors', 'authors/create', 'site-settings'] as $page) {
-        $this->get("http://admin.mediaverse.localhost/admin/{$page}")->assertOk();
+    foreach (['articles', 'articles/create', 'categories', 'categories/create', 'tags', 'authors', 'authors/create', 'site-settings', 'seo-settings', 'seo-health'] as $page) {
+        $this->get("http://admin.mediaverse.localhost/admin/site/finance/{$page}")->assertOk();
     }
+
+    $this->get('http://admin.mediaverse.localhost/admin/site/unknown/articles')->assertNotFound();
 });
 
 it('writes and publishes an article with tags and SEO from the admin', function () {
     $this->actingAs($this->admin);
-    tenancy()->initialize($this->site);
+    $this->openSiteDashboard($this->site);
 
     $bitcoin = Category::where('slug', 'bitcoin')->first();
     $author = app(AuthorService::class)->create(['name' => 'Jane Markets', 'job_title' => 'Crypto Editor']);
@@ -86,7 +87,7 @@ it('writes and publishes an article with tags and SEO from the admin', function 
 });
 
 it('schedules articles and publishes them when due', function () {
-    tenancy()->initialize($this->site);
+    $this->openSiteDashboard($this->site);
     $service = app(ArticleService::class);
     $category = Category::where('slug', 'gold')->first();
 
@@ -109,7 +110,7 @@ it('schedules articles and publishes them when due', function () {
 });
 
 it('keeps categories to two levels and protects used ones', function () {
-    tenancy()->initialize($this->site);
+    $this->openSiteDashboard($this->site);
     $service = app(CategoryService::class);
     $crypto = Category::where('slug', 'crypto')->first();
     $bitcoin = Category::where('slug', 'bitcoin')->first();
@@ -123,10 +124,10 @@ it('keeps categories to two levels and protects used ones', function () {
 it('keeps each site content in its own database', function () {
     $gaming = $this->createSite('gaming', ['niche' => SiteNiche::Gaming]);
 
-    tenancy()->initialize($this->site);
+    $this->openSiteDashboard($this->site);
     app(ArticleService::class)->create(['title' => 'Finance only', 'body' => 'x', 'category_id' => Category::first()->id]);
 
-    tenancy()->initialize($gaming);
+    $this->openSiteDashboard($gaming);
     expect(Article::count())->toBe(0)
         ->and(Category::where('slug', 'crypto')->exists())->toBeFalse()
         ->and(Category::where('slug', 'playstation')->exists())->toBeTrue();

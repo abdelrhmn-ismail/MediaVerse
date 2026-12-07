@@ -23,7 +23,7 @@
         @if ($articles->isEmpty())
             <p class="py-12 text-center text-gray-500">No articles in this section yet.</p>
         @else
-            <x-theme::article-list :articles="$articles" variant="horizontal" />
+            <x-theme::article-list :articles="$articles" :heading="'Latest in '.$category->name" variant="horizontal" />
             <x-theme::pagination :paginator="$articles" />
         @endif
     </div>

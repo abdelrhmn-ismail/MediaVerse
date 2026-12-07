@@ -3,7 +3,7 @@
 @section('content')
     <div class="mx-auto max-w-7xl px-4 py-6">
         <header class="flex flex-col sm:flex-row gap-6 border-b border-gray-900 pb-6">
-            <x-theme::image :src="$author->avatarUrl()" :alt="$author->name" class="w-24 h-24 rounded-full object-cover" />
+            <x-theme::image :src="$author->avatarUrl()" :alt="$author->name" :width="256" :height="256" loading="eager" class="w-24 h-24 rounded-full object-cover" />
             <div>
                 <p class="kicker">Author</p>
                 <h1 class="headline mt-1 text-4xl">{{ $author->name }}</h1>

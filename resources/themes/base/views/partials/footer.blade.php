@@ -7,17 +7,20 @@
             @if (! empty($settings['branding']['tagline']))
                 <p class="mt-1 text-gray-500">{{ $settings['branding']['tagline'] }}</p>
             @endif
+            @if (! empty($settings['layout']['footer_about']))
+                <p class="mt-3 text-gray-500">{{ $settings['layout']['footer_about'] }}</p>
+            @endif
             @if (! empty($settings['contact']['email']))
                 <p class="mt-3"><a href="mailto:{{ $settings['contact']['email'] }}" class="hover:underline">{{ $settings['contact']['email'] }}</a></p>
             @endif
         </div>
 
-        @if (! empty($menu) && count($menu))
-            <nav aria-label="Sections">
-                <p class="font-semibold mb-2">Sections</p>
+        @if (! empty($footerMenu))
+            <nav aria-label="Footer">
+                <p class="font-semibold mb-2">Explore</p>
                 <ul class="grid grid-cols-2 gap-1">
-                    @foreach ($menu as $item)
-                        <li><a href="{{ $item->url() }}" class="hover:underline">{{ $item->name }}</a></li>
+                    @foreach ($footerMenu as $link)
+                        <li><a href="{{ $link->url }}" @if ($link->newTab) target="_blank" rel="noopener" @endif class="hover:underline">{{ $link->label }}</a></li>
                     @endforeach
                 </ul>
             </nav>
@@ -38,6 +41,6 @@
         <x-theme::newsletter-box id="footer-newsletter-email" />
     </div>
     <div class="border-t border-gray-200">
-        <p class="mx-auto max-w-6xl px-4 py-4 text-gray-500">© {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
+        <p class="mx-auto max-w-6xl px-4 py-4 text-gray-500">{{ $copyright ?? '' }}</p>
     </div>
 </footer>

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Authors\Filament\Resources\Authors\Schemas;
 
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -17,7 +16,8 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
-use Modules\Core\Support\SiteMedia;
+use Modules\Core\Filament\MediaUpload;
+use Modules\Media\Filament\LibraryPicker;
 use Modules\Seo\Filament\SeoFields;
 
 class AuthorForm
@@ -47,13 +47,9 @@ class AuthorForm
 
                         TextInput::make('email')->email()->maxLength(255),
 
-                        FileUpload::make('avatar')
-                            ->image()
+                        LibraryPicker::on(MediaUpload::image('avatar', 'authors', name: fn (Get $get) => $get('name'))
                             ->avatar()
-                            ->imageEditor()
-                            ->disk(SiteMedia::DISK)
-                            ->directory(fn () => SiteMedia::directory('authors'))
-                            ->maxSize(2048),
+                            ->imageEditor()),
 
                         Toggle::make('is_active')->label('Active')->default(true)->inline(false),
 

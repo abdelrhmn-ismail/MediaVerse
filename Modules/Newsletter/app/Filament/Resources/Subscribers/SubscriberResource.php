@@ -32,7 +32,7 @@ class SubscriberResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Audience';
+    protected static string|UnitEnum|null $navigationGroup = 'Community';
 
     protected static ?int $navigationSort = 10;
 
