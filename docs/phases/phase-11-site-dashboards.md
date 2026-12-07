@@ -29,7 +29,7 @@ Settings         General · Header & footer code · Activity log
 - [ ] 4. Pages: static pages per site (About, Contact, Privacy, ...), public URL `/{slug}`, SEO fields, in the sitemap.
 - [ ] 5. Navigation: header menu and footer menu per site (links to categories, pages or any URL), used by every theme.
 - [x] 6. Header & footer settings: footer about text and copyright line (footer link columns come from the menus, step 5), custom code in `<head>`, after `<body>` and before `</body>` (analytics, ads, verification).
-- [ ] 7. Media library: each site's images in one place (upload, alt text, caption, credit, where used); pick a library image as an article's featured image.
+- [x] 7. Media library: each site's images in one place (upload, alt text, caption, credit, where used); pick a library image as an article's featured image.
 - [ ] 8. Comments: form under articles (honeypot, rate limit), held for moderation by default; admin Pending / Approved / Spam with approve, reject and spam actions; per-site settings (on/off, auto-approve) and the article's "Comments" switch.
 - [x] 9. SEO tools per site: redirects (301/302/410, created automatically when an article or category URL changes, hit counts), 404 monitor (most hit missing URLs, one click to redirect), robots.txt editor with "block AI crawlers" (GPTBot, CCBot, Google-Extended, ...), IndexNow ping to Bing/Yandex on publish, index rules (thin tag pages, author pages, search, pagination), image SEO (alt text required to publish, width/height on images, high priority for the top image). Platform admin: SEO overview of all sites.
 - [ ] 10. Tests for every step, full suite green, docs (README, themes guide, CLAUDE.md), merge into `main`.
