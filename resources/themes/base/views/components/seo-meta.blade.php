@@ -29,6 +29,9 @@
 @endif
 @if (! empty($meta['image']))
     <meta property="og:image" content="{{ $meta['image'] }}">
+    @if (! empty($meta['image_alt']))
+        <meta property="og:image:alt" content="{{ $meta['image_alt'] }}">
+    @endif
 @endif
 
 {{-- Twitter / X card --}}

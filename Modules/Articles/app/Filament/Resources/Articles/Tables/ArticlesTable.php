@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Articles\Filament\Resources\Articles\Tables;
 
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -26,6 +25,7 @@ use Illuminate\Support\Collection;
 use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Models\Article;
 use Modules\Articles\Services\ArticleService;
+use Modules\Core\Filament\Tables\TableActions;
 use Modules\Core\Support\SiteMedia;
 
 class ArticlesTable
@@ -35,7 +35,7 @@ class ArticlesTable
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['category.parent', 'author']))
             ->columns([
-                ImageColumn::make('featured_image')->label('')->disk(SiteMedia::DISK)->imageWidth(72)->imageHeight(48),
+                ImageColumn::make('featured_image')->label('')->disk(SiteMedia::diskName())->imageWidth(72)->imageHeight(48),
 
                 TextColumn::make('title')
                     ->searchable()
@@ -71,7 +71,7 @@ class ArticlesTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                ActionGroup::make([
+                TableActions::menu([
                     EditAction::make(),
 
                     Action::make('view')
@@ -81,18 +81,27 @@ class ArticlesTable
                         ->openUrlInNewTab()
                         ->visible(fn (Article $record) => $record->isLive() && ! $record->trashed()),
 
+                    Action::make('submit')
+                        ->label('Submit for review')
+                        ->icon(Heroicon::OutlinedPaperAirplane)
+                        ->color('primary')
+                        ->requiresConfirmation()
+                        ->visible(fn (Article $record) => ! $record->trashed() && $record->status === ArticleStatus::Draft && ! auth()->user()?->canPublish() && app(ArticleService::class)->canEdit($record, auth()->id()))
+                        ->action(fn (Article $record) => app(ArticleService::class)->submitForReview($record, auth()->id())),
+
                     Action::make('publish')
+                        ->label(fn (Article $record) => $record->status === ArticleStatus::Pending ? 'Approve & publish' : 'Publish')
                         ->icon(Heroicon::OutlinedCheckCircle)
                         ->color('success')
                         ->requiresConfirmation()
-                        ->visible(fn (Article $record) => ! $record->trashed() && in_array($record->status, [ArticleStatus::Draft, ArticleStatus::Archived], true))
+                        ->visible(fn (Article $record) => ! $record->trashed() && auth()->user()?->canPublish() && in_array($record->status, [ArticleStatus::Draft, ArticleStatus::Pending, ArticleStatus::Archived], true))
                         ->action(fn (Article $record) => app(ArticleService::class)->publish($record, auth()->id())),
 
                     Action::make('unpublish')
-                        ->label('Move to drafts')
+                        ->label(fn (Article $record) => $record->status === ArticleStatus::Pending ? 'Send back to draft' : 'Move to drafts')
                         ->icon(Heroicon::OutlinedPencilSquare)
                         ->requiresConfirmation()
-                        ->visible(fn (Article $record) => ! $record->trashed() && in_array($record->status, [ArticleStatus::Published, ArticleStatus::Scheduled], true))
+                        ->visible(fn (Article $record) => ! $record->trashed() && auth()->user()?->canPublish() && in_array($record->status, [ArticleStatus::Published, ArticleStatus::Scheduled, ArticleStatus::Pending], true))
                         ->action(fn (Article $record) => app(ArticleService::class)->unpublish($record, auth()->id())),
 
                     DeleteAction::make()->label('Move to trash')->using(fn (Article $record) => app(ArticleService::class)->delete($record)),
@@ -103,11 +112,13 @@ class ArticlesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('publish')
+                        ->visible(fn (): bool => (bool) auth()->user()?->canPublish())
                         ->icon(Heroicon::OutlinedCheckCircle)
                         ->requiresConfirmation()
                         ->action(fn (Collection $records) => self::eachArticle($records, fn (ArticleService $s, Article $a) => $s->publish($a, auth()->id()), 'published')),
 
                     BulkAction::make('archive')
+                        ->visible(fn (): bool => (bool) auth()->user()?->canPublish())
                         ->icon(Heroicon::OutlinedArchiveBox)
                         ->requiresConfirmation()
                         ->action(fn (Collection $records) => self::eachArticle($records, fn (ArticleService $s, Article $a) => $s->archive($a, auth()->id()), 'archived')),

@@ -62,10 +62,8 @@ it('shows the activity log and the platform health pages', function () {
         ->assertSee('Platform health')
         ->assertSee(config('tenancy.database.prefix').'finance');
 
-    $this->get('http://admin.mediaverse.localhost/admin/activity-log')->assertForbidden();
-
-    $this->get('http://admin.mediaverse.localhost/admin/switch-site/finance')->assertRedirect();
-    $this->get('http://admin.mediaverse.localhost/admin/activity-log')->assertOk()->assertSee('Activity log');
+    $this->get('http://admin.mediaverse.localhost/admin/activity-log')->assertNotFound(); // a site screen
+    $this->get('http://admin.mediaverse.localhost/admin/site/finance/activity-log')->assertOk()->assertSee('Activity log');
 });
 
 it('keeps platform health for super admins only', function () {

@@ -4,7 +4,7 @@
     <div class="mx-auto max-w-5xl px-4 py-10">
         <header class="flex flex-col sm:flex-row items-start gap-6 rounded-2xl bg-zinc-900/70 p-6 ring-1 ring-white/10">
             @if ($author->avatarUrl())
-                <x-theme::image :src="$author->avatarUrl()" :alt="$author->name" class="w-28 h-28 rounded-2xl object-cover ring-2 ring-[var(--color-primary)]" />
+                <x-theme::image :src="$author->avatarUrl()" :alt="$author->name" :width="256" :height="256" loading="eager" class="w-28 h-28 rounded-2xl object-cover ring-2 ring-[var(--color-primary)]" />
             @else
                 <span class="grid place-items-center w-28 h-28 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-accent)] font-display text-5xl font-bold">{{ mb_substr($author->name, 0, 1) }}</span>
             @endif

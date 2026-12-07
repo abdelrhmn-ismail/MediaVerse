@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Seo\Filament;
 
 use Closure;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -20,7 +19,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
-use Modules\Core\Support\SiteMedia;
+use Modules\Core\Filament\MediaUpload;
 use Modules\Seo\Enums\SchemaType;
 use Modules\Seo\Services\SeoAnalyzer;
 use Modules\Sites\Services\SiteSettingsService;
@@ -126,12 +125,7 @@ class SeoFields
 
     protected static function socialTab(): Tab
     {
-        $image = fn (string $name, string $label) => FileUpload::make($name)
-            ->label($label)
-            ->image()
-            ->disk(SiteMedia::DISK)
-            ->directory(fn () => SiteMedia::directory('seo'))
-            ->maxSize(4096);
+        $image = fn (string $name, string $label) => MediaUpload::image($name, 'seo')->label($label);
 
         return Tab::make('Social')->icon(Heroicon::OutlinedShare)->schema([
             Section::make('Facebook, LinkedIn, WhatsApp (Open Graph)')

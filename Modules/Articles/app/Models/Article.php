@@ -38,6 +38,11 @@ class Article extends Model
         'word_count', 'reading_time', 'created_by', 'updated_by',
     ];
 
+    /** Same as the column defaults, so a new model knows them before it is reloaded. */
+    protected $attributes = [
+        'allow_comments' => true,
+    ];
+
     protected $casts = [
         'status' => ArticleStatus::class,
         'published_at' => 'datetime',

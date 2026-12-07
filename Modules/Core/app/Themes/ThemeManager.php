@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Core\Themes;
 
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Modules\Core\Support\SiteMedia;
 
@@ -61,11 +60,7 @@ class ThemeManager
     /** Public URL of a file on the site media disk, or null. */
     public static function mediaUrl(?string $path): ?string
     {
-        if (blank($path)) {
-            return null;
-        }
-
-        return str_starts_with($path, 'http') ? $path : Storage::disk(SiteMedia::DISK)->url($path);
+        return SiteMedia::url($path);
     }
 
     protected function viewsPath(string $theme): string

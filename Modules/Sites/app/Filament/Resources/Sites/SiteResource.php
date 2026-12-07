@@ -29,9 +29,15 @@ class SiteResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAlt;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Platform';
+    protected static string|UnitEnum|null $navigationGroup = null;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = -1;
+
+    /** Writers work inside a site's dashboard only. */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canPublish() && parent::canAccess();
+    }
 
     public static function form(Schema $schema): Schema
     {

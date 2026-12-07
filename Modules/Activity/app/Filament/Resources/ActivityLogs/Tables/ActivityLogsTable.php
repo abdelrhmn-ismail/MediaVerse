@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Modules\Activity\Enums\ActivityAction;
 use Modules\Activity\Models\ActivityLog;
 use Modules\Activity\Services\ActivityService;
+use Modules\Core\Filament\Tables\TableActions;
 
 class ActivityLogsTable
 {
@@ -42,13 +43,15 @@ class ActivityLogsTable
                 SelectFilter::make('admin_name')->label('Admin')->options(fn () => app(ActivityService::class)->adminOptions()),
             ])
             ->recordActions([
-                Action::make('view')
-                    ->icon(Heroicon::OutlinedEye)
-                    ->color('gray')
-                    ->modalHeading(fn (ActivityLog $record) => $record->action->getLabel().': '.$record->subject_label)
-                    ->modalContent(fn (ActivityLog $record) => view('activity::filament.changes', ['record' => $record]))
-                    ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Close'),
+                TableActions::menu([
+                    Action::make('view')
+                        ->icon(Heroicon::OutlinedEye)
+                        ->color('gray')
+                        ->modalHeading(fn (ActivityLog $record) => $record->action->getLabel().': '.$record->subject_label)
+                        ->modalContent(fn (ActivityLog $record) => view('activity::filament.changes', ['record' => $record]))
+                        ->modalSubmitAction(false)
+                        ->modalCancelActionLabel('Close'),
+                ]),
             ])
             ->poll('60s');
     }

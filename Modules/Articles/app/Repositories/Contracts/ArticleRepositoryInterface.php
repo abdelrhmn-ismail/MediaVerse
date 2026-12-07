@@ -77,6 +77,9 @@ interface ArticleRepositoryInterface extends RepositoryInterface
     /** Drafts, last edited first. */
     public function latestDrafts(int $limit): Collection;
 
+    /** Articles waiting for an editor, oldest first (first come, first reviewed). */
+    public function pendingReview(int $limit): Collection;
+
     /** Scheduled articles, next to go live first. */
     public function nextScheduled(int $limit): Collection;
 

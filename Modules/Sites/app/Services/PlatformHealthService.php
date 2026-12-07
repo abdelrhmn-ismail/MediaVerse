@@ -8,7 +8,6 @@ use App\Models\Tenant;
 use Composer\InstalledVersions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Modules\Core\Support\SiteMedia;
 use Modules\Sites\Repositories\Contracts\PlatformHealthRepositoryInterface;
 use Throwable;
@@ -115,10 +114,17 @@ class PlatformHealthService
         ];
     }
 
-    /** Bytes used by the site's files on the public disk (sites/{id}). */
+    /**
+     * Bytes used by the site's files (sites/{id}) on a local media disk. On Cloudflare R2 this would
+     * be one request per file, so it is 0 there: see the usage in the Cloudflare dashboard.
+     */
     protected function storageBytes(Tenant $site): int
     {
-        $disk = Storage::disk(SiteMedia::DISK);
+        if (config('filesystems.disks.'.SiteMedia::diskName().'.driver') !== 'local') {
+            return 0;
+        }
+
+        $disk = SiteMedia::disk();
         $directory = 'sites/'.$site->getTenantKey();
 
         if (! $disk->exists($directory)) {

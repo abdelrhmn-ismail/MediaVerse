@@ -158,6 +158,11 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
         return $this->query()->where('status', ArticleStatus::Draft)->latest('updated_at')->limit($limit)->get(['id', 'title', 'status', 'updated_at']);
     }
 
+    public function pendingReview(int $limit): Collection
+    {
+        return $this->query()->where('status', ArticleStatus::Pending)->oldest('updated_at')->limit($limit)->get(['id', 'title', 'status', 'updated_at']);
+    }
+
     public function nextScheduled(int $limit): Collection
     {
         return $this->query()->where('status', ArticleStatus::Scheduled)->orderBy('published_at')->limit($limit)->get(['id', 'title', 'status', 'published_at']);

@@ -10,6 +10,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Articles\Models\Tag;
 use Modules\Articles\Services\TagService;
+use Modules\Core\Filament\Tables\TableActions;
 
 class TagsTable
 {
@@ -24,8 +25,10 @@ class TagsTable
             ])
             ->defaultSort('name')
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make()->using(fn (Tag $record) => app(TagService::class)->delete($record)),
+                TableActions::menu([
+                    EditAction::make(),
+                    DeleteAction::make()->using(fn (Tag $record) => app(TagService::class)->delete($record)),
+                ]),
             ]);
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Articles\Services;
 
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Models\Category;
@@ -167,21 +166,36 @@ class DemoContentService
             .'<h2>What comes next</h2>'.$paragraph().$paragraph();
     }
 
-    /** A simple abstract SVG cover (1200×675), stored in the site's media folder. No text: themes print the title. */
+    /**
+     * A simple abstract cover (1200×675, no text: themes print the title), drawn with GD and saved
+     * through SiteMedia like any upload, so it ends up as WebP on the media disk.
+     */
     protected function placeholderImage(string $title, string $color): string
     {
         $seed = crc32($title);
+        [$r, $g, $b] = sscanf($color, '#%02x%02x%02x');
+        $image = imagecreatetruecolor(1200, 675);
+
+        // Diagonal-ish gradient from the niche colour to slate.
+        for ($y = 0; $y < 675; $y++) {
+            $t = $y / 674;
+            imageline($image, 0, $y, 1199, $y, (int) imagecolorallocate(
+                $image,
+                (int) ($r + (15 - $r) * $t),
+                (int) ($g + (23 - $g) * $t),
+                (int) ($b + (42 - $b) * $t),
+            ));
+        }
+
         $cx = 300 + $seed % 700;
         $cy = 120 + ($seed >> 8) % 400;
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">'
-            .'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'.$color.'"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>'
-            .'<rect width="1200" height="675" fill="url(#g)"/>'
-            .'<circle cx="'.$cx.'" cy="'.$cy.'" r="260" fill="#fff" opacity=".07"/>'
-            .'<circle cx="'.(1200 - $cx).'" cy="'.(675 - $cy).'" r="140" fill="#fff" opacity=".05"/></svg>';
+        imagefilledellipse($image, $cx, $cy, 520, 520, (int) imagecolorallocatealpha($image, 255, 255, 255, 118));
+        imagefilledellipse($image, 1200 - $cx, 675 - $cy, 280, 280, (int) imagecolorallocatealpha($image, 255, 255, 255, 121));
 
-        $path = SiteMedia::directory('demo').'/'.Str::slug(Str::limit($title, 60, '')).'-'.Str::random(5).'.svg';
-        Storage::disk(SiteMedia::DISK)->put($path, $svg);
+        ob_start();
+        imagepng($image);
+        $png = (string) ob_get_clean();
 
-        return $path;
+        return SiteMedia::storeContents($png, 'demo', $title, 'image/png', 'png')->path;
     }
 }

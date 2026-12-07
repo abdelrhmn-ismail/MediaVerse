@@ -13,7 +13,7 @@
         @if ($articles->isEmpty())
             <p class="py-12 text-center text-gray-500">No articles with this tag yet.</p>
         @else
-            <x-theme::article-list :articles="$articles" variant="horizontal" />
+            <x-theme::article-list :articles="$articles" :heading="'Articles tagged '.$tag->name" variant="horizontal" />
             <x-theme::pagination :paginator="$articles" />
         @endif
     </div>

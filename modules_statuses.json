@@ -8,5 +8,8 @@
     "Analytics": true,
     "Activity": true,
     "Newsletter": true,
+    "Media": true,
+    "Comments": true,
+    "Pages": true,
     "Markets": true
 }

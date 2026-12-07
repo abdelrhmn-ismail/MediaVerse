@@ -35,6 +35,11 @@ class UserFactory extends Factory
         ];
     }
 
+    public function writer(): static
+    {
+        return $this->state(fn () => ['role' => AdminRole::Writer]);
+    }
+
     public function superAdmin(): static
     {
         return $this->state(fn () => ['role' => AdminRole::SuperAdmin]);

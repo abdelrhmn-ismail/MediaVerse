@@ -24,6 +24,11 @@ class CategoryResource extends Resource
 {
     use RequiresSelectedSite;
 
+    protected static function editorsOnly(): bool
+    {
+        return true;
+    }
+
     protected static ?string $model = Category::class;
 
     protected static ?string $recordTitleAttribute = 'name';

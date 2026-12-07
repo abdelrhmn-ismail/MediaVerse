@@ -39,6 +39,8 @@
 }
 
 .fi-sidebar .fi-logo,
+.fi-sidebar .fi-tenant-menu-trigger-tenant-name,
+.fi-sidebar .fi-tenant-menu-trigger .fi-icon,
 .fi-sidebar .fi-sidebar-group-label,
 .fi-sidebar .fi-sidebar-item-label,
 .fi-sidebar .fi-sidebar-item-icon,
@@ -106,7 +108,61 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* ---- One look for every table ---- */
+.fi-ta-header-cell {
+    background: var(--gray-50);
+    color: var(--gray-600);
+}
+
+.dark .fi-ta-header-cell {
+    background: rgb(255 255 255 / 0.03);
+    color: var(--gray-400);
+}
+
+.fi-ta-row:hover .fi-ta-cell {
+    background: color-mix(in oklab, var(--primary-500) 5%, transparent);
+}
+
+.fi-ta-header-toolbar {
+    gap: 0.75rem;
+}
+
+/* ---- Light / dark switch (resources/views/filament/theme-toggle.blade.php) ---- */
+.mv-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    color: var(--gray-500);
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.mv-theme-toggle:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.dark .mv-theme-toggle {
+    color: var(--gray-400);
+}
+
+.dark .mv-theme-toggle:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--gray-200);
+}
+
+.mv-theme-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
 /* ---- Page header ---- */
 .fi-header-heading {
     letter-spacing: -0.02em;
+}
+
+.fi-sidebar .fi-tenant-menu-trigger:hover {
+    background: rgb(255 255 255 / 0.05);
 }

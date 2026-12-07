@@ -3,7 +3,7 @@
 @section('content')
     <div class="mx-auto max-w-4xl px-4 py-8">
         <x-theme::listing-header :label="$author->job_title ?: 'Correspondent'" :title="$author->name">
-            <x-theme::image :src="$author->avatarUrl()" :alt="$author->name" class="mx-auto mt-4 w-24 h-24 rounded-full object-cover grayscale" />
+            <x-theme::image :src="$author->avatarUrl()" :alt="$author->name" :width="256" :height="256" loading="eager" class="mx-auto mt-4 w-24 h-24 rounded-full object-cover grayscale" />
             @if ($author->bio)
                 <p class="mx-auto mt-4 max-w-2xl font-serif leading-relaxed text-[var(--ink-soft)]">{{ $author->bio }}</p>
             @endif

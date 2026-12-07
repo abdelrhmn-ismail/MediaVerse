@@ -13,6 +13,7 @@
         @if ($articles->isEmpty())
             <p class="py-16 text-center text-zinc-500">No articles with this tag yet.</p>
         @else
+            <h2 class="sr-only">Articles tagged {{ $tag->name }}</h2>
             <div class="space-y-4">
                 @foreach ($articles as $article)
                     <x-theme::list-item :article="$article" />

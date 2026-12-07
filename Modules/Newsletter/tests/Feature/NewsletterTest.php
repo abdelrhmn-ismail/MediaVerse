@@ -81,11 +81,11 @@ it('lists, adds and exports subscribers in the admin for the selected site', fun
 
     $this->actingAs(User::factory()->superAdmin()->create());
 
-    $this->get('http://admin.mediaverse.localhost/admin/subscribers')->assertForbidden(); // no site selected yet
-    $this->get('http://admin.mediaverse.localhost/admin/switch-site/finance')->assertRedirect();
-    $this->get('http://admin.mediaverse.localhost/admin/subscribers')->assertOk()->assertSee('one@example.com');
+    $this->get('http://admin.mediaverse.localhost/admin/subscribers')->assertNotFound(); // a site screen
+    $this->get('http://admin.mediaverse.localhost/admin/site/finance/subscribers')->assertOk()->assertSee('one@example.com');
+    tenancy()->end();
 
-    tenancy()->initialize($this->finance);
+    $this->openSiteDashboard($this->finance);
 
     Livewire::test(ListSubscribers::class)
         ->assertCanSeeTableRecords(Subscriber::where('email', 'one@example.com')->get())

@@ -22,6 +22,11 @@ class ActivityLogResource extends Resource
 {
     use RequiresSelectedSite;
 
+    protected static function editorsOnly(): bool
+    {
+        return true;
+    }
+
     protected static ?string $model = ActivityLog::class;
 
     protected static ?string $modelLabel = 'activity';
@@ -34,7 +39,7 @@ class ActivityLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Site';
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
     protected static ?int $navigationSort = 95;
 

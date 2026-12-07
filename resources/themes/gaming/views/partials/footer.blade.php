@@ -5,17 +5,20 @@
             @if (! empty($settings['branding']['tagline']))
                 <p class="mt-1 text-zinc-500">{{ $settings['branding']['tagline'] }}</p>
             @endif
+            @if (! empty($settings['layout']['footer_about']))
+                <p class="mt-3 text-zinc-500">{{ $settings['layout']['footer_about'] }}</p>
+            @endif
             @if (! empty($settings['contact']['email']))
                 <p class="mt-3"><a href="mailto:{{ $settings['contact']['email'] }}" class="text-[var(--color-accent)] hover:underline">{{ $settings['contact']['email'] }}</a></p>
             @endif
         </div>
 
-        @if (! empty($menu) && count($menu))
-            <nav aria-label="Sections">
-                <p class="font-semibold uppercase tracking-wide text-zinc-400 mb-3">Sections</p>
+        @if (! empty($footerMenu))
+            <nav aria-label="Footer">
+                <p class="font-semibold uppercase tracking-wide text-zinc-400 mb-3">Explore</p>
                 <ul class="grid grid-cols-2 gap-2">
-                    @foreach ($menu as $item)
-                        <li><a href="{{ $item->url() }}" class="text-zinc-300 hover:text-white">{{ $item->name }}</a></li>
+                    @foreach ($footerMenu as $link)
+                        <li><a href="{{ $link->url }}" @if ($link->newTab) target="_blank" rel="noopener" @endif class="text-zinc-300 hover:text-white">{{ $link->label }}</a></li>
                     @endforeach
                 </ul>
             </nav>
@@ -36,6 +39,6 @@
         <x-theme::newsletter-box tone="dark" id="footer-newsletter-email" title="Level up your inbox" text="New releases, reviews and esports results once a week." />
     </div>
     <div class="border-t border-white/10">
-        <p class="mx-auto max-w-7xl px-4 py-4 text-zinc-600">© {{ date('Y') }} {{ $site->name ?? config('app.name') }}. All rights reserved.</p>
+        <p class="mx-auto max-w-7xl px-4 py-4 text-zinc-600">{{ $copyright ?? '' }}</p>
     </div>
 </footer>

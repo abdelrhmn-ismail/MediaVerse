@@ -3,7 +3,7 @@
     <div class="mx-auto max-w-6xl px-4 py-4 flex items-center gap-4">
         <a href="/" class="flex items-center gap-3 shrink-0">
             @if (! empty($settings['branding']['logo']) && isset($media))
-                <img src="{{ $media($settings['branding']['logo']) }}" alt="{{ $siteName }}" class="h-9 w-auto">
+                <img src="{{ $media($settings['branding']['logo']) }}" alt="{{ $siteName }}" width="180" height="40" class="h-9 w-auto">
             @else
                 <span class="text-2xl font-bold text-[var(--color-primary)]">{{ $siteName }}</span>
             @endif

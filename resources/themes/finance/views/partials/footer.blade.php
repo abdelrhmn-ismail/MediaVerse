@@ -7,17 +7,20 @@
             @if (! empty($settings['branding']['tagline']))
                 <p class="mt-2 text-gray-400">{{ $settings['branding']['tagline'] }}</p>
             @endif
+            @if (! empty($settings['layout']['footer_about']))
+                <p class="mt-3 text-gray-400">{{ $settings['layout']['footer_about'] }}</p>
+            @endif
             @if (! empty($settings['contact']['email']))
                 <p class="mt-4"><a href="mailto:{{ $settings['contact']['email'] }}" class="hover:text-white">{{ $settings['contact']['email'] }}</a></p>
             @endif
         </div>
 
-        @if (! empty($menu) && count($menu))
-            <nav aria-label="Footer sections" class="md:col-span-2">
-                <p class="text-xs font-bold uppercase tracking-wider text-gray-500">Sections</p>
+        @if (! empty($footerMenu))
+            <nav aria-label="Footer" class="md:col-span-2">
+                <p class="text-xs font-bold uppercase tracking-wider text-gray-500">Explore</p>
                 <ul class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
-                    @foreach ($menu as $item)
-                        <li><a href="{{ $item->url() }}" class="hover:text-white">{{ $item->name }}</a></li>
+                    @foreach ($footerMenu as $link)
+                        <li><a href="{{ $link->url }}" @if ($link->newTab) target="_blank" rel="noopener" @endif class="hover:text-white">{{ $link->label }}</a></li>
                     @endforeach
                 </ul>
             </nav>
@@ -39,7 +42,7 @@
     </div>
     <div class="border-t border-white/10">
         <div class="mx-auto max-w-7xl px-4 py-4 flex flex-col sm:flex-row gap-2 justify-between text-xs text-gray-500">
-            <p>© {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
+            <p>{{ $copyright ?? '' }}</p>
             <p>Market data shown is for illustration only and may be delayed.</p>
         </div>
     </div>

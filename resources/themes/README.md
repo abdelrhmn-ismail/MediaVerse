@@ -17,12 +17,17 @@ Every site renders one theme (`resources/themes/{theme}`), falling back to `base
 | `$media` | `Closure(?string): ?string` | public URL of a stored file (logo, image), null for empty |
 | `$menu` | `Collection<Category>` | main categories shown in the menu, each with `->children` |
 | `$pageViewId` | `?string` | for `<x-theme::analytics-beacon />` |
+| `$copyright` | `string` | footer copyright line (placeholders `{year}` / `{site}` already replaced) |
+| `$headerMenu` / `$footerMenu` | `list<Modules\Pages\Support\MenuLink>` | menus set in the site dashboard (Navigation); each link has `->label`, `->url`, `->newTab`, `->children`, `->hasChildren()`. With no menu saved, the header falls back to the main categories |
+
+Site settings also carry `layout.footer_about` and `code.{head,body_start,body_end}`; every layout includes `partials.custom-code` for the three regions.
 
 ## Per page (`pages/*`)
 | View | Variables |
 |---|---|
 | `pages.home` | `$featured` (Collection<Article>, first one is the lead story), `$latest` (Collection<Article>), `$breaking` (Collection<Article>), `$sections` (Collection of `['category' => Category, 'articles' => Collection<Article>]`), `$mostRead` (Collection<Article>), `$meta` |
-| `pages.article` | `$article`, `$related` (Collection<Article>), `$mostRead`, `$meta` |
+| `pages.article` | `$article`, `$related` (Collection<Article>), `$mostRead`, `$meta`, `$comments` (array: `show`, `open`, `items` (approved comments with replies), `count`, `articleId`, `requireEmail`, `moderated`, `maxLength`); render with `<x-theme::comments :comments="$comments" tone="light|dark" />` (posts to `POST /comments`, honeypot included) |
+| `pages.page` | `$page` (static page: `title`, `body` → `bodyHtml()`, `template`, `updated_at`), `$meta`. URL `/{slug}` |
 | `pages.category` | `$category` (with `->parent`, `->children`), `$articles` (LengthAwarePaginator<Article>), `$meta` |
 | `pages.tag` | `$tag`, `$articles` (paginator), `$meta` |
 | `pages.author` | `$author`, `$articles` (paginator), `$meta` |

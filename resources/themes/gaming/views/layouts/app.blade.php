@@ -3,8 +3,10 @@
 <head>
     @include('theme::partials.head')
     @stack('head')
+    @include('theme::partials.custom-code', ['region' => 'head'])
 </head>
 <body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 antialiased font-sans">
+    @include('theme::partials.custom-code', ['region' => 'body_start'])
     <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2 focus:bg-zinc-900">Skip to content</a>
 
     @include('theme::partials.header')
@@ -15,5 +17,6 @@
     </main>
 
     @include('theme::partials.footer')
+    @include('theme::partials.custom-code', ['region' => 'body_end'])
 </body>
 </html>
