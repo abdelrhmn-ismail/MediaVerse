@@ -11,6 +11,7 @@
 
     @include('theme::partials.header')
     @include('theme::partials.nav')
+    <x-theme::market-ticker :markets="$markets ?? null" />
 
     <main id="content" class="flex-1">
         @yield('content')

@@ -10,5 +10,6 @@
     "Newsletter": true,
     "Media": true,
     "Comments": true,
-    "Pages": true
+    "Pages": true,
+    "Markets": true
 }

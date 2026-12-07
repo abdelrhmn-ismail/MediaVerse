@@ -133,6 +133,8 @@ If many custom domains are expected, consider Caddy instead of Nginx. Its "on-de
 
 The admin's **Platform health** page shows a warning when the scheduler has not run recently.
 
+**Market prices.** The scheduler also runs `markets:refresh` every `MARKETS_REFRESH_MINUTES` (15) on each site that has markets on (site dashboard → Settings → Markets). The default provider (`MARKETS_PROVIDER=demo`) shows made-up prices labelled "Demo prices". For real prices set `MARKETS_PROVIDER=twelvedata` and `TWELVEDATA_API_KEY`, on a Twelve Data plan whose licence allows showing prices to the public (the free plan does not) and whose per-minute limit covers the number of instruments (one credit per instrument per refresh). If the provider fails, the old prices stay and the error is logged.
+
 **Queue worker.** With `ANALYTICS_DISPATCH=queue`, page views are recorded by a worker, so pages respond faster. Keep it running with Supervisor:
 
 ```ini
@@ -209,6 +211,7 @@ To restore one site, run `gunzip < mv_tenant_finance.sql.gz | mysql mv_tenant_fi
 - [ ] DNS for every domain points at the server; certificates issued; HTTP redirects to HTTPS
 - [ ] `storage:link` done; `storage/` and `bootstrap/cache` writable by `www-data`
 - [ ] Cron line for the scheduler; queue worker running (or `ANALYTICS_DISPATCH=after_response`)
+- [ ] Markets on a live site: `MARKETS_PROVIDER=twelvedata`, `TWELVEDATA_API_KEY` and a plan licensed for public display (or keep the demo prices off)
 - [ ] GeoIP database downloaded
 - [ ] Nightly backups of every database, copied off the server
 - [ ] Each site: branding, SEO settings and verification codes set; robots.txt and sitemap.xml checked
