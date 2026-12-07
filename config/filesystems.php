@@ -79,7 +79,12 @@ return [
             'endpoint' => env('R2_ENDPOINT'),           // https://{account_id}.r2.cloudflarestorage.com
             'url' => env('R2_PUBLIC_URL'),              // public bucket URL or custom domain, e.g. https://media.example.com
             'use_path_style_endpoint' => true,
-            'throw' => true,
+            // Files are public (site visitors load them from R2_PUBLIC_URL). R2 has no per-file ACLs:
+            // the bucket's public access (custom domain or r2.dev) is what makes them visible.
+            'visibility' => 'public',
+            // A failed write returns false; SiteMedia::put() turns that into a clear error, and the
+            // platform health check uses its own throwing copy of this disk to show R2's message.
+            'throw' => false,
             'report' => false,
         ],
 

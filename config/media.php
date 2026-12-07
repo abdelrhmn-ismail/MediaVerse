@@ -8,6 +8,8 @@ declare(strict_types=1);
 */
 return [
     // "public" while developing; "r2" (Cloudflare R2, config/filesystems.php) in production.
+    // On R2 files get "Cache-Control: public, max-age=31536000, immutable" and their content type
+    // (SiteMedia::writeOptions()); public URLs start with R2_PUBLIC_URL.
     'disk' => env('MEDIA_DISK', 'public'),
 
     'images' => [
