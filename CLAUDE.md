@@ -53,7 +53,7 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 11 (branch `phase-11-site-dashboards`, merged): one dashboard per site at `/admin/site/{site}`, organised sidebar, pending review + Writer role, Pages module (static pages + header/footer menus), header & footer settings with custom code, Media module (library, `media:sync`), Comments module, SEO tools (redirects, 404 monitor, robots editor, IndexNow, index rules). Module tests were run per step; the owner stopped the final full-suite run (2026-12-07), so run it before production
 - [x] Phase 12 (branch `phase-12-seo-html`, merged into phase 11): front-end SEO audit (one h1 per page, real descriptions, width/height + lazy/eager images, og:image fallback without SVG); `Modules/Seo/tests/Feature/FrontHtmlTest.php`
 
-- [ ] Phase 13 (branch `phase-13-r2-media`): site media on Cloudflare R2. Code, tests and docs written (tests not run yet); waiting for the owner's R2 token (Object Read & Write) and public bucket URL
+- [ ] Phase 13 (branch `phase-13-r2-media`, code merged into `main`): site media on Cloudflare R2. Code, tests and docs written (tests not run yet); waiting for the owner's R2 token (Object Read & Write) and public bucket URL
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 
