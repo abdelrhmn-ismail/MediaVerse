@@ -6,6 +6,8 @@ namespace Modules\Sites\Services;
 
 use App\Models\Tenant;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
+use Modules\Core\Support\SiteMedia;
 use Modules\Sites\Repositories\Contracts\SiteRepositoryInterface;
 
 /**
@@ -14,6 +16,8 @@ use Modules\Sites\Repositories\Contracts\SiteRepositoryInterface;
  * Creating a site also creates and migrates its own database
  * (stancl's TenantCreated pipeline, see TenancyServiceProvider).
  * Deleting a site drops that database.
+ *
+ * A site id cannot be "platform" or "sites": both are root folders on the media disk.
  */
 class SiteService
 {
@@ -27,6 +31,10 @@ class SiteService
      */
     public function create(array $data): Tenant
     {
+        if (in_array($data['id'] ?? null, SiteMedia::RESERVED_ROOTS, true)) {
+            throw ValidationException::withMessages(['id' => '"'.$data['id'].'" is used by the media storage. Pick another site ID.']);
+        }
+
         $domains = $this->normalizeDomains($data['domains'] ?? []);
 
         /** @var Tenant $site */

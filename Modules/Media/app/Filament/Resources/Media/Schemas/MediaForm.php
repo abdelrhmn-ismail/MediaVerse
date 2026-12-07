@@ -21,6 +21,7 @@ use Modules\Authors\Filament\Resources\Authors\AuthorResource;
 use Modules\Media\Models\Media;
 use Modules\Media\Services\MediaLibraryService;
 use Modules\Media\Support\MediaUsage;
+use Modules\Pages\Filament\Resources\Pages\PageResource;
 use Modules\Seo\Filament\Pages\SeoSettings;
 use Modules\Sites\Filament\Pages\SiteSettings;
 
@@ -113,6 +114,7 @@ class MediaForm
     {
         return match ($usage->type) {
             MediaUsage::ARTICLE => ArticleResource::getUrl('edit', ['record' => $usage->id]),
+            MediaUsage::PAGE => PageResource::getUrl('edit', ['record' => $usage->id]),
             MediaUsage::CATEGORY => CategoryResource::getUrl('edit', ['record' => $usage->id]),
             MediaUsage::TAG => TagResource::getUrl('edit', ['record' => $usage->id]),
             MediaUsage::AUTHOR => AuthorResource::getUrl('edit', ['record' => $usage->id]),

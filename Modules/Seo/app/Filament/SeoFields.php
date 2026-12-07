@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Seo\Filament;
 
+use Modules\Core\Enums\MediaFolder;
 use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -125,7 +126,7 @@ class SeoFields
 
     protected static function socialTab(): Tab
     {
-        $image = fn (string $name, string $label) => MediaUpload::image($name, 'seo')->label($label);
+        $image = fn (string $name, string $label) => MediaUpload::image($name, MediaFolder::Seo)->label($label);
 
         return Tab::make('Social')->icon(Heroicon::OutlinedShare)->schema([
             Section::make('Facebook, LinkedIn, WhatsApp (Open Graph)')

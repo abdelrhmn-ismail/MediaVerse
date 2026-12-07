@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sites\Filament\Pages;
 
+use Modules\Core\Enums\MediaFolder;
 use BackedEnum;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Textarea;
@@ -68,14 +69,14 @@ class SiteSettings extends SettingsPage
     {
         return Tab::make('Branding')->icon(Heroicon::OutlinedSwatch)->schema([
             Section::make()->columns(2)->schema([
-                LibraryPicker::on(MediaUpload::image('branding.logo', 'branding', name: fn () => tenant('name').' logo')
+                LibraryPicker::on(MediaUpload::image('branding.logo', MediaFolder::Branding, name: fn () => tenant('name').' logo')
                     ->label('Logo')),
 
-                LibraryPicker::on(MediaUpload::image('branding.logo_dark', 'branding', name: fn () => tenant('name').' logo dark')
+                LibraryPicker::on(MediaUpload::image('branding.logo_dark', MediaFolder::Branding, name: fn () => tenant('name').' logo dark')
                     ->label('Logo for dark backgrounds')),
 
                 // Kept as PNG/ICO: browsers and Google expect a classic favicon format.
-                MediaUpload::image('branding.favicon', 'branding', name: 'favicon', optimize: false)
+                MediaUpload::image('branding.favicon', MediaFolder::Branding, name: 'favicon', optimize: false)
                     ->label('Favicon')
                     ->helperText('Square PNG, at least 48×48 (Google shows it next to your results).')
                     ->maxSize(512),

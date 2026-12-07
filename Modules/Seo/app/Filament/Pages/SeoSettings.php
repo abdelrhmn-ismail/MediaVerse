@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Seo\Filament\Pages;
 
+use Modules\Core\Enums\MediaFolder;
 use BackedEnum;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -75,7 +76,7 @@ class SeoSettings extends SettingsPage
             ]),
 
             Section::make('Defaults for every page')->columns(2)->schema([
-                LibraryPicker::on(MediaUpload::image('seo.default_og_image', 'seo', name: fn () => tenant('name').' share image')
+                LibraryPicker::on(MediaUpload::image('seo.default_og_image', MediaFolder::Seo, name: fn () => tenant('name').' share image')
                     ->label('Default share image (1200×630)')
                     ->helperText('Used on social networks when a page has no image of its own.')
                     ->columnSpanFull()),

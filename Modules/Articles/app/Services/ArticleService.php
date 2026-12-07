@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Articles\Services;
 
-use Filament\Forms\Components\RichEditor\RichContentRenderer;
+use Modules\Core\Media\RichContent;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
@@ -226,7 +226,7 @@ class ArticleService
      */
     public function readingStats(mixed $body): array
     {
-        $html = is_array($body) ? RichContentRenderer::make($body)->toHtml() : (string) $body;
+        $html = is_array($body) ? RichContent::toHtml($body) : (string) $body;
         $text = trim(preg_replace('/\s+/', ' ', strip_tags($html)) ?? '');
         $words = $text === '' ? 0 : count(preg_split('/\s+/', $text) ?: []);
 

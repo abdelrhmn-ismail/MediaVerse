@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Articles\Filament\Resources\Articles\Schemas;
 
+use Modules\Core\Enums\MediaFolder;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -90,7 +91,7 @@ class ArticleForm
                 ->maxLength(500)
                 ->live(onBlur: true),
 
-            MediaUpload::attachments(RichEditor::make('body'), fn () => 'articles/content/'.now()->format('Y/m'))
+            MediaUpload::attachments(RichEditor::make('body'), MediaFolder::Articles)
                 ->label('Article')
                 ->required()
                 ->live(onBlur: true)
@@ -111,7 +112,7 @@ class ArticleForm
             // Saved as WebP, named after the article title (SEO), on the media disk; or picked from the
             // media library, which also fills the alt text, caption and credit saved with the image.
             LibraryPicker::on(
-                MediaUpload::image('featured_image', fn () => 'articles/'.now()->format('Y/m'), name: fn (Get $get) => $get('title'))
+                MediaUpload::image('featured_image', MediaFolder::Articles, name: fn (Get $get) => $get('title'))
                     ->label('Image')
                     ->imageEditor()
                     ->imageEditorAspectRatioOptions(['16:9', '4:3', '1:1'])

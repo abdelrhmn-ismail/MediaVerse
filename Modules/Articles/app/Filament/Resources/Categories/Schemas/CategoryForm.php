@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Articles\Filament\Resources\Categories\Schemas;
 
+use Modules\Core\Enums\MediaFolder;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -64,7 +65,7 @@ class CategoryForm
 
                         ColorPicker::make('color'),
 
-                        LibraryPicker::on(MediaUpload::image('image', 'categories', name: fn (Get $get) => $get('name'))),
+                        LibraryPicker::on(MediaUpload::image('image', MediaFolder::Categories, name: fn (Get $get) => $get('name'))),
 
                         Toggle::make('is_active')->label('Active')->default(true),
                         Toggle::make('show_in_menu')->label('Show in menu')->default(true),

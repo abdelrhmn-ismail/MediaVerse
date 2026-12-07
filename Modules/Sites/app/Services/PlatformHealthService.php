@@ -115,7 +115,7 @@ class PlatformHealthService
     }
 
     /**
-     * Bytes used by the site's files (sites/{id}) on a local media disk. On Cloudflare R2 this would
+     * Bytes used by the site's files ({id}/ and the older sites/{id}/) on a local media disk. On Cloudflare R2 this would
      * be one request per file, so it is 0 there: see the usage in the Cloudflare dashboard.
      */
     protected function storageBytes(Tenant $site): int
@@ -125,13 +125,15 @@ class PlatformHealthService
         }
 
         $disk = SiteMedia::disk();
-        $directory = 'sites/'.$site->getTenantKey();
+        $bytes = 0;
 
-        if (! $disk->exists($directory)) {
-            return 0;
+        foreach (SiteMedia::siteRoots((string) $site->getTenantKey()) as $directory) {
+            if ($disk->exists($directory)) {
+                $bytes += (int) collect($disk->allFiles($directory))->sum(fn (string $file) => $disk->size($file));
+            }
         }
 
-        return (int) collect($disk->allFiles($directory))->sum(fn (string $file) => $disk->size($file));
+        return $bytes;
     }
 
     protected function packageVersion(string $package): string
