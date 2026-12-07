@@ -3,7 +3,7 @@
 @section('content')
     <div class="mx-auto max-w-6xl px-4 py-8">
         <header class="flex flex-col sm:flex-row gap-6 border-b-2 border-[var(--color-primary)] pb-6">
-            <x-theme::image :src="$author->avatarUrl()" :alt="$author->name" class="w-28 h-28 rounded-full object-cover" />
+            <x-theme::image :src="$author->avatarUrl()" :alt="$author->name" :width="256" :height="256" loading="eager" class="w-28 h-28 rounded-full object-cover" />
             <div>
                 <h1 class="text-3xl font-bold">{{ $author->name }}</h1>
                 @if ($author->job_title)

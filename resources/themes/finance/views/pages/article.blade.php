@@ -46,7 +46,7 @@
             <x-theme::share-buttons :url="$meta['canonical'] ?? url()->current()" :title="$article->title" />
             @if ($article->author)
                 <div class="flex gap-4 bg-gray-50 p-4">
-                    <x-theme::image :src="$article->author->avatarUrl()" :alt="$article->author->name" class="w-14 h-14 rounded-full object-cover" />
+                    <x-theme::image :src="$article->author->avatarUrl()" :alt="$article->author->name" :width="112" :height="112" class="w-14 h-14 rounded-full object-cover" />
                     <div>
                         <p class="text-sm"><a href="{{ $article->author->url() }}" class="font-bold hover:underline">{{ $article->author->name }}</a>
                             @if ($article->author->job_title)<span class="text-gray-500"> · {{ $article->author->job_title }}</span>@endif

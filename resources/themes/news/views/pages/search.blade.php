@@ -17,6 +17,7 @@
             <p class="py-16 text-center font-serif italic text-[var(--muted)]">No stories found for “{{ $query }}”.</p>
         @else
             <p class="ui pt-6 text-xs uppercase tracking-widest text-[var(--muted)]">{{ $articles->total() }} {{ \Illuminate\Support\Str::plural('result', $articles->total()) }} for “{{ $query }}”</p>
+            <h2 class="sr-only">Search results</h2>
             @foreach ($articles as $article)
                 <x-theme::article-card :article="$article" variant="horizontal" />
             @endforeach

@@ -17,7 +17,7 @@
             <p class="mt-8 text-gray-500">No articles found for “{{ $query }}”.</p>
         @else
             <p class="mt-8 text-sm text-gray-500">{{ $articles->total() }} {{ \Illuminate\Support\Str::plural('result', $articles->total()) }} for “{{ $query }}”</p>
-            <x-theme::article-list :articles="$articles" variant="horizontal" />
+            <x-theme::article-list :articles="$articles" heading="Search results" variant="horizontal" />
             <x-theme::pagination :paginator="$articles->withQueryString()" />
         @endif
     </div>

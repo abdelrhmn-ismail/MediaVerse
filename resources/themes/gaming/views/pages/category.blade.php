@@ -26,6 +26,7 @@
         @if ($articles->isEmpty())
             <p class="py-16 text-center text-zinc-500">Nothing here yet. Check back soon.</p>
         @else
+            <h2 class="sr-only">Latest in {{ $category->name }}</h2>
             @if ($articles->onFirstPage())
                 <div class="mb-5">
                     <x-theme::game-card :article="$articles->first()" size="hero" :eager="true" />
