@@ -54,6 +54,8 @@ it('shows the default copyright line', function () {
 
 it('keeps the header & footer screen away from writers', function () {
     $this->actingAs(User::factory()->writer()->create());
+    $this->openSiteDashboard($this->site);
+    tenancy()->end();
 
-    $this->get('http://admin.mediaverse.localhost/admin/site/finance/header-footer')->assertForbidden();
+    $this->get('/admin/site/finance/header-footer')->assertForbidden();
 });
