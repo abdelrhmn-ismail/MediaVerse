@@ -35,6 +35,8 @@ final readonly class PageViewData
         public ?string $viewableType = null,
         public int|string|null $viewableId = null,
         public ?string $title = null,
+        public ?string $searchTerm = null,
+        public ?int $searchResults = null,
     ) {
     }
 
@@ -62,6 +64,8 @@ final readonly class PageViewData
             viewableType: $context['viewable_type'] ?? null,
             viewableId: $context['viewable_id'] ?? null,
             title: $context['title'] ?? null,
+            searchTerm: $context['search_term'] ?? null,
+            searchResults: $context['search_results'] ?? null,
         );
     }
 

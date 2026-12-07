@@ -10,8 +10,9 @@ use Modules\Analytics\Enums\SourceType;
 use Spyc;
 
 /**
- * Works out where a visit came from: UTM tags, ad click ids, search engines,
- * social networks (matomo/searchengine-and-social-list), email or other websites.
+ * Works out where a visit came from: UTM tags, ad click ids, AI assistants, Google News /
+ * Discover, search engines, social networks (matomo/searchengine-and-social-list), email
+ * or other websites.
  */
 class TrafficSourceClassifier
 {
@@ -27,7 +28,7 @@ class TrafficSourceClassifier
 
     /**
      * @return array{source_type: SourceType, referrer_host: ?string, referrer_url: ?string, search_engine: ?string,
-     *     search_keyword: ?string, social_network: ?string, utm_source: ?string, utm_medium: ?string,
+     *     search_keyword: ?string, social_network: ?string, source_name: ?string, utm_source: ?string, utm_medium: ?string,
      *     utm_campaign: ?string, utm_term: ?string, utm_content: ?string, click_id_network: ?string, is_internal: bool}
      */
     public function classify(PageViewData $data): array
@@ -43,6 +44,7 @@ class TrafficSourceClassifier
             'search_engine' => null,
             'search_keyword' => null,
             'social_network' => null,
+            'source_name' => null,
             'utm_source' => $this->clean($query['utm_source'] ?? null),
             'utm_medium' => $this->clean($query['utm_medium'] ?? null),
             'utm_campaign' => $this->clean($query['utm_campaign'] ?? null),
@@ -56,9 +58,19 @@ class TrafficSourceClassifier
             $engine = $this->matchSearchEngine($referrerHost);
             $keyword = $engine ? $this->keyword($data->referrer, $engine['params']) : null;
             $network = $this->matchSocialNetwork($referrerHost);
+            $assistant = $this->matchAiAssistant($referrerHost);
+            $news = $this->matchNewsSource($referrerHost);
 
-            // Some networks (Facebook, ...) are in both lists: social unless it was really a search.
-            if ($engine && ($network === null || $keyword !== null)) {
+            // AI assistants and Google News / Discover first: their hosts (gemini.google.com,
+            // news.google.com) would otherwise count as the Google search engine.
+            if ($assistant !== null) {
+                $result['source_type'] = SourceType::Ai;
+                $result['source_name'] = $assistant;
+            } elseif ($news !== null) {
+                $result['source_type'] = SourceType::News;
+                $result['source_name'] = $news;
+            } elseif ($engine && ($network === null || $keyword !== null)) {
+                // Some networks (Facebook, ...) are in both lists: social unless it was really a search.
                 $result['source_type'] = SourceType::Search;
                 $result['search_engine'] = $engine['name'];
                 $result['search_keyword'] = $keyword;
@@ -75,12 +87,19 @@ class TrafficSourceClassifier
         // Tagged links win over the referrer.
         $medium = Str::lower((string) $result['utm_medium']);
 
-        if ($result['utm_source'] !== null || $result['utm_medium'] !== null || $result['utm_campaign'] !== null) {
+        // ChatGPT and others add "?utm_source=chatgpt.com" to the links they show.
+        $taggedAssistant = $result['utm_source'] !== null ? $this->matchAiAssistant(Str::lower($result['utm_source'])) : null;
+
+        if ($taggedAssistant !== null && in_array($medium, ['', 'referral', 'ai'], true)) {
+            $result['source_type'] = SourceType::Ai;
+            $result['source_name'] = $taggedAssistant;
+        } elseif ($result['utm_source'] !== null || $result['utm_medium'] !== null || $result['utm_campaign'] !== null) {
             $result['source_type'] = match (true) {
                 in_array($medium, self::EMAIL_MEDIUMS, true) => SourceType::Email,
                 in_array($medium, self::SOCIAL_MEDIUMS, true) => SourceType::Social,
                 default => SourceType::Campaign,
             };
+            $result['source_name'] = null;
         } elseif ($result['click_id_network'] !== null) {
             $result['source_type'] = SourceType::Campaign;
         }
@@ -119,6 +138,34 @@ class TrafficSourceClassifier
             str_ends_with($host, 'threads.net') => 'Threads',
             default => null,
         };
+    }
+
+    /** Name of the AI assistant a host belongs to (ChatGPT, Perplexity, ...). */
+    public function matchAiAssistant(string $host): ?string
+    {
+        return $this->matchHostList($host, (array) config('analytics.ai_assistants', []));
+    }
+
+    /** "Google News" or "Google Discover". */
+    public function matchNewsSource(string $host): ?string
+    {
+        return $this->matchHostList($host, (array) config('analytics.news_sources', []));
+    }
+
+    /**
+     * @param  array<string, string>  $list  host => name; a host also matches its sub-domains
+     */
+    protected function matchHostList(string $host, array $list): ?string
+    {
+        $host = preg_replace('/^www\./', '', $host);
+
+        foreach ($list as $listed => $name) {
+            if ($host === $listed || str_ends_with($host, '.'.$listed)) {
+                return (string) $name;
+            }
+        }
+
+        return null;
     }
 
     protected function hostMatches(string $host, string $pattern): bool

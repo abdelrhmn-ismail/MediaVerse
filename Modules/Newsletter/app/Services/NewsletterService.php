@@ -7,6 +7,7 @@ namespace Modules\Newsletter\Services;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Core\Events\GoalReached;
 use Modules\Core\Support\CsvExport;
 use Modules\Newsletter\Enums\SubscriberStatus;
 use Modules\Newsletter\Models\Subscriber;
@@ -41,6 +42,8 @@ class NewsletterService
         $subscriber = $this->subscribers->findByEmail($email);
 
         if ($subscriber === null) {
+            GoalReached::dispatch(GoalReached::NEWSLETTER_SIGNUP);
+
             /** @var Subscriber */
             return $this->subscribers->create([
                 'email' => $email,
@@ -52,6 +55,8 @@ class NewsletterService
         }
 
         if (! $subscriber->isSubscribed()) {
+            GoalReached::dispatch(GoalReached::NEWSLETTER_SIGNUP);
+
             /** @var Subscriber */
             return $this->subscribers->update($subscriber, [
                 'status' => SubscriberStatus::Subscribed,

@@ -104,4 +104,12 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     /** Newest live article's last change (published or edited), for sitemap "lastmod". */
     public function lastLiveChange(): ?\Carbon\CarbonInterface;
+
+    /**
+     * Category and author of the given articles (trashed ones too), for analytics roll-ups.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array{category_id: ?int, category: ?string, author_id: ?int, author: ?string}> keyed by article id
+     */
+    public function categoryAndAuthorOf(array $ids): array;
 }

@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Modules\Analytics\Data\PageViewData;
+use Modules\Analytics\Enums\EventType;
 use Modules\Analytics\Services\RollupService;
 use Modules\Analytics\Services\TrackingService;
 use Modules\Articles\Services\PublicContentService;
@@ -39,7 +40,15 @@ class DemoTrafficCommand extends Command
         ['https://t.co/x1', 8], ['https://www.facebook.com/', 8], ['https://www.reddit.com/r/investing/', 6],
         ['https://www.linkedin.com/', 4], ['https://news.ycombinator.com/', 3], ['https://mail.google.com/', 3],
         ['utm:newsletter:email:weekly-digest', 5], ['utm:x:social:launch-week', 5],
+        ['https://chatgpt.com/', 3], ['https://www.perplexity.ai/', 2], ['https://news.google.com/', 4],
+        ['android-app://com.google.android.googlequicksearchbox/', 3],
     ];
+
+    protected const SEARCH_TERMS = [['bitcoin', 12], ['inflation', 4], ['gpu prices', 3], ['election results', 2], ['xyzzy', 0]];
+
+    protected const OUTBOUND_LINKS = ['https://www.sec.gov/', 'https://store.steampowered.com/', 'https://www.reuters.com/'];
+
+    protected const SHARE_NETWORKS = ['X', 'Facebook', 'WhatsApp', 'LinkedIn', 'Copy link'];
 
     /** Public IPs in different countries (for the GeoIP lookup). */
     protected const IPS = ['8.8.8.8', '41.33.0.1', '81.2.69.142', '5.62.60.1', '1.1.1.1', '62.210.16.1', '203.0.113.1', '91.198.174.192', '177.67.80.1', '106.51.0.1', '196.25.1.1', '154.0.0.1'];
@@ -115,6 +124,12 @@ class DemoTrafficCommand extends Command
 
         for ($p = 0; $p < $pages; $p++) {
             [$path, $title, $pageType, $viewable] = $paths[array_rand($paths)];
+            $search = $p > 0 && mt_rand(1, 100) <= 4 ? self::SEARCH_TERMS[array_rand(self::SEARCH_TERMS)] : null;
+
+            if ($search !== null) {
+                [$path, $title, $pageType, $viewable] = ['/search', 'Search: '.$search[0], 'search', null];
+            }
+
             $data = new PageViewData(
                 uuid: (string) Str::uuid7(),
                 url: "http://{$host}{$path}".($p === 0 ? $query : ''),
@@ -131,6 +146,8 @@ class DemoTrafficCommand extends Command
                 viewableType: $viewable?->getMorphClass(),
                 viewableId: $viewable?->getKey(),
                 title: $title,
+                searchTerm: $search[0] ?? null,
+                searchResults: $search[1] ?? null,
             );
 
             $view = $tracking->record($data);
@@ -140,6 +157,14 @@ class DemoTrafficCommand extends Command
             }
 
             $tracking->recordEngagement($view->uuid, $pages === 1 ? mt_rand(2, 30) : mt_rand(5, 240), mt_rand(10, 100), [390, 1440, 1920, 820][mt_rand(0, 3)], [844, 900, 1080, 1180][mt_rand(0, 3)]);
+
+            // A few goals: share and outbound clicks.
+            if (mt_rand(1, 100) <= 3) {
+                $tracking->recordClientGoal($view->uuid, EventType::ShareClick, self::SHARE_NETWORKS[array_rand(self::SHARE_NETWORKS)], $time->addSeconds(30));
+            } elseif (mt_rand(1, 100) <= 4) {
+                $tracking->recordClientGoal($view->uuid, EventType::OutboundClick, self::OUTBOUND_LINKS[array_rand(self::OUTBOUND_LINKS)], $time->addSeconds(40));
+            }
+
             $time = $time->addSeconds(mt_rand(20, 300));
         }
     }

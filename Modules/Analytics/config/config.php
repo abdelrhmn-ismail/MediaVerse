@@ -31,4 +31,46 @@ return [
 
     // Referrer hosts treated as email / webmail.
     'email_hosts' => ['mail.google.com', 'outlook.live.com', 'outlook.office.com', 'mail.yahoo.com', 'mail.proton.me', 'mail.aol.com', 'webmail'],
+
+    // AI assistants: referrer host (or utm_source) => name. A host also matches its sub-domains.
+    'ai_assistants' => [
+        'chatgpt.com' => 'ChatGPT',
+        'chat.openai.com' => 'ChatGPT',
+        'openai.com' => 'ChatGPT',
+        'perplexity.ai' => 'Perplexity',
+        'gemini.google.com' => 'Gemini',
+        'bard.google.com' => 'Gemini',
+        'copilot.microsoft.com' => 'Microsoft Copilot',
+        'copilot.cloud.microsoft' => 'Microsoft Copilot',
+        'claude.ai' => 'Claude',
+        'chat.deepseek.com' => 'DeepSeek',
+        'grok.com' => 'Grok',
+        'meta.ai' => 'Meta AI',
+        'chat.mistral.ai' => 'Mistral Le Chat',
+        'you.com' => 'You.com',
+        'phind.com' => 'Phind',
+        'poe.com' => 'Poe',
+    ],
+
+    // Google News and Google Discover: referrer host => name. Discover visits come from the
+    // Google app on Android (android-app://com.google.android.googlequicksearchbox).
+    'news_sources' => [
+        'news.google.com' => 'Google News',
+        'com.google.android.apps.magazines' => 'Google News',
+        'com.google.android.googlequicksearchbox' => 'Google Discover',
+        'discover.google.com' => 'Google Discover',
+    ],
+
+    // Weekly email summary (analytics:weekly-report, Mondays): sent to every Super Admin and Editor.
+    'weekly_report' => [
+        'enabled' => (bool) env('ANALYTICS_WEEKLY_REPORT', true),
+        'day' => 1, // 0 = Sunday ... 6 = Saturday
+        'time' => '07:00',
+    ],
+
+    // Report results are cached this many seconds (per site; flushed by every roll-up).
+    'report_cache_seconds' => 600,
+
+    // Today's numbers are rebuilt from the raw visits at most this often when a report shows today.
+    'today_refresh_seconds' => 300,
 ];

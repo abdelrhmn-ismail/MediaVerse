@@ -13,6 +13,7 @@ use Modules\Articles\Repositories\Contracts\ArticleRepositoryInterface;
 use Modules\Comments\Enums\CommentStatus;
 use Modules\Comments\Models\Comment;
 use Modules\Comments\Repositories\Contracts\CommentRepositoryInterface;
+use Modules\Core\Events\GoalReached;
 use Modules\Sites\Services\SiteSettingsService;
 
 /**
@@ -100,8 +101,8 @@ class CommentService
         $parentId = $this->replyParentId($article, $input['parent_id'] ?? null);
         $approved = $settings['auto_approve'];
 
-        /** @var Comment */
-        return $this->comments->create($data + [
+        /** @var Comment $comment */
+        $comment = $this->comments->create($data + [
             'article_id' => $article->id,
             'parent_id' => $parentId,
             'status' => $approved ? CommentStatus::Approved : CommentStatus::Pending,
@@ -109,6 +110,10 @@ class CommentService
             'ip_hash' => $ip !== null && $ip !== '' ? hash_hmac('sha256', $ip, (string) config('app.key')) : null,
             'user_agent' => $userAgent !== null ? Str::limit($userAgent, 250, '') : null,
         ]);
+
+        GoalReached::dispatch(GoalReached::COMMENT, $article->getMorphClass(), $article->id);
+
+        return $comment;
     }
 
     /** Admin reply, published at once. Replying to a pending comment approves it too. */

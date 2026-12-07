@@ -94,4 +94,80 @@
     // Keep the counter moving while the visitor reads without touching anything.
     setInterval(tick, 5000);
     measureScroll();
+
+    /*
+     * Goals: share-button clicks and clicks on links to other websites, sent to POST /_mv/event.
+     * Share buttons are recognised by their share URL (or data-copy-url / data-share), so no
+     * theme markup has to change.
+     */
+    var SHARE_PATTERNS = [
+        [/(^|\.)(x|twitter)\.com$/, /\/intent\//, 'X'],
+        [/(^|\.)facebook\.com$/, /\/sharer/, 'Facebook'],
+        [/(^|\.)linkedin\.com$/, /\/share/, 'LinkedIn'],
+        [/^wa\.me$|(^|\.)whatsapp\.com$/, /./, 'WhatsApp'],
+        [/^t\.me$/, /^\/share/, 'Telegram'],
+        [/(^|\.)reddit\.com$/, /\/submit/, 'Reddit'],
+        [/(^|\.)pinterest\.com$/, /\/pin\/create/, 'Pinterest']
+    ];
+
+    function sendEvent(name, target) {
+        var data = new URLSearchParams({ id: id, n: name, u: target || '' });
+
+        if (navigator.sendBeacon && navigator.sendBeacon('/_mv/event', data)) {
+            return;
+        }
+
+        fetch('/_mv/event', { method: 'POST', body: data, keepalive: true, credentials: 'same-origin' }).catch(function () {});
+    }
+
+    function shareNetwork(url) {
+        for (var i = 0; i < SHARE_PATTERNS.length; i++) {
+            if (SHARE_PATTERNS[i][0].test(url.hostname) && SHARE_PATTERNS[i][1].test(url.pathname)) {
+                return SHARE_PATTERNS[i][2];
+            }
+        }
+
+        return null;
+    }
+
+    document.addEventListener('click', function (event) {
+        var target = event.target && event.target.closest ? event.target : null;
+
+        if (!target) {
+            return;
+        }
+
+        var button = target.closest('[data-copy-url], [data-share]');
+
+        if (button && !button.matches('a[href]')) {
+            sendEvent('share_click', button.getAttribute('data-share') || 'Copy link');
+            return;
+        }
+
+        var link = target.closest('a[href]');
+
+        if (!link) {
+            return;
+        }
+
+        var url;
+
+        try {
+            url = new URL(link.href, window.location.href);
+        } catch (e) {
+            return;
+        }
+
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+            return;
+        }
+
+        var network = link.getAttribute('data-share') || shareNetwork(url);
+
+        if (network) {
+            sendEvent('share_click', network);
+        } else if (url.hostname !== window.location.hostname) {
+            sendEvent('outbound_click', url.href);
+        }
+    }, true);
 })();
