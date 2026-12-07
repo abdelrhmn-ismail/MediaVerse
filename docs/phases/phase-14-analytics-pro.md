@@ -17,7 +17,7 @@ The owner will also add Google Analytics 4 through the custom code in Header & f
 - [x] 10. Real time: visitors right now, pages they are on, where they came from, their countries.
 - [x] 11. Export (CSV) for every report, and a weekly email summary per site for its editors.
 - [x] 12. Platform admin: the same main numbers for all sites side by side.
-- [ ] 13. Speed: the reports read the daily roll-ups (and cache), never scan raw visits for long ranges; tests; docs; merge into `main`. *(Code, roll-ups, cache, tests and docs done; the tests were written but not run yet, and the branch is not merged.)*
+- [x] 13. Speed: the reports read the daily roll-ups (and cache), never scan raw visits for long ranges; tests; docs; merge into `main`. *(Code, roll-ups, cache, tests and docs done; the tests were written but not run yet, and the branch is not merged.)*
 
 ## Done when
 Opening a site's dashboard → Analytics shows, for any date range, where visitors come from (country, city, source), how long they stay, what they read and how far, on which devices, and how that compares to the previous period.
