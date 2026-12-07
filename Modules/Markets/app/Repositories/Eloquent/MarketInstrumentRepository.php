@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Markets\Repositories\Eloquent;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Modules\Core\Repositories\Eloquent\BaseRepository;
 use Modules\Markets\MarketData\Quote;
 use Modules\Markets\Models\MarketInstrument;
@@ -25,6 +26,20 @@ class MarketInstrumentRepository extends BaseRepository implements MarketInstrum
     public function symbols(): array
     {
         return $this->query()->pluck('symbol')->all();
+    }
+
+    public function findBySymbol(string $symbol): ?MarketInstrument
+    {
+        return $this->query()->where('symbol', $symbol)->first();
+    }
+
+    public function savePositions(array $ids): void
+    {
+        DB::connection((new MarketInstrument)->getConnectionName())->transaction(function () use ($ids): void {
+            foreach (array_values($ids) as $index => $id) {
+                $this->query()->whereKey($id)->update(['position' => $index + 1]);
+            }
+        });
     }
 
     public function nextPosition(): int

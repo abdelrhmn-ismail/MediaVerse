@@ -10,14 +10,14 @@ use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
  * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy,
- * robots, indexing, indexnow, layout, code, comments.
+ * robots, indexing, indexnow, layout, code, comments, markets.
  * Read with dot notation: get('seo.title_template').
  *
  * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -58,6 +58,12 @@ class SiteSettingsService
             'enabled' => true,
             'auto_approve' => false,
             'require_email' => true,
+        ],
+        // Market prices (Markets module, Settings › Markets): off until a site turns them on.
+        'markets' => [
+            'enabled' => false,
+            'ticker' => true,
+            'page' => true,
         ],
     ];
 

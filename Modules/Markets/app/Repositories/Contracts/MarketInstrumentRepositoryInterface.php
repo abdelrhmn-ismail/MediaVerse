@@ -20,6 +20,15 @@ interface MarketInstrumentRepositoryInterface extends RepositoryInterface
     /** @return list<string> */
     public function symbols(): array;
 
+    public function findBySymbol(string $symbol): ?MarketInstrument;
+
+    /**
+     * Saves the display order: the first id gets position 1, the next 2, ...
+     *
+     * @param  list<int>  $ids
+     */
+    public function savePositions(array $ids): void;
+
     public function nextPosition(): int;
 
     public function saveQuote(MarketInstrument $instrument, Quote $quote): void;
