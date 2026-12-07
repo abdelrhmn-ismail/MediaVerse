@@ -27,6 +27,7 @@ use Modules\Sites\Services\SiteSettingsService;
 /** Phase 11: each site's images in one place, with texts, "where used" and a picker. */
 beforeEach(function () {
     Storage::fake(SiteMedia::diskName());
+    $this->withoutVite();
     $this->site = $this->createSite('finance', ['niche' => SiteNiche::Business]);
 });
 
