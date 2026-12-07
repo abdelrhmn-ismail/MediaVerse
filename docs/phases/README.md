@@ -19,6 +19,6 @@ Work goes one phase at a time. Each phase has its own branch (`phase-N-name`), a
 | 12 | [SEO audit of the site fronts (HTML, images, attributes)](phase-12-seo-html-audit.md) | ✅ Done (merged with phase 11) |
 | 13 | [Site media on Cloudflare R2 (one folder per site)](phase-13-r2-media.md) | 🟡 Code done, waiting for the owner's R2 token |
 | 14 | [Full visitor analysis in every site dashboard](phase-14-analytics-pro.md) | ✅ Code done and merged (tests written, not run) |
-| 15 | [AI newsroom: an AI that plans, writes and publishes on its own](phase-15-ai-newsroom.md) | ⏸ Plan only, the last phase: starts only when the owner says |
+| 15 | [AI newsroom: an AI that plans, writes and publishes on its own](phase-15-ai-newsroom.md) | 🚧 Started (Dec 7, 2026): finance first, free AI chain (Groq → OpenRouter → Gemini) |
 
 Status: ✅ done · 🟡 in progress · ⚪ not started · ⏸ waiting for the owner

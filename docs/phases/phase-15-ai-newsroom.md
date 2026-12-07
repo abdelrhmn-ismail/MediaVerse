@@ -1,6 +1,6 @@
 # Phase 15 — AI newsroom: an AI that runs a site's content on its own
 
-Branch `phase-15-ai-newsroom`. Asked by the owner (Dec 7, 2026). **Plan only: this is the last phase. Nothing here is built until the owner says to start it.**
+Branch `phase-15-ai-newsroom`. Asked by the owner (Dec 7, 2026). **Started on the owner's go-ahead (Dec 7, 2026), finance site first, on free AI providers.**
 
 ## What the owner wants
 Open a site's dashboard (e.g. Finance) and have an AI that:
@@ -9,7 +9,8 @@ Open a site's dashboard (e.g. Finance) and have an AI that:
 - plans the day: which stories to cover, under which category, and creates a category or sub-category when one is missing;
 - writes and publishes **30–50 articles a day** per site, with a length that fits each story (see "Article lengths");
 - gives every article a good image that fits the story and is **free of copyright problems** (Unsplash, see "Images");
-- never depends on one AI company: it uses **three AI providers** and moves to the next one when a limit is reached (see "AI providers");
+- never depends on one AI company and costs nothing to run: it chains **free AI providers** and moves to the next one when a limit is reached (see "AI providers");
+- reads the day's trends for free (Google Trends RSS, news RSS feeds, GDELT), no paid search API;
 - works alone, day after day, with the owner able to watch and step in.
 
 ## Read this first: risks the plan has to handle
@@ -21,7 +22,7 @@ Research done before writing this plan (sources at the end). These shape every s
 4. **Bylines must be honest.** Google News expects real bylines and author information. Inventing reporters (made-up names, AI headshots, fake credentials) counts as deception. The AI writes under an openly labelled desk author such as "Finance Desk", with a page that explains how articles are produced and checked.
 5. **Images come from Unsplash, used the way Unsplash asks.** The image is shown from Unsplash's own link (hot-linked, not copied to R2) with the credit "Photo by X on Unsplash" linking to the photographer and Unsplash. A stock photo never shows the real event; it illustrates it.
 6. **Never copy the sources.** The AI reads several sources and writes its own article with its own structure and analysis, citing the sources. An originality check blocks articles too close to a source.
-7. **Cost.** With a top model, a 1,200-word article with research and a fact check costs very roughly **$0.20–0.50**, so 30–50 a day is roughly **$6–25 a day per site** before web search fees. Batch APIs (Claude and OpenAI both have one) halve the price for articles that can wait. These are estimates, to be measured in step 2. Every site gets a daily budget cap, counted across all providers.
+7. **Cost: free tiers only.** The owner wants no AI bill. Free tiers have small daily limits that change without notice (late 2026: Gemini Flash about 20 requests a day; Groq about 1,000 requests and 200,000 tokens a day per model; OpenRouter `:free` models 50 a day, 1,000 after a one-time $10 credit). So the newsroom counts tokens per provider and model, sends the AI short source notes instead of whole pages, and moves to the next provider when one is used up. Paid providers (OpenAI, Claude) can be added later as extra links in the chain.
 
 ## Owner decisions (Dec 7, 2026)
 
@@ -52,18 +53,21 @@ Ad networks (Google AdSense, Ezoic, Mediavine, Raptive) set **no word limit**: t
 - Unsplash API limits: a new app gets a low hourly limit (demo); production needs Unsplash's approval for a higher one. Apply before going live.
 - When no Unsplash image fits well, the article is published with a branded card made in code (headline over the site's colours) or flagged for a human to pick one.
 
-### AI providers (no single provider)
-Three providers, used in order; when one fails, the next one takes over:
+### AI providers: free chain, no single provider
+Used in this order; when one is used up or fails, the next one takes over:
 
-1. **OpenAI (ChatGPT)**: first choice.
-2. **Anthropic (Claude)**: second.
-3. **Google (Gemini)**: third.
+1. **Groq** (free plan, open models such as `openai/gpt-oss-120b`): main writer, fast.
+2. **OpenRouter** (free `:free` models): second.
+3. **Google Gemini** (free tier in Google AI Studio): third, also good for short jobs (tags, SEO fields).
 
-- Moves to the next provider on a rate limit, an exhausted quota or credit, a timeout or an outage. It goes back to the first provider after a cool-down (e.g. 15 minutes) or the next day.
-- The order is a setting (per site and global), and each provider can be turned off. Each has its own API key in `.env`, its own model name in the settings (no model names hard-coded), and its own monthly spend cap.
-- One `AiProvider` interface with three implementations (each through the provider's official SDK or HTTP API). The newsroom code only talks to the interface, so a 4th provider is one new class.
-- Each stage of a story (research, write, check) keeps the same provider for that story when it can, so one article has one consistent style. The fact check may use a **different** provider than the writer, so one AI is not checking its own work.
-- Each run logs the provider, model, tokens and cost.
+Paid providers are optional extra links, off until the owner turns them on: **OpenAI (ChatGPT)** uses the same client (its API has the same format); **Claude** gets its own class with the official Anthropic PHP SDK when needed.
+
+- Groq, OpenRouter, Gemini and OpenAI all accept the same "chat completions" request, so one client class (Laravel HTTP, no new package) serves all four; only the URL, key and model names differ.
+- Each provider has a list of models; the chain tries each model of a provider before moving on.
+- Moves on after: a rate limit (429), a used-up daily token allowance (counted by us, per provider and model), a timeout or server error. The model rests for a cool-down (the provider's Retry-After, else 15 minutes; a bad key rests a day) and comes back by itself.
+- Order, models, keys and daily token allowances live in `.env` / the module config; nothing is hard-coded in the code that writes articles.
+- The fact check prefers a **different** model from the writer, so one AI does not only check its own work.
+- Usage per provider and model per day is counted in the central database (the free limits are per account, shared by all sites); every AI call is also logged in the site's database (stage, provider, model, tokens, time, result).
 
 ## How it works (one day, one site)
 ```
@@ -78,34 +82,34 @@ Three providers, used in order; when one fails, the next one takes over:
                      SEO and readability check; finance disclaimer; fix or hold for a human
         Image      ─ search licensed images, AI vision picks the best fitting one, or makes a branded card
         Publish    ─ through ArticleService: published, scheduled across the day, or "Pending review"
- 23:00  Report     ─ what was published, held, failed, cost, early traffic, tomorrow's ideas
+ 23:00  Report     ─ what was published, held, failed, AI used, early traffic, tomorrow's ideas
 ```
 
 ## Building blocks
 - **Module** `Modules/Newsroom` (Service + Repository like the rest). The AI uses the existing services (`ArticleService`, `CategoryService`, `SiteMedia`, ...) as its tools. It never writes to the database directly, so every business rule (slugs, review flow, cache flush, IndexNow, sitemap) still applies.
-- **AI providers** behind one `AiProvider` interface: OpenAI, Anthropic (Claude) and Google (Gemini), in a fallback order (see "AI providers"). Each through its official SDK or HTTP API, with streaming, structured output (JSON with fixed fields), web search for research, vision to judge images, prompt caching where offered, and batch APIs for articles that can wait. API keys in `.env` only.
+- **AI providers** behind one `AiClient` interface with the free chain above (`AiService` picks the provider and model, counts usage, falls back). JSON answers with fixed fields for plans, articles and checks. API keys in `.env` only.
 - **Queue jobs + scheduler**: one job per stage per story, so a failure retries one step, not the day. Runs on the central queue with the site's tenancy started (like analytics jobs).
-- **Site databases** (same tables in every site, by tenant migration): `newsroom_sources`, `newsroom_stories`, `newsroom_plans`, `newsroom_runs` (each AI call: stage, tokens, cost, result), `newsroom_article_sources` (citations per article), `image_licences`.
-- **Central database**: only cross-site totals (cost per site per day) for the platform admin.
+- **Site databases** (same tables in every site, by tenant migration): `newsroom_sources`, `newsroom_stories` (found stories, their plan, notes, sources and the article made), `newsroom_runs` (each AI call: stage, provider, model, tokens, result).
+- **Central database**: `newsroom_ai_usage`, requests and tokens per provider and model per day, with cool-downs (the free limits belong to the account, shared by all sites).
 
 ## Steps
-- [ ] 0. Owner decisions (before any code): which sites; start in **review mode** (AI saves as "Pending review", an editor approves) or full auto; daily range per site (default 30–50); article types and lengths; daily budget cap; trusted sources per site; image sources allowed.
-- [ ] 1. Foundations: `AiProvider` interface with OpenAI, Claude and Gemini and the fallback order, Newsroom module, tenant tables, settings page per site (on/off, mode, daily range (30–50), provider order, lengths per type, budget, publishing hours, banned topics, style guide: tone, reading level, region, spelling), the desk author and the "How we use AI" page, Anthropic SDK + key, a cost logger.
-- [ ] 2. One article by hand: the editor types a topic → research → write → check → image → save as draft. Measure quality, real tokens and cost per article, and tune the prompts with a small eval set (10–20 topics per niche with a checklist: facts right, sources cited, no copied passages, structure, SEO fields).
-- [ ] 3. Discovery: sources per site (RSS feeds of trusted outlets; optional news APIs such as GDELT, which needs no key, or a paid finance news API; Claude web search), story clustering, de-duplication against the site's own articles, scoring (fresh, fits the niche, search interest, gaps in the site's coverage).
-- [ ] 4. Daily planner: the AI editor builds the day's plan from the scored stories, inside the daily range and budget. It may create categories and sub-categories, with limits: at most 2 new per day, only when at least 3 planned stories need it, never a duplicate or near duplicate, always placed under the right parent. The plan is visible in the dashboard and can be edited before it runs.
+- [x] 0. Owner decisions: finance first; 30–50 a day (start lower); lengths per type; Unsplash images; free AI chain (Groq → OpenRouter → Gemini). Set later in the settings page: review mode or full auto (default: review), trusted sources.
+- [ ] 1. Foundations: Newsroom module; `AiClient` + OpenAI-compatible client + `AiService` (free chain, fallback, cool-downs, usage per day in the central DB); tenant tables (`newsroom_sources`, `newsroom_stories`, `newsroom_runs`); settings page per site (on/off, review or auto, daily range, lengths per type, publishing hours, style guide, banned topics, new categories per day) with the AI providers' status; the desk author ("{Site} Desk").
+- [ ] 2. One article by hand: the editor types a topic (and optional source links) → research → write → check → save as draft. Measure quality and real tokens per article, and tune the prompts with a small eval set (10–20 topics per niche with a checklist: facts right, sources cited, no copied passages, structure, SEO fields).
+- [ ] 3. Discovery (free, no keys): Google Trends "Trending now" RSS for the site's country, RSS feeds of trusted outlets per site, GDELT; the newsroom reads the linked pages itself and keeps short notes; story clustering, de-duplication against the site's own articles, scoring (fresh, fits the niche, search interest, gaps in the site's coverage).
+- [ ] 4. Daily planner: the AI editor builds the day's plan from the scored stories, inside the daily range and the free AI allowance left today. It may create categories and sub-categories, with limits: at most 2 new per day, only when at least 3 planned stories need it, never a duplicate or near duplicate, always placed under the right parent. The plan is visible in the dashboard and can be edited before it runs.
 - [ ] 5. Writer: article types and lengths, the site's style guide, a clear structure (key points box, sub-headings, data tables where useful, FAQ, sources list), internal links, SEO title / description / slug / tags, finance disclaimer on finance sites. Facts only from the research notes; nothing invented.
 - [ ] 6. Quality gate: a second AI pass checks each claim and number against the notes; an originality check compares n-grams with each source; SEO and readability checks; a duplicate check against the site's articles. A fail gets one automatic revision, then is held for a human with the reasons shown.
 - [ ] 7. Images: search Unsplash; AI vision scores each candidate for fit and quality and rejects watermarks, logos, text-heavy or misleading images (no stock photo passed off as the real event); save the Unsplash link (hot-linked, not copied to R2), alt text, caption and the "Photo by X on Unsplash" credit with links; call Unsplash's download endpoint. Themes show external image links and their credit. Fallback: a branded card made in code, or flag for a human. Manual uploads keep going to R2 through `SiteMedia`.
 - [ ] 8. Publishing: spread across the publishing hours (not 50 at 06:00); "Pending review" in review mode; IndexNow ping and sitemap through the existing flow; corrections: when a fact changes later, the AI can propose an update with an "Updated" note.
 - [ ] 9. AI assistant inside the dashboard: a chat panel in each site's dashboard. The owner writes "create a sub-category ETFs under Markets", "rewrite the intro of this post", "what did best yesterday?", "pause today's plan". It works through the same services as tools and is limited by the user's role. Anything that deletes or publishes asks for a click to confirm.
-- [ ] 10. Newsroom screens: Today (plan, progress, held items with reasons), Runs (every AI call with cost), Sources, Settings, cost per day and month, and a kill switch per site and for all sites (platform admin).
-- [ ] 11. Ramp-up and monitoring: start each site low (e.g. 5–10 a day in review mode), raise the daily range week by week while quality and Search Console stay healthy; alerts on falling impressions, a manual action, a fact-check failure spike, or the budget cap.
+- [ ] 10. Newsroom screens: Today (plan, progress, held items with reasons), Runs (every AI call with provider, model and tokens), Sources, Settings, AI usage per day, and a kill switch per site and for all sites (platform admin).
+- [ ] 11. Ramp-up and monitoring: start each site low (e.g. 5–10 a day in review mode), raise the daily range week by week while quality and Search Console stay healthy; alerts on falling impressions, a manual action, a fact-check failure spike, or the free AI allowance running out.
 - [ ] 12. Learning loop: feed each article's analytics (phase 14: engaged time, scroll depth, sources of traffic) back into planning, so the AI favours the kinds of stories readers actually finish.
-- [ ] 13. Tests (fake Claude responses, no real API calls in tests), docs, merge into `main`.
+- [ ] 13. Tests (fake AI responses, no real API calls in tests), docs, merge into `main`.
 
 ## Done when
-With the newsroom on for one site, it runs a full day alone: finds the day's stories, plans them, creates a missing sub-category when needed, and publishes (or queues for review) the planned articles with sources, a licensed image and SEO fields, within the budget. The dashboard shows each step, its cost and anything it held back.
+With the newsroom on for one site, it runs a full day alone: finds the day's stories, plans them, creates a missing sub-category when needed, and publishes (or queues for review) the planned articles with sources, a licensed image and SEO fields, on the free AI chain. The dashboard shows each step, the AI used and anything it held back.
 
 ## Sources (research for this plan)
 - Google spam policies (scaled content abuse): https://developers.google.com/search/docs/essentials/spam-policies
