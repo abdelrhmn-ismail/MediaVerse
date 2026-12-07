@@ -1,11 +1,8 @@
-@props(['name', 'value', 'change', 'up' => true])
+{{-- One instrument in the ticker strip. $item is one item of $markets['ticker']. --}}
+@props(['item'])
 
-<span class="shrink-0 inline-flex items-center gap-1.5">
-    <span class="font-semibold text-white">{{ $name }}</span>
-    <span class="tabular-nums">{{ $value }}</span>
-    <span class="tabular-nums font-semibold {{ $up ? 'text-emerald-400' : 'text-red-400' }}">
-        <span aria-hidden="true">{{ $up ? '▲' : '▼' }}</span>
-        <span class="sr-only">{{ $up ? 'up' : 'down' }}</span>
-        {{ $change }}
-    </span>
+<span class="inline-flex items-center gap-1.5">
+    <span class="font-semibold text-white">{{ $item['name'] }}</span>
+    <span class="tabular-nums">{{ $item['price'] }}</span>
+    <x-theme::market-change :item="$item" tone="dark" />
 </span>

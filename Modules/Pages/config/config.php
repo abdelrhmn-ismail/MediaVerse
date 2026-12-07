@@ -11,6 +11,6 @@ return [
     */
     'reserved_slugs' => [
         'admin', 'api', 'author', 'feed', 'filament', 'home', 'livewire', 'login', 'logout',
-        'newsletter', 'news-sitemap', 'register', 'robots', 'search', 'sitemap', 'storage', 'tag', 'up',
+        'markets', 'newsletter', 'news-sitemap', 'register', 'robots', 'search', 'sitemap', 'storage', 'tag', 'up',
     ],
 ];

@@ -112,6 +112,20 @@ class PageMetaService
     }
 
     /**
+     * The market prices page (/markets, Markets module).
+     *
+     * @return array<string, mixed>
+     */
+    public function markets(): array
+    {
+        return $this->page(
+            'Markets',
+            'Stock indices, shares, currencies, commodities and crypto prices on '.tenant('name').'.',
+            '/markets',
+        );
+    }
+
+    /**
      * A static page written in the admin (About, Contact, ...): its own SEO fields, then the site defaults.
      *
      * @return array<string, mixed>

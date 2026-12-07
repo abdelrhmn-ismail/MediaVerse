@@ -9,9 +9,9 @@
     @include('theme::partials.custom-code', ['region' => 'body_start'])
     <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2 focus:bg-white">Skip to content</a>
 
-    @include('theme::partials.ticker-bar')
     @include('theme::partials.header')
     @include('theme::partials.nav')
+    @include('theme::partials.ticker-bar')
 
     <main id="content" class="flex-1">
         @yield('content')
