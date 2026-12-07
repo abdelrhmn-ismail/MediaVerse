@@ -1,0 +1,11 @@
+{
+    "name": "Pages",
+    "alias": "pages",
+    "description": "Static pages per site (About, Contact, Privacy, ...) and the header and footer menus",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Pages\\Providers\\PagesServiceProvider"
+    ],
+    "files": []
+}

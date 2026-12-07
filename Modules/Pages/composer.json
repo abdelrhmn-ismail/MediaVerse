@@ -1,0 +1,20 @@
+{
+    "name": "mediaverse/pages",
+    "description": "MediaVerse Pages module",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Pages\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Pages\\Tests\\": "tests/"
+        }
+    }
+}

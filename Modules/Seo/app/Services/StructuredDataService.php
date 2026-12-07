@@ -9,6 +9,7 @@ use Modules\Articles\Models\Article;
 use Modules\Articles\Models\Category;
 use Modules\Authors\Models\Author;
 use Modules\Core\Themes\ThemeManager;
+use Modules\Pages\Models\Page;
 use Modules\Seo\Enums\SchemaType;
 use Modules\Sites\Services\SiteSettingsService;
 
@@ -106,6 +107,44 @@ class StructuredDataService
                 'worksFor' => ['@id' => $this->organizationId()],
             ]),
         ]];
+    }
+
+    /**
+     * A static page: WebPage (AboutPage / ContactPage for those slugs) and its breadcrumb.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function webPage(Page $page): array
+    {
+        $url = url($page->url());
+        $seo = $page->seo;
+
+        $node = array_filter([
+            '@type' => match ($page->slug) {
+                'about', 'about-us' => 'AboutPage',
+                'contact', 'contact-us' => 'ContactPage',
+                default => 'WebPage',
+            },
+            '@id' => $url.'#webpage',
+            'url' => $url,
+            'name' => $seo?->meta_title ?: $page->title,
+            'description' => $seo?->meta_description,
+            'datePublished' => $page->published_at?->toIso8601String(),
+            'dateModified' => $page->updated_at?->toIso8601String(),
+            'inLanguage' => 'en',
+            'isPartOf' => ['@id' => url('/#website')],
+            'publisher' => ['@id' => $this->organizationId()],
+        ], fn (mixed $value): bool => $value !== null);
+
+        // Extra fields an editor added in the SEO tab win.
+        if (is_array($seo?->schema_custom) && ! array_is_list($seo->schema_custom)) {
+            $node = array_replace($node, $seo->schema_custom);
+        }
+
+        return [$this->organization(), $node, $this->breadcrumb([
+            ['Home', url('/')],
+            [$seo?->breadcrumb_title ?: $page->title, $url],
+        ])];
     }
 
     /** @return list<array<string, mixed>> */

@@ -11,6 +11,7 @@ use Modules\Articles\Models\Category;
 use Modules\Articles\Models\Tag;
 use Modules\Authors\Models\Author;
 use Modules\Core\Themes\ThemeManager;
+use Modules\Pages\Models\Page;
 use Modules\Seo\Models\SeoMeta;
 use Modules\Sites\Services\SiteSettingsService;
 
@@ -94,6 +95,28 @@ class PageMetaService
         $meta['feed'] = url('/feed');
 
         return $meta;
+    }
+
+    /**
+     * A static page written in the admin (About, Contact, ...): its own SEO fields, then the site defaults.
+     *
+     * @return array<string, mixed>
+     */
+    public function sitePage(Page $page): array
+    {
+        $seo = $page->seo;
+
+        return $this->make(
+            title: $seo?->meta_title ?: $page->title,
+            description: $seo?->meta_description ?: (Str::limit(trim(strip_tags($page->bodyHtml())), 160) ?: null),
+            canonical: $seo?->canonical_url ?: url($page->url()),
+            image: $seo?->og_image,
+            seo: $seo,
+        ) + [
+            'modified_time' => $page->updated_at?->toIso8601String(),
+            'schema' => $this->schema->webPage($page),
+            'feed' => url('/feed'),
+        ];
     }
 
     /**

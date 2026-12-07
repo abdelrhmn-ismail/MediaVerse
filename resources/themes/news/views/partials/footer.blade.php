@@ -3,11 +3,11 @@
     <div class="mx-auto max-w-7xl px-4 py-10">
         <p class="masthead-title masthead-title--small text-center text-white">{{ $site->name ?? config('app.name') }}</p>
 
-        @if (! empty($menu) && count($menu))
-            <nav aria-label="Footer sections" class="mt-6 border-y border-white/20 py-4">
+        @if (! empty($footerMenu))
+            <nav aria-label="Footer" class="mt-6 border-y border-white/20 py-4">
                 <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 ui text-sm uppercase tracking-wider">
-                    @foreach ($menu as $item)
-                        <li><a href="{{ $item->url() }}" class="hover:text-white">{{ $item->name }}</a></li>
+                    @foreach ($footerMenu as $link)
+                        <li><a href="{{ $link->url }}" @if ($link->newTab) target="_blank" rel="noopener" @endif class="hover:text-white">{{ $link->label }}</a></li>
                     @endforeach
                 </ul>
             </nav>

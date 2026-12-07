@@ -11,11 +11,12 @@ use Modules\Articles\Services\DemoContentService;
 use Modules\Core\Enums\SiteNiche;
 use Modules\Core\Enums\SiteStatus;
 use Modules\Newsletter\Services\NewsletterService;
+use Modules\Pages\Services\DemoPagesService;
 use Modules\Sites\Repositories\Contracts\SiteRepositoryInterface;
 
 /**
  * Sets up the local demo: the three sites (finance, gaming, news), each with its own
- * database, default categories, demo content and newsletter sign-ups, plus a Super
+ * database, default categories, demo content, pages and menus, and newsletter sign-ups, plus a Super
  * Admin for the panel.
  * Everything goes through the normal services. Existing sites are kept as they are
  * unless $fresh is set, which deletes and recreates them (and their databases).
@@ -36,6 +37,7 @@ class DemoSetupService
         protected AdminUserService $admins,
         protected DemoContentService $content,
         protected NewsletterService $newsletter,
+        protected DemoPagesService $pages,
     ) {
     }
 
@@ -79,7 +81,10 @@ class DemoSetupService
                     $this->newsletter->subscribe("reader{$n}@example.com", $n % 3 === 0 ? '/newsletter' : '/');
                 }
 
-                return $this->content->generate($demo['niche']->value, $articlesPerSite);
+                $articles = $this->content->generate($demo['niche']->value, $articlesPerSite);
+                $this->pages->generate($demo['name']);
+
+                return $articles;
             });
 
             $report[] = ['site' => $site, 'created' => true, 'articles' => $articles];

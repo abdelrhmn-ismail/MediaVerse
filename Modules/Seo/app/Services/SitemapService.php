@@ -12,13 +12,14 @@ use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
 use Modules\Authors\Repositories\Contracts\AuthorRepositoryInterface;
 use Modules\Seo\Models\SeoMeta;
 use Modules\Core\Support\ContentCache;
+use Modules\Pages\Repositories\Contracts\PageRepositoryInterface;
 use Modules\Seo\Support\Xml;
 use Modules\Sites\Services\SiteSettingsService;
 
 /**
  * The site's XML sitemaps:
  * - sitemap.xml: index of the files below
- * - sitemap-main.xml: home, categories, authors
+ * - sitemap-main.xml: home, categories, static pages, authors
  * - sitemap-articles-{n}.xml: live articles, PER_FILE per file, newest first
  * - news-sitemap.xml: Google News sitemap (articles of the last NEWS_HOURS hours)
  *
@@ -39,6 +40,7 @@ class SitemapService
         protected ArticleRepositoryInterface $articles,
         protected CategoryRepositoryInterface $categories,
         protected AuthorRepositoryInterface $authors,
+        protected PageRepositoryInterface $pages,
         protected SiteSettingsService $settings,
     ) {
     }
@@ -66,6 +68,12 @@ class SitemapService
             foreach ($this->categories->allActive() as $category) {
                 if ($this->listable($category)) {
                     $urls[] = ['url', $this->entry(url($category->url()), $category->updated_at, $category->seo, 'daily', '0.8')];
+                }
+            }
+
+            foreach ($this->pages->liveForSitemap() as $page) {
+                if ($this->listable($page)) {
+                    $urls[] = ['url', $this->entry(url($page->url()), $page->updated_at, $page->seo, 'monthly', '0.5')];
                 }
             }
 
@@ -145,7 +153,7 @@ class SitemapService
         return (int) ceil($this->articles->countForSitemap() / self::PER_FILE);
     }
 
-    /** Categories and authors leave the sitemap when excluded or noindex. */
+    /** Categories, pages and authors leave the sitemap when excluded or noindex. */
     protected function listable(Model $item): bool
     {
         /** @var SeoMeta|null $seo */
