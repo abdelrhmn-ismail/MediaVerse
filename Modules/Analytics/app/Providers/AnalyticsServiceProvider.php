@@ -22,7 +22,6 @@ class AnalyticsServiceProvider extends ModuleServiceProvider
         \Modules\Analytics\Console\RollupCommand::class,
         \Modules\Analytics\Console\PruneCommand::class,
         \Modules\Analytics\Console\UpdateGeoIpCommand::class,
-        \Modules\Analytics\Console\DemoTrafficCommand::class,
         \Modules\Analytics\Console\WeeklyReportCommand::class,
     ];
 

@@ -23,7 +23,7 @@ beforeEach(function () {
 it('sets up the three demo sites with content and a super admin', function () {
     app()->instance(MarketDataProvider::class, new DemoMarketData); // whatever MARKETS_PROVIDER says
 
-    $this->artisan('mediaverse:demo', ['--articles' => 3, '--traffic-days' => 0, '--password' => 'demo-pass-123'])
+    $this->artisan('mediaverse:demo', ['--articles' => 3, '--password' => 'demo-pass-123'])
         ->expectsOutputToContain('Super Admin created: admin@mediaverse.localhost / demo-pass-123')
         ->assertSuccessful();
 
@@ -48,7 +48,7 @@ it('sets up the three demo sites with content and a super admin', function () {
     tenancy()->end();
 
     // Running it again keeps the sites and the admin as they are.
-    $this->artisan('mediaverse:demo', ['--articles' => 3, '--traffic-days' => 0])
+    $this->artisan('mediaverse:demo', ['--articles' => 3])
         ->expectsOutputToContain('already exists')
         ->assertSuccessful();
 

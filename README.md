@@ -71,7 +71,7 @@ It creates the finance, gaming and news sites. Each one gets:
 - its own database
 - the niche's default categories
 - 40 demo articles, with authors, tags and cover images
-- 14 days of fake visitor traffic
+- no visits: analytics start at zero and count only real visitors
 - a few newsletter sign-ups
 
 It also creates a Super Admin and prints the login: `admin@mediaverse.localhost` with a random password.
@@ -82,7 +82,6 @@ Running it again keeps the existing sites and the admin as they are. Options:
 |---|---|
 | `--fresh` | Delete the three demo sites (and their databases) first, then build them again |
 | `--articles=40` | Demo articles per site |
-| `--traffic-days=14` | Days of fake traffic per site (`0` = none) |
 | `--domain=mediaverse.localhost` | Base domain; sites get `finance.<domain>`, ... |
 | `--email=` / `--password=` | Super Admin login |
 
@@ -94,7 +93,6 @@ The demo command refuses to run in production.
 |---|---|
 | `php artisan mediaverse:admin` | Create a Super Admin (asks for name, email and password) |
 | `php artisan articles:demo {site} --count=40` | Add demo articles to one site |
-| `php artisan analytics:demo {site} --days=30` | Add fake visitor traffic to one site |
 | `php artisan articles:seed-defaults {site?}` | Create the niche's default categories on sites that have none |
 | `php artisan articles:publish-scheduled` | Publish scheduled articles that are due (every minute) |
 | `php artisan analytics:rollup` | Build the daily analytics totals (hourly; `--days=400` rebuilds the past from the raw visits) |

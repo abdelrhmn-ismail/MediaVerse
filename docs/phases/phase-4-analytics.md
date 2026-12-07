@@ -43,7 +43,7 @@ Replaces the old Phase 7 (analytics now comes right after the content).
 ### What was built (step 7–8)
 - Admin home = `Modules\Analytics\Filament\Pages\Dashboard`: "All sites" shows platform KPIs, page views per site, sites comparison; one site shows its KPIs, realtime box, traffic, sources, devices, top pages/referrers.
 - "Analytics" group (site selected): Realtime (refreshes every 15 s, latest visits feed), Acquisition, Audience, Content. Period filter (today → 12 months), "Refresh numbers" action.
-- `php artisan analytics:demo {site}` fills a site with fake traffic to try the screens.
+- `analytics:demo` (fake traffic) was removed on 2026-12-07: analytics count only real visitors.
 - Verified end to end on finance (phase 5 pages): a visit from Google on an iPhone is recorded as search/Google/smartphone with the article linked; the beacon saves engaged time and scroll depth; `articles.views_count` goes up.
 
 ## How it works
