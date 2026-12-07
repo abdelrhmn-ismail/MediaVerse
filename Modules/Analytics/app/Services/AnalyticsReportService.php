@@ -6,39 +6,25 @@ namespace Modules\Analytics\Services;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Modules\Analytics\Data\DateRange;
 use Modules\Analytics\Repositories\Contracts\ReportRepositoryInterface;
 use Modules\Analytics\Repositories\Contracts\SiteStatsRepositoryInterface;
+use Modules\Analytics\Support\Format;
+use Modules\Core\Support\CsvExport;
+use Modules\Sites\Services\SiteContext;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Numbers for the dashboards. Site reports read the selected site's daily stats;
- * the "All sites" report reads the central site_daily_stats.
+ * Numbers for the home dashboards. A site's home reads the site's daily stats (the full
+ * reports are in SiteReportService); the "All sites" report reads the central site_daily_stats.
  */
 class AnalyticsReportService
 {
-    public const PERIODS = ['today' => 'Today', '7d' => 'Last 7 days', '30d' => 'Last 30 days', '90d' => 'Last 90 days', '365d' => 'Last 12 months'];
-
     public function __construct(
         protected ReportRepositoryInterface $reports,
         protected SiteStatsRepositoryInterface $siteStats,
+        protected SiteContext $sites,
     ) {
-    }
-
-    /**
-     * @return array{0: CarbonImmutable, 1: CarbonImmutable, 2: CarbonImmutable, 3: CarbonImmutable} from, to, previous from, previous to
-     */
-    public function range(?string $period): array
-    {
-        $to = CarbonImmutable::today();
-        $days = match ($period) {
-            'today' => 1,
-            '7d' => 7,
-            '90d' => 90,
-            '365d' => 365,
-            default => 30,
-        };
-        $from = $to->subDays($days - 1);
-
-        return [$from, $to, $from->subDays($days), $from->subDay()];
     }
 
     /**
@@ -46,25 +32,22 @@ class AnalyticsReportService
      *
      * @return array{current: array<string, float|int>, previous: array<string, float|int>, series: Collection}
      */
-    public function siteOverview(?string $period): array
+    public function siteOverview(DateRange $range): array
     {
-        [$from, $to, $prevFrom, $prevTo] = $this->range($period);
-
-        $series = $this->reports->totalsSeries($from, $to);
+        $previous = $range->previous();
+        $series = $this->reports->totalsSeries($range->from, $range->to);
 
         return [
             'current' => $this->summarize($series),
-            'previous' => $this->summarize($this->reports->totalsSeries($prevFrom, $prevTo)),
-            'series' => $this->fillDays($series, $from, $to),
+            'previous' => $this->summarize($this->reports->totalsSeries($previous->from, $previous->to)),
+            'series' => $this->fillDays($series, $range->from, $range->to),
         ];
     }
 
     /** @return Collection<int, object> */
-    public function siteTop(string $dimension, ?string $period, int $limit = 10, string $orderBy = 'page_views'): Collection
+    public function siteTop(string $dimension, DateRange $range, int $limit = 10, string $orderBy = 'page_views'): Collection
     {
-        [$from, $to] = $this->range($period);
-
-        return $this->reports->top($dimension, $from, $to, $limit, $orderBy);
+        return $this->reports->top($dimension, $range->from, $range->to, $limit, $orderBy);
     }
 
     public function realtimeVisitors(int $minutes = 5): int
@@ -109,17 +92,16 @@ class AnalyticsReportService
      *
      * @return array{current: array<string, float|int>, previous: array<string, float|int>, perSite: Collection, series: Collection}
      */
-    public function allSitesOverview(?string $period): array
+    public function allSitesOverview(DateRange $range): array
     {
-        [$from, $to, $prevFrom, $prevTo] = $this->range($period);
-
-        $rows = $this->siteStats->between($from, $to);
+        $previous = $range->previous();
+        $rows = $this->siteStats->between($range->from, $range->to);
 
         return [
             'current' => $this->summarize($rows),
-            'previous' => $this->summarize($this->siteStats->between($prevFrom, $prevTo)),
-            'perSite' => $this->siteStats->totalsPerSite($from, $to),
-            'series' => $rows->groupBy('tenant_id')->map(fn (Collection $siteRows) => $this->fillDays($siteRows, $from, $to)),
+            'previous' => $this->summarize($this->siteStats->between($previous->from, $previous->to)),
+            'perSite' => $this->siteStats->totalsPerSite($range->from, $range->to),
+            'series' => $rows->groupBy('tenant_id')->map(fn (Collection $siteRows) => $this->fillDays($siteRows, $range->from, $range->to)),
         ];
     }
 
@@ -128,12 +110,13 @@ class AnalyticsReportService
      *
      * @return array<string, array{current: array<string, float|int>, previous: array<string, float|int>}>
      */
-    public function sitesComparison(?string $period): array
+    public function sitesComparison(DateRange|string $range): array
     {
-        [$from, $to, $prevFrom, $prevTo] = $this->range($period);
+        $range = $range instanceof DateRange ? $range : DateRange::preset($range);
+        $previousRange = $range->previous();
 
-        $current = $this->siteStats->between($from, $to)->groupBy('tenant_id');
-        $previous = $this->siteStats->between($prevFrom, $prevTo)->groupBy('tenant_id');
+        $current = $this->siteStats->between($range->from, $range->to)->groupBy('tenant_id');
+        $previous = $this->siteStats->between($previousRange->from, $previousRange->to)->groupBy('tenant_id');
 
         return $current->keys()->merge($previous->keys())->unique()
             ->mapWithKeys(fn (string $siteId) => [$siteId => [
@@ -141,6 +124,61 @@ class AnalyticsReportService
                 'previous' => $this->summarize($previous->get($siteId, collect())),
             ]])
             ->all();
+    }
+
+    /**
+     * All sites side by side: the main numbers of each site with the change against the
+     * previous period, biggest site first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function sitesTable(DateRange $range): array
+    {
+        $comparison = $this->sitesComparison($range);
+        $empty = $this->summarize(collect());
+
+        return $this->sites->switchableSites()->map(function ($site) use ($comparison, $empty, $range): array {
+            $now = $comparison[$site->id]['current'] ?? $empty;
+            $before = $comparison[$site->id]['previous'] ?? $empty;
+            $change = fn (string $metric) => $range->compare ? Format::change($now[$metric], $before[$metric]) : null;
+
+            return [
+                'id' => $site->id,
+                'name' => $site->name,
+                'status' => $site->status->getLabel(),
+                'statusColor' => $site->status->getColor(),
+                'url' => $site->url(),
+                'visitors' => $now['visitors'],
+                'visitors_change' => $change('visitors'),
+                'visits' => $now['visits'],
+                'visits_change' => $change('visits'),
+                'page_views' => $now['page_views'],
+                'page_views_change' => $change('page_views'),
+                'new_visitors_share' => $now['visits'] > 0 ? round($now['new_visitors'] / $now['visits'] * 100, 1) : 0.0,
+                'pages_per_visit' => $now['pages_per_visit'],
+                'avg_engaged_seconds' => $now['avg_engaged_seconds'],
+                'engaged_change' => $change('avg_engaged_seconds'),
+                'bounce_rate' => $now['bounce_rate'],
+                'bounce_change' => $change('bounce_rate'),
+                'articles_published' => $now['articles_published'],
+            ];
+        })->sortByDesc('page_views')->values()->all();
+    }
+
+    /** All sites side by side as a CSV download. */
+    public function sitesCsv(DateRange $range): StreamedResponse
+    {
+        $rows = array_map(fn (array $site) => [
+            $site['id'], $site['name'], $site['status'], $site['visitors'], $site['visitors_change'], $site['visits'],
+            $site['page_views'], $site['page_views_change'], $site['new_visitors_share'], $site['pages_per_visit'],
+            $site['avg_engaged_seconds'], $site['bounce_rate'], $site['articles_published'],
+        ], $this->sitesTable($range));
+
+        return CsvExport::stream(
+            "analytics-all-sites-{$range->from->toDateString()}-{$range->to->toDateString()}.csv",
+            $rows,
+            ['Site', 'Name', 'Status', 'Visitors', 'Visitors change (%)', 'Visits', 'Page views', 'Page views change (%)', 'New visits (%)', 'Pages / visit', 'Avg. engaged (seconds)', 'Bounce rate (%)', 'Articles published'],
+        );
     }
 
     /**

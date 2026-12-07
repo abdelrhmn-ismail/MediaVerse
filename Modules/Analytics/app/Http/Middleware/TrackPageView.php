@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Modules\Analytics\Data\PageViewData;
 use Modules\Analytics\Jobs\RecordPageView;
+use Modules\Analytics\Services\TrackingConsent;
 use Modules\Analytics\Services\TrackingContext;
-use Modules\Sites\Services\SiteSettingsService;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -27,7 +27,7 @@ class TrackPageView
 {
     public function __construct(
         protected TrackingContext $context,
-        protected SiteSettingsService $settings,
+        protected TrackingConsent $consent,
     ) {
     }
 
@@ -88,13 +88,7 @@ class TrackPageView
             return false;
         }
 
-        if (! $this->settings->get('privacy.analytics_enabled', true)) {
-            return false;
-        }
-
-        $optedOut = $request->headers->get('dnt') === '1' || $request->headers->get('sec-gpc') === '1';
-
-        return ! ($optedOut && $this->settings->get('privacy.respect_dnt', true));
+        return $this->consent->allows($request);
     }
 
     protected function isTrackable(Request $request, Response $response): bool

@@ -31,8 +31,9 @@ class AllSitesStatsWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $report = app(AnalyticsReportService::class)->allSitesOverview($this->period());
-        [$now, $before] = [$report['current'], $report['previous']];
+        $range = $this->range();
+        $report = app(AnalyticsReportService::class)->allSitesOverview($range);
+        [$now, $before] = [$report['current'], $range->compare ? $report['previous'] : []];
         $daily = $report['series']->reduce(function (array $sum, $days) {
             foreach ($days->values() as $i => $day) {
                 $sum[$i] = ($sum[$i] ?? 0) + $day['page_views'];
@@ -45,11 +46,11 @@ class AllSitesStatsWidget extends StatsOverviewWidget
         $active = $sites->filter(fn ($site) => $site->isActive())->count();
 
         return [
-            $this->stat('Page views, all sites', Format::count($now['page_views']), $now['page_views'], $before['page_views'], chart: array_values($daily)),
-            $this->stat('Unique visitors', Format::count($now['visitors']), $now['visitors'], $before['visitors']),
-            $this->stat('Visits', Format::count($now['visits']), $now['visits'], $before['visits']),
-            $this->stat('Bounce rate', $now['bounce_rate'].'%', $now['bounce_rate'], $before['bounce_rate'], lowerIsBetter: true),
-            $this->stat('Articles published', Format::count($now['articles_published']), $now['articles_published'], $before['articles_published']),
+            $this->stat('Page views, all sites', Format::count($now['page_views']), $now['page_views'], $before['page_views'] ?? null, chart: array_values($daily)),
+            $this->stat('Unique visitors', Format::count($now['visitors']), $now['visitors'], $before['visitors'] ?? null),
+            $this->stat('Visits', Format::count($now['visits']), $now['visits'], $before['visits'] ?? null),
+            $this->stat('Bounce rate', $now['bounce_rate'].'%', $now['bounce_rate'], $before['bounce_rate'] ?? null, lowerIsBetter: true),
+            $this->stat('Articles published', Format::count($now['articles_published']), $now['articles_published'], $before['articles_published'] ?? null),
             Stat::make('Sites', "{$active} active")->description($sites->count().' sites in total')->color('gray'),
         ];
     }

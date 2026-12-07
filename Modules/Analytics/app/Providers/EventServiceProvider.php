@@ -15,7 +15,10 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array<string, array<int, string>>
      */
-    protected $listen = [];
+    protected $listen = [
+        // Newsletter sign-ups and comments (dispatched by their modules) become goals.
+        \Modules\Core\Events\GoalReached::class => [\Modules\Analytics\Listeners\RecordGoal::class],
+    ];
 
     /**
      * Keep Laravel's email verification listener from being registered once more for this module.

@@ -211,6 +211,26 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
         return $value !== null ? \Illuminate\Support\Carbon::parse($value) : null;
     }
 
+    public function categoryAndAuthorOf(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->query()
+            ->withTrashed()
+            ->whereKey($ids)
+            ->with(['category:id,name', 'author:id,name'])
+            ->get(['id', 'category_id', 'author_id'])
+            ->mapWithKeys(fn (Article $article): array => [$article->id => [
+                'category_id' => $article->category_id,
+                'category' => $article->category?->name,
+                'author_id' => $article->author_id,
+                'author' => $article->author?->name,
+            ]])
+            ->all();
+    }
+
     /** Live articles not left out of sitemaps and not marked noindex. */
     protected function sitemapQuery(): Builder
     {

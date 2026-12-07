@@ -25,4 +25,9 @@ class AdminUserRepository extends BaseRepository implements AdminUserRepositoryI
     {
         return $this->query()->where('role', $role)->count();
     }
+
+    public function withRoles(array $roles): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->query()->whereIn('role', array_map(fn (AdminRole $role) => $role->value, $roles))->orderBy('name')->get();
+    }
 }

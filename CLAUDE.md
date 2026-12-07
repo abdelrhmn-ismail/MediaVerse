@@ -54,6 +54,7 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 12 (branch `phase-12-seo-html`, merged into phase 11): front-end SEO audit (one h1 per page, real descriptions, width/height + lazy/eager images, og:image fallback without SVG); `Modules/Seo/tests/Feature/FrontHtmlTest.php`
 
 - [ ] Phase 13 (branch `phase-13-r2-media`, code merged into `main`): site media on Cloudflare R2. Code, tests and docs written (tests not run yet); waiting for the owner's R2 token (Object Read & Write) and public bucket URL
+- [x] Phase 14 (branch `phase-14-analytics-pro`, merged): full visitor analysis per site (overview with compare, geography map, time on site, behaviour, sources incl. AI assistants, technology, hour × weekday, article report, goals via `GoalReached` + `/_mv/event`, real time, CSV everywhere, weekly email `analytics:weekly-report`, platform side by side). Reports read roll-ups; tests written, not run. After pulling: `tenants:migrate`, `analytics:rollup --days=400`, `npm run build`
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 

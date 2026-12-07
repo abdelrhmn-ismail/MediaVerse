@@ -35,4 +35,9 @@ class Realtime extends AnalyticsPage
     {
         return [];
     }
+
+    public function getSubheading(): ?string
+    {
+        return 'Live: who is on the site in the last 5 minutes.';
+    }
 }

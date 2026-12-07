@@ -42,7 +42,7 @@ class TopListWidget extends Widget
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        $rows = app(AnalyticsReportService::class)->siteTop($this->dimension, $this->period(), $this->limit, $this->metric);
+        $rows = app(AnalyticsReportService::class)->siteTop($this->dimension, $this->range(), $this->limit, $this->metric);
         $total = max(1, (int) $rows->sum($this->metric));
         $isPath = in_array($this->dimension, self::PATH_DIMENSIONS, true);
 

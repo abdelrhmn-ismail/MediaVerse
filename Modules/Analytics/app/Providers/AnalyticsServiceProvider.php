@@ -23,6 +23,7 @@ class AnalyticsServiceProvider extends ModuleServiceProvider
         \Modules\Analytics\Console\PruneCommand::class,
         \Modules\Analytics\Console\UpdateGeoIpCommand::class,
         \Modules\Analytics\Console\DemoTrafficCommand::class,
+        \Modules\Analytics\Console\WeeklyReportCommand::class,
     ];
 
     /**
@@ -65,5 +66,11 @@ class AnalyticsServiceProvider extends ModuleServiceProvider
         $schedule->command('analytics:rollup')->hourly()->withoutOverlapping();
         $schedule->command('analytics:prune')->dailyAt('03:30')->withoutOverlapping();
         $schedule->command('analytics:update-geoip')->monthlyOn(3, '04:00');
+
+        if (config('analytics.weekly_report.enabled', true)) {
+            $schedule->command('analytics:weekly-report')
+                ->weeklyOn((int) config('analytics.weekly_report.day', 1), (string) config('analytics.weekly_report.time', '07:00'))
+                ->withoutOverlapping();
+        }
     }
 }

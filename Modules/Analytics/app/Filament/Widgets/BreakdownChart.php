@@ -7,10 +7,10 @@ namespace Modules\Analytics\Filament\Widgets;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Str;
 use Modules\Analytics\Filament\Widgets\Concerns\ReadsPeriod;
-use Modules\Analytics\Services\AnalyticsReportService;
+use Modules\Analytics\Services\SiteReportService;
 
 /**
- * Selected site: a doughnut of visits split by one dimension (source, device, ...).
+ * Selected site: a doughnut of visits split by one visit dimension (source, device, ...).
  */
 abstract class BreakdownChart extends ChartWidget
 {
@@ -41,14 +41,15 @@ abstract class BreakdownChart extends ChartWidget
 
     protected function getData(): array
     {
-        $rows = app(AnalyticsReportService::class)->siteTop($this->dimension(), $this->period(), 7, 'visits')->values();
+        $report = array_search($this->dimension(), array_map(fn (array $definition) => $definition[0], SiteReportService::VISIT_REPORTS), true);
+        $rows = collect($report !== false ? app(SiteReportService::class)->table($report, $this->range(), 8)['rows'] : [])->values();
 
         return [
             'datasets' => [[
                 'data' => $rows->pluck('visits')->map(fn ($v) => (int) $v)->all(),
-                'backgroundColor' => $rows->map(fn ($row, int $i) => $this->color((string) $row->value, $i))->all(),
+                'backgroundColor' => $rows->map(fn (array $row, int $i) => $this->color((string) $row['_value'], $i))->all(),
             ]],
-            'labels' => $rows->map(fn ($row) => $this->label((string) $row->value, $row->label))->all(),
+            'labels' => $rows->map(fn (array $row) => $this->label((string) $row['_value'], (string) $row['name']))->all(),
         ];
     }
 

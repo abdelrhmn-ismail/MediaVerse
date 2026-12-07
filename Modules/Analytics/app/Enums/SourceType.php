@@ -18,6 +18,8 @@ enum SourceType: string implements HasColor, HasLabel
     case Referral = 'referral';
     case Email = 'email';
     case Campaign = 'campaign';
+    case Ai = 'ai';
+    case News = 'news';
 
     public function getLabel(): string
     {
@@ -28,6 +30,8 @@ enum SourceType: string implements HasColor, HasLabel
             self::Referral => 'Other websites',
             self::Email => 'Email / newsletter',
             self::Campaign => 'Campaigns & ads',
+            self::Ai => 'AI assistants',
+            self::News => 'Google News / Discover',
         };
     }
 
@@ -40,6 +44,8 @@ enum SourceType: string implements HasColor, HasLabel
             self::Referral => 'warning',
             self::Email => 'primary',
             self::Campaign => 'danger',
+            self::Ai => 'info',
+            self::News => 'success',
         };
     }
 
@@ -53,6 +59,8 @@ enum SourceType: string implements HasColor, HasLabel
             self::Referral => '#f59e0b',
             self::Email => '#6366f1',
             self::Campaign => '#e11d48',
+            self::Ai => '#8b5cf6',
+            self::News => '#0d9488',
         };
     }
 }

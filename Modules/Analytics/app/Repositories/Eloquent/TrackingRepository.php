@@ -6,6 +6,7 @@ namespace Modules\Analytics\Repositories\Eloquent;
 
 use Carbon\CarbonInterface;
 use Modules\Analytics\Models\BotHit;
+use Modules\Analytics\Models\Event;
 use Modules\Analytics\Models\PageView;
 use Modules\Analytics\Models\Visit;
 use Modules\Analytics\Models\Visitor;
@@ -67,9 +68,20 @@ class TrackingRepository implements TrackingRepositoryInterface
         BotHit::query()->create($attributes);
     }
 
+    public function createEvent(array $attributes): Event
+    {
+        return Event::query()->create($attributes);
+    }
+
+    public function latestPageViewOfVisit(Visit $visit): ?PageView
+    {
+        return PageView::query()->where('visit_id', $visit->id)->latest('viewed_at')->latest('id')->first();
+    }
+
     public function pruneBefore(CarbonInterface $before): int
     {
         BotHit::query()->where('hit_at', '<', $before)->delete();
+        Event::query()->where('occurred_at', '<', $before)->delete();
         PageView::query()->where('viewed_at', '<', $before)->delete();
         $visits = Visit::query()->where('last_activity_at', '<', $before)->delete();
         Visitor::query()->where('last_seen_at', '<', $before)->whereDoesntHave('visits')->delete();
