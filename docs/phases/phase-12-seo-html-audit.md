@@ -19,14 +19,16 @@ Found:
 | 7 | Main (LCP) image has no `fetchpriority="high"` | All pages | Slower LCP |
 | 8 | `og:image` can be an SVG | Demo images | Google, Facebook and X do not show SVG previews |
 | 9 | Heading jumps `h1 → h3` | Category and search lists (Gaming, Finance search) | Broken outline for search engines and screen readers |
-| 10 | Spam-trap field visible to screen readers | Newsletter box | Accessibility (assistive tech reads a hidden field) |
+| 10 | ~~Spam-trap field visible to screen readers~~ | Newsletter box | False alarm: it is already inside `aria-hidden` and off-screen |
 
 ## Steps
-- [ ] 1. Home: a real `<h1>` in every theme (site name and tagline); home title falls back to "{Site} – {tagline}"; description falls back to tagline, then a sentence built from the site name.
-- [ ] 2. Categories, tags, authors, search: description fallback ("Latest {category} news and analysis from {site}."), and `og:image` falls back to the default share image, then the site logo.
-- [ ] 3. Never send an SVG as `og:image` / `twitter:image`; add `og:image:alt`.
-- [ ] 4. Image component: `width` / `height` always set (16:9 by default, square for avatars); `fetchpriority="high"` on the eager (LCP) image; the first card of each list eager, the rest lazy.
-- [ ] 5. Heading order: lists under an `<h1>` start at `<h2>`.
-- [ ] 6. Newsletter spam-trap field hidden from assistive tech (`aria-hidden`, off-screen).
-- [ ] 7. Tests: a front-end SEO test that runs the same checks on every theme's main pages; full suite; merge.
+Merged into `phase-11-site-dashboards` (Dec 7, 2026), so it goes to `main` with phase 11. Step 7 is done when the full suite is green.
+
+- [x] 1. Home: a real `<h1>` in every theme (site name and tagline); home title falls back to "{Site} – {tagline}"; description falls back to tagline, then a sentence built from the site name.
+- [x] 2. Categories, tags, authors, search: description fallback ("Latest {category} news and analysis from {site}."), and `og:image` falls back to the default share image, then the site logo.
+- [x] 3. Never send an SVG as `og:image` / `twitter:image`; add `og:image:alt`.
+- [x] 4. Image component: `width` / `height` always set (16:9 by default, square for avatars); `fetchpriority="high"` on the eager (LCP) image; the first card of each list eager, the rest lazy.
+- [x] 5. Heading order: lists under an `<h1>` start at `<h2>`.
+- [x] 6. Newsletter spam-trap field: already hidden from assistive tech (`aria-hidden`, off-screen); nothing to change.
+- [ ] 7. Tests: `Modules/Seo/tests/Feature/FrontHtmlTest.php` (passing for all three themes) — a front-end SEO test that runs the same checks on every theme's main pages; full suite; merge.
 - [ ] Later (with phase 13, R2): responsive images (`srcset` / `sizes`, 400 / 800 / 1200 / 2000 px WebP variants made at upload).
