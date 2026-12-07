@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
 use Modules\Core\Filament\MediaUpload;
+use Modules\Media\Filament\LibraryPicker;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
 
@@ -74,10 +75,10 @@ class SeoSettings extends SettingsPage
             ]),
 
             Section::make('Defaults for every page')->columns(2)->schema([
-                MediaUpload::image('seo.default_og_image', 'seo', name: fn () => tenant('name').' share image')
+                LibraryPicker::on(MediaUpload::image('seo.default_og_image', 'seo', name: fn () => tenant('name').' share image')
                     ->label('Default share image (1200×630)')
                     ->helperText('Used on social networks when a page has no image of its own.')
-                    ->columnSpanFull(),
+                    ->columnSpanFull()),
 
                 TextInput::make('seo.twitter_site')->label('X (Twitter) @handle')->prefix('@'),
 
