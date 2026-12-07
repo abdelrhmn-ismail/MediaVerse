@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Seo\Services;
 
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Support\SiteMedia;
 use Modules\Seo\Models\SeoMeta;
 use Modules\Seo\Repositories\Contracts\SeoMetaRepositoryInterface;
 
@@ -57,7 +58,25 @@ class SeoService
             $attributes = array_merge($attributes, $this->score($seoable, $attributes));
         }
 
-        return $this->seo->saveFor($seoable, $attributes);
+        $imagesBefore = $this->imagesFor($seoable);
+        $seo = $this->seo->saveFor($seoable, $attributes);
+
+        // A replaced or removed share image is deleted when nothing else uses it.
+        SiteMedia::release(...array_diff($imagesBefore, [$seo->og_image, $seo->twitter_image]));
+
+        return $seo;
+    }
+
+    /**
+     * The share images (Open Graph, X) of an item, e.g. to free them when the item is deleted.
+     *
+     * @return list<string>
+     */
+    public function imagesFor(Model $seoable): array
+    {
+        $seo = $seoable->exists ? $this->seo->findFor($seoable) : null;
+
+        return array_values(array_filter([$seo?->og_image, $seo?->twitter_image], 'filled'));
     }
 
     /**

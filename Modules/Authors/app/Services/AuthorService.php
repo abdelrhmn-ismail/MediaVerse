@@ -8,6 +8,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Modules\Authors\Models\Author;
 use Modules\Authors\Repositories\Contracts\AuthorRepositoryInterface;
+use Modules\Core\Support\SiteMedia;
 use Modules\Core\Support\Slugger;
 use Modules\Seo\Services\SeoService;
 
@@ -36,9 +37,16 @@ class AuthorService
             $data['slug'] = $this->uniqueSlug($data['slug'] ?? null ?: ($data['name'] ?? $author->name), $author->id);
         }
 
+        $oldAvatar = $author->avatar;
+
         /** @var Author $author */
         $author = $this->authors->update($author, Arr::except($data, ['seo']));
         $this->seo->saveFor($author, $data['seo'] ?? null);
+
+        // A replaced or removed photo is deleted when nothing else uses it.
+        if ($oldAvatar !== $author->avatar) {
+            SiteMedia::release($oldAvatar);
+        }
 
         return $author;
     }
@@ -52,7 +60,11 @@ class AuthorService
             throw ValidationException::withMessages(['author' => 'This author has articles. Deactivate the author instead, or move the articles first.']);
         }
 
+        $media = [$author->avatar, ...$this->seo->imagesFor($author)];
+
         $this->authors->delete($author);
+
+        SiteMedia::release(...$media);
     }
 
     public function canDelete(Author $author): bool

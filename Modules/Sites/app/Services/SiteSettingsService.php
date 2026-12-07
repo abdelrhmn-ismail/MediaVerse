@@ -6,6 +6,7 @@ namespace Modules\Sites\Services;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Modules\Core\Support\SiteMedia;
 use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
@@ -94,8 +95,24 @@ class SiteSettingsService
      */
     public function save(array $data): void
     {
-        $this->settings->saveGroups(Arr::only($data, self::GROUPS));
+        $groups = Arr::only($data, self::GROUPS);
+        $filesBefore = $this->mediaPaths(Arr::only($this->all(), array_keys($groups)));
+
+        $this->settings->saveGroups($groups);
 
         Cache::forget(self::CACHE_KEY);
+
+        // A replaced or removed logo, favicon or share image is deleted when nothing else uses it.
+        SiteMedia::release(...array_diff($filesBefore, $this->mediaPaths($groups)));
+    }
+
+    /**
+     * The site's media files named in settings groups (logo, favicon, default share image, ...).
+     *
+     * @return list<string>
+     */
+    protected function mediaPaths(array $groups): array
+    {
+        return array_values(array_filter(Arr::dot($groups), fn (mixed $value): bool => is_string($value) && SiteMedia::ownsPath($value)));
     }
 }

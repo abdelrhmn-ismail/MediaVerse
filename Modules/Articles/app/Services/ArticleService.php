@@ -12,6 +12,7 @@ use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Models\Article;
 use Modules\Admins\Repositories\Contracts\AdminUserRepositoryInterface;
 use Modules\Articles\Repositories\Contracts\ArticleRepositoryInterface;
+use Modules\Core\Support\SiteMedia;
 use Modules\Core\Support\Slugger;
 use Modules\Seo\Services\IndexNowService;
 use Modules\Seo\Services\RedirectService;
@@ -86,6 +87,7 @@ class ArticleService
         $this->assertImageAlt($data, $article);
 
         $oldUrl = $article->isLive() ? $article->url() : null;
+        $mediaBefore = $this->mediaOf($article);
 
         /** @var Article $article */
         $article = $this->articles->update($article, Arr::except($data, ['tags', 'seo']));
@@ -99,6 +101,9 @@ class ArticleService
         }
 
         $this->seo->saveFor($article, $data['seo'] ?? null);
+
+        // A replaced featured image or an image taken out of the text is deleted when nothing else uses it.
+        SiteMedia::release(...array_diff($mediaBefore, $this->mediaOf($article)));
 
         if ($oldUrl !== null) {
             $this->redirects->moved($oldUrl, $article->url());
@@ -182,9 +187,24 @@ class ArticleService
         $this->articles->restore($article);
     }
 
+    /** Deletes the article for good, and its images when nothing else uses them. */
     public function forceDelete(Article $article): void
     {
+        $media = [...$this->mediaOf($article), ...$this->seo->imagesFor($article)];
+
         $this->articles->forceDelete($article);
+
+        SiteMedia::release(...$media);
+    }
+
+    /**
+     * The site's media files an article uses: featured image and images in the text.
+     *
+     * @return list<string>
+     */
+    protected function mediaOf(Article $article): array
+    {
+        return array_values(array_filter([$article->featured_image, ...SiteMedia::pathsIn($article->body)], 'filled'));
     }
 
     /**

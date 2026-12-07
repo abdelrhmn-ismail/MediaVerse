@@ -205,7 +205,7 @@ class SiteMedia
     /** Whether the path is a file of the current site (either layout). */
     public static function ownsPath(?string $path): bool
     {
-        return self::relativePath($path) !== null;
+        return tenancy()->initialized && self::relativePath($path) !== null;
     }
 
     /**
@@ -236,13 +236,14 @@ class SiteMedia
      */
     public static function pathsIn(mixed $html): array
     {
-        if (! is_string($html) || $html === '') {
+        if (! is_string($html) || $html === '' || ! tenancy()->initialized) {
             return [];
         }
 
         $site = preg_quote(self::siteRoot(), '~');
         $folders = implode('|', array_map(fn (MediaFolder $folder): string => preg_quote($folder->value, '~'), MediaFolder::cases()));
-        $pattern = '~(?<![A-Za-z0-9_\-])(?:'.preg_quote(self::LEGACY_ROOT, '~').'/)?'.$site.'/(?:'.$folders.')/[A-Za-z0-9._/\-]+~';
+        // New layout: {site}/{allowed folder}/...; old layout: sites/{site}/{any folder}/...
+        $pattern = '~(?<![A-Za-z0-9_\-])(?:'.preg_quote(self::LEGACY_ROOT, '~').'/'.$site.'/[A-Za-z0-9_\-]+|'.$site.'/(?:'.$folders.'))/[A-Za-z0-9._/\-]+~';
 
         preg_match_all($pattern, $html, $matches);
 
@@ -298,6 +299,10 @@ class SiteMedia
      */
     public static function release(?string ...$paths): void
     {
+        if (! tenancy()->initialized) {
+            return;
+        }
+
         $checker = app(MediaUsageChecker::class);
 
         foreach (array_unique(array_filter($paths, fn (?string $path): bool => self::ownsPath($path))) as $path) {

@@ -8,6 +8,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
+use Modules\Core\Support\SiteMedia;
 use Modules\Core\Support\Slugger;
 use Modules\Pages\Enums\MenuItemType;
 use Modules\Pages\Enums\PageStatus;
@@ -61,10 +62,14 @@ class PageService
 
         $data = $this->prepare($data, $page);
         $oldUrl = $page->published_at !== null ? $page->url() : null;
+        $mediaBefore = SiteMedia::pathsIn($page->body);
 
         /** @var Page $page */
         $page = $this->pages->update($page, Arr::except($data, ['seo']));
         $this->seo->saveFor($page, $data['seo'] ?? null);
+
+        // An image taken out of the text is deleted when nothing else uses it.
+        SiteMedia::release(...array_diff($mediaBefore, SiteMedia::pathsIn($page->body)));
 
         // The slug of a page that was already public changed: keep old links working.
         if ($oldUrl !== null && $oldUrl !== $page->url()) {
@@ -79,11 +84,15 @@ class PageService
         return $this->update($page, ['status' => PageStatus::Published]);
     }
 
-    /** Deletes the page and the menu links that point to it. */
+    /** Deletes the page, the menu links that point to it and its images (when nothing else uses them). */
     public function delete(Page $page): void
     {
+        $media = [...SiteMedia::pathsIn($page->body), ...$this->seo->imagesFor($page)];
+
         $this->menuItems->deleteLinksTo(MenuItemType::Page, $page->id);
         $this->pages->delete($page);
+
+        SiteMedia::release(...$media);
     }
 
     /** A live page for the public site, or null. */
