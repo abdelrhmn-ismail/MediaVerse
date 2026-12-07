@@ -10,14 +10,23 @@ use Modules\Analytics\Support\Format;
 trait BuildsStats
 {
     /**
-     * A stat card with the change from the previous period.
+     * A stat card with the change from the previous period ($previous null: not compared).
      *
      * @param  bool  $lowerIsBetter  e.g. bounce rate
      * @param  list<int>  $chart
      */
-    protected function stat(string $label, string $value, int|float $current, int|float $previous, bool $lowerIsBetter = false, array $chart = []): Stat
+    protected function stat(string $label, string $value, int|float $current, int|float|null $previous, bool $lowerIsBetter = false, array $chart = [], ?string $help = null): Stat
     {
         $stat = Stat::make($label, $value);
+
+        if ($help !== null) {
+            $stat = $stat->extraAttributes(['title' => $help]);
+        }
+
+        if ($previous === null) {
+            return $chart !== [] ? $stat->chart($chart) : $stat;
+        }
+
         $change = Format::change($current, $previous);
 
         if ($change !== null) {

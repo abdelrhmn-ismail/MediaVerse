@@ -31,7 +31,7 @@ class SiteTrafficChart extends ChartWidget
 
     protected function getData(): array
     {
-        $series = app(AnalyticsReportService::class)->siteOverview($this->period())['series'];
+        $series = app(AnalyticsReportService::class)->siteOverview($this->range())['series'];
 
         return [
             'datasets' => [

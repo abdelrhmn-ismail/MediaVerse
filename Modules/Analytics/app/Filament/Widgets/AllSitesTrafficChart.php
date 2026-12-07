@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Analytics\Filament\Widgets;
 
-use Carbon\CarbonImmutable;
 use Filament\Widgets\ChartWidget;
 use Modules\Analytics\Filament\Widgets\Concerns\ReadsPeriod;
 use Modules\Analytics\Services\AnalyticsReportService;
@@ -35,8 +34,9 @@ class AllSitesTrafficChart extends ChartWidget
     protected function getData(): array
     {
         $service = app(AnalyticsReportService::class);
-        [$from, $to] = $service->range($this->period());
-        $series = $service->allSitesOverview($this->period())['series'];
+        $range = $this->range();
+        [$from, $to] = [$range->from, $range->to];
+        $series = $service->allSitesOverview($range)['series'];
 
         $labels = [];
         for ($day = $from; $day->lte($to); $day = $day->addDay()) {

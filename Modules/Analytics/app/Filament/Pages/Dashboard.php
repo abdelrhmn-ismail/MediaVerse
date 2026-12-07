@@ -17,8 +17,10 @@ use Modules\Analytics\Filament\Widgets\SiteStatsWidget;
 use Modules\Analytics\Filament\Widgets\SiteTrafficChart;
 use Modules\Analytics\Filament\Widgets\SourcesChart;
 use Modules\Analytics\Filament\Widgets\TopListWidget;
+use Modules\Analytics\Services\AnalyticsReportService;
 use Modules\Articles\Filament\Widgets\ContentQueueWidget;
 use Modules\Seo\Filament\Widgets\SeoHealthStats;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
 /**
@@ -36,6 +38,16 @@ class Dashboard extends AnalyticsPage
     public static function getRoutePath(Panel $panel): string
     {
         return '/';
+    }
+
+    protected function exportReports(): array
+    {
+        return tenancy()->initialized ? ['daily', 'pages', 'referrers'] : ['sites'];
+    }
+
+    protected function export(string $report): StreamedResponse
+    {
+        return tenancy()->initialized ? parent::export($report) : app(AnalyticsReportService::class)->sitesCsv($this->range());
     }
 
     public function getTitle(): string|Htmlable

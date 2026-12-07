@@ -25,7 +25,7 @@ class NewVsReturningChart extends ChartWidget
 
     protected function getData(): array
     {
-        $now = app(AnalyticsReportService::class)->siteOverview($this->period())['current'];
+        $now = app(AnalyticsReportService::class)->siteOverview($this->range())['current'];
         $new = (int) $now['new_visitors'];
 
         return [

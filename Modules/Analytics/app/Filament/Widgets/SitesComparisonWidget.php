@@ -26,7 +26,7 @@ class SitesComparisonWidget extends Widget
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        $comparison = app(AnalyticsReportService::class)->sitesComparison($this->period());
+        $comparison = app(AnalyticsReportService::class)->sitesComparison($this->range());
         $empty = ['page_views' => 0, 'visitors' => 0, 'visits' => 0, 'bounce_rate' => 0, 'avg_engaged_seconds' => 0, 'articles_published' => 0];
 
         $rows = app(SiteContext::class)->switchableSites()->map(function ($site) use ($comparison, $empty) {

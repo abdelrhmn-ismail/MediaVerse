@@ -41,7 +41,7 @@ abstract class BreakdownChart extends ChartWidget
 
     protected function getData(): array
     {
-        $rows = app(AnalyticsReportService::class)->siteTop($this->dimension(), $this->period(), 7, 'visits')->values();
+        $rows = app(AnalyticsReportService::class)->siteTop($this->dimension(), $this->range(), 7, 'visits')->values();
 
         return [
             'datasets' => [[
