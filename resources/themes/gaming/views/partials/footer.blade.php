@@ -5,6 +5,9 @@
             @if (! empty($settings['branding']['tagline']))
                 <p class="mt-1 text-zinc-500">{{ $settings['branding']['tagline'] }}</p>
             @endif
+            @if (! empty($settings['layout']['footer_about']))
+                <p class="mt-3 text-zinc-500">{{ $settings['layout']['footer_about'] }}</p>
+            @endif
             @if (! empty($settings['contact']['email']))
                 <p class="mt-3"><a href="mailto:{{ $settings['contact']['email'] }}" class="text-[var(--color-accent)] hover:underline">{{ $settings['contact']['email'] }}</a></p>
             @endif
@@ -36,6 +39,6 @@
         <x-theme::newsletter-box tone="dark" id="footer-newsletter-email" title="Level up your inbox" text="New releases, reviews and esports results once a week." />
     </div>
     <div class="border-t border-white/10">
-        <p class="mx-auto max-w-7xl px-4 py-4 text-zinc-600">© {{ date('Y') }} {{ $site->name ?? config('app.name') }}. All rights reserved.</p>
+        <p class="mx-auto max-w-7xl px-4 py-4 text-zinc-600">{{ $copyright ?? '' }}</p>
     </div>
 </footer>
