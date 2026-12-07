@@ -50,6 +50,10 @@
                 <x-theme::tag-list :tags="$article->tags" />
                 <x-theme::share-buttons :url="$meta['canonical'] ?? url()->current()" :title="$article->title" />
             </div>
+
+            @isset($comments)
+                <x-theme::comments :comments="$comments" tone="dark" class="mt-12 rounded-2xl bg-zinc-900/70 p-5 ring-1 ring-white/10" />
+            @endisset
         </div>
     </article>
 

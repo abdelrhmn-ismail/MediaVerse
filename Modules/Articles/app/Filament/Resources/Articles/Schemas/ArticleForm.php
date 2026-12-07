@@ -182,7 +182,10 @@ class ArticleForm
             Toggle::make('is_featured')->label('Featured'),
             Toggle::make('is_breaking')->label('Breaking'),
             Toggle::make('is_sponsored')->label('Sponsored'),
-            Toggle::make('allow_comments')->label('Comments'),
+            Toggle::make('allow_comments')
+                ->label('Comments')
+                ->helperText('Readers can comment on this post (when comments are on in the site settings).')
+                ->default(true),
         ]);
     }
 

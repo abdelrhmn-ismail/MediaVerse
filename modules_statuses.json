@@ -7,5 +7,6 @@
     "Articles": true,
     "Analytics": true,
     "Activity": true,
-    "Newsletter": true
+    "Newsletter": true,
+    "Comments": true
 }

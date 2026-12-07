@@ -1,0 +1,11 @@
+{
+    "name": "Comments",
+    "alias": "comments",
+    "description": "Reader comments under articles: moderation queue, spam, per-site settings",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Comments\\Providers\\CommentsServiceProvider"
+    ],
+    "files": []
+}
