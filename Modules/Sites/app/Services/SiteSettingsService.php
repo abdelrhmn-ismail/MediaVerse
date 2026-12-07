@@ -11,14 +11,14 @@ use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
  * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy,
- * robots, indexing, indexnow, layout, code, comments, markets.
+ * robots, indexing, indexnow, layout, code, comments, markets, analytics.
  * Read with dot notation: get('seo.title_template').
  *
  * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets', 'analytics'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -65,6 +65,11 @@ class SiteSettingsService
             'enabled' => false,
             'ticker' => true,
             'page' => true,
+        ],
+        // Weekly analytics email (Analytics module, Settings › Analytics). Empty list: every Super Admin and Editor.
+        'analytics' => [
+            'weekly_report' => true,
+            'weekly_report_emails' => '',
         ],
     ];
 
