@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Pages\Filament\Resources\Pages\Schemas;
 
+use Modules\Core\Enums\MediaFolder;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -67,7 +68,7 @@ class PageForm
                 ->alphaDash()
                 ->live(onBlur: true),
 
-            MediaUpload::attachments(RichEditor::make('body'), 'pages')
+            MediaUpload::attachments(RichEditor::make('body'), MediaFolder::Pages)
                 ->label('Text')
                 ->live(onBlur: true)
                 ->toolbarButtons([

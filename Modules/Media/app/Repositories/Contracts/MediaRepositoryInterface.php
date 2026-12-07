@@ -20,6 +20,12 @@ interface MediaRepositoryInterface extends RepositoryInterface
 
     public function deleteByPath(string $path): void;
 
+    /**
+     * The file moved (media:move-to-r2): its row gets the new path and $attributes. When the new
+     * path already has a row, the old row is removed instead.
+     */
+    public function movePath(string $from, string $to, array $attributes): void;
+
     /** @return list<string> every path in the library */
     public function paths(): array;
 

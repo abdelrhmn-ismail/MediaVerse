@@ -7,6 +7,7 @@ namespace Modules\Articles\Services;
 use Illuminate\Support\Arr;
 use Modules\Articles\Models\Tag;
 use Modules\Articles\Repositories\Contracts\TagRepositoryInterface;
+use Modules\Core\Support\SiteMedia;
 use Modules\Core\Support\Slugger;
 use Modules\Seo\Services\SeoService;
 
@@ -44,7 +45,11 @@ class TagService
 
     public function delete(Tag $tag): void
     {
+        $images = $this->seo->imagesFor($tag);
+
         $this->tags->delete($tag);
+
+        SiteMedia::release(...$images); // its share images, when nothing else uses them
     }
 
     public function uniqueSlug(string $text, ?int $exceptId = null): string

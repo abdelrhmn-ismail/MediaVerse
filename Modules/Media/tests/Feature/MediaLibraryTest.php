@@ -14,6 +14,7 @@ use Modules\Articles\Models\Article;
 use Modules\Articles\Models\Category;
 use Modules\Articles\Services\ArticleService;
 use Modules\Authors\Services\AuthorService;
+use Modules\Core\Enums\MediaFolder;
 use Modules\Core\Enums\SiteNiche;
 use Modules\Core\Support\SiteMedia;
 use Modules\Media\Filament\LibraryPicker;
@@ -33,14 +34,14 @@ beforeEach(function () {
 
 it('adds every upload to the site library and removes deleted files', function () {
     $this->site->run(function () {
-        $photo = SiteMedia::store(UploadedFile::fake()->image('IMG_1.jpg', 1600, 900), 'articles/2026/12', 'Fed holds rates steady');
+        $photo = SiteMedia::store(UploadedFile::fake()->image('IMG_1.jpg', 1600, 900), MediaFolder::Articles, 'Fed holds rates steady');
         $logo = SiteMedia::storeContents(UploadedFile::fake()->image('logo.png', 300, 100)->get(), 'branding', 'Finance logo', 'image/png', 'png');
 
         $media = Media::where('path', $photo->path)->firstOrFail();
 
         expect(Media::count())->toBe(2)
             ->and($media->title)->toBe('Fed holds rates steady')
-            ->and($media->folder)->toBe('articles/2026/12')
+            ->and($media->folder)->toBe('articles/'.now()->format('Y/m'))
             ->and($media->mime)->toBe('image/webp')
             ->and([$media->width, $media->height])->toBe([1600, 900])
             ->and($media->disk)->toBe(SiteMedia::diskName())
@@ -102,18 +103,22 @@ it('lists where a file is used and refuses to delete it while used', function ()
 
 it('imports files saved before the library with media:sync', function () {
     $disk = Storage::disk(SiteMedia::diskName());
+    // Old layout (sites/{id}/...) and the phase 13 layout ({id}/...) are both scanned.
     $disk->put('sites/finance/articles/2026/11/old-market-photo-ab12cd.jpg', UploadedFile::fake()->image('a.jpg', 640, 360)->get());
     $disk->put('sites/finance/videos/launch-trailer-zz99yy.mp4', 'not really a video');
+    $disk->put('finance/branding/finance-logo-cc22dd.png', UploadedFile::fake()->image('c.png', 30, 10)->get());
     $disk->put('sites/other-site/branding/logo-aa11bb.png', UploadedFile::fake()->image('b.png', 10, 10)->get());
+    $disk->put('gaming/branding/logo-bb33ee.png', UploadedFile::fake()->image('d.png', 10, 10)->get());
 
-    $this->artisan('media:sync')->expectsOutputToContain('2 file(s) added')->assertSuccessful();
+    $this->artisan('media:sync')->expectsOutputToContain('3 file(s) added')->assertSuccessful();
     $this->artisan('media:sync', ['site' => 'finance'])->expectsOutputToContain('0 file(s) added')->assertSuccessful();
     $this->artisan('media:sync', ['site' => 'unknown'])->assertFailed();
 
     $this->site->run(function () {
         $photo = Media::where('path', 'sites/finance/articles/2026/11/old-market-photo-ab12cd.jpg')->firstOrFail();
 
-        expect(Media::count())->toBe(2)
+        expect(Media::count())->toBe(3)
+            ->and(Media::where('path', 'finance/branding/finance-logo-cc22dd.png')->value('folder'))->toBe('branding')
             ->and($photo->title)->toBe('Old market photo')
             ->and($photo->folder)->toBe('articles/2026/11')
             ->and($photo->mime)->toBe('image/jpeg')

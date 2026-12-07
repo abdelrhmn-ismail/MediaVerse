@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Articles\Models;
 
-use Filament\Forms\Components\RichEditor\RichContentRenderer;
+use Modules\Core\Media\RichContent;
 use Modules\Core\Themes\ThemeManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -105,12 +105,6 @@ class Article extends Model
     /** The body as HTML, ready to print (written by admins in the rich editor). */
     public function bodyHtml(): string
     {
-        $body = $this->body;
-
-        if (blank($body)) {
-            return '';
-        }
-
-        return RichContentRenderer::make(is_string($body) && str_starts_with(ltrim($body), '{') ? json_decode($body, true) : $body)->toHtml();
+        return RichContent::toHtml($this->body);
     }
 }

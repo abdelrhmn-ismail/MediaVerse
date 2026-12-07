@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('media', function (Blueprint $table) {
             $table->id();
-            $table->string('path')->unique(); // sites/{site}/{folder}/{file}
+            $table->string('path')->unique(); // {site}/{folder}/{file} (older files: sites/{site}/{folder}/{file})
             $table->string('disk', 50);
             $table->string('mime', 100);
             $table->unsignedBigInteger('size')->default(0); // bytes

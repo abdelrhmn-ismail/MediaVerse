@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Articles\Services;
 
+use Modules\Core\Enums\MediaFolder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Modules\Articles\Enums\ArticleStatus;
@@ -196,6 +197,6 @@ class DemoContentService
         imagepng($image);
         $png = (string) ob_get_clean();
 
-        return SiteMedia::storeContents($png, 'demo', $title, 'image/png', 'png')->path;
+        return SiteMedia::storeContents($png, MediaFolder::Articles, $title, 'image/png', 'png')->path;
     }
 }

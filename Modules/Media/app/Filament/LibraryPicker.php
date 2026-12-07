@@ -18,7 +18,7 @@ use Modules\Media\Services\MediaLibraryService;
  * "Choose from library" for an image upload field: a modal with a searchable list of the
  * site's library images (with thumbnails) that puts the chosen image in the field.
  *
- *   LibraryPicker::on(MediaUpload::image('image', 'categories'))
+ *   LibraryPicker::on(MediaUpload::image('image', MediaFolder::Categories))
  *   LibraryPicker::on(MediaUpload::image('featured_image', ...), fill: ['alt' => 'featured_image_alt'])
  *
  * $fill copies the image's texts (alt, caption, credit) to sibling fields of the form.

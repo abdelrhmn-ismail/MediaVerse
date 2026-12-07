@@ -8,13 +8,17 @@ use App\Models\Tenant;
 use Composer\InstalledVersions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Modules\Core\Enums\MediaFolder;
 use Modules\Core\Support\SiteMedia;
 use Modules\Sites\Repositories\Contracts\PlatformHealthRepositoryInterface;
+use RuntimeException;
 use Throwable;
 
 /**
  * Collects the numbers shown on the Platform health page: one block per site
- * and one for the platform (queue, scheduler, GeoIP database, versions, disk).
+ * and one for the platform (queue, scheduler, GeoIP database, versions, disk, Cloudflare R2).
  */
 class PlatformHealthService
 {
@@ -25,6 +29,9 @@ class PlatformHealthService
     public const HEARTBEAT_MAX_MINUTES = 5;
 
     public const GEOIP_MAX_AGE_DAYS = 45;
+
+    /** The Cloudflare R2 disk (config/filesystems.php). */
+    public const R2_DISK = 'r2';
 
     public function __construct(
         protected PlatformHealthRepositoryInterface $health,
@@ -115,7 +122,87 @@ class PlatformHealthService
     }
 
     /**
-     * Bytes used by the site's files (sites/{id}) on a local media disk. On Cloudflare R2 this would
+     * Cloudflare R2 check: writes, reads and deletes a tiny file under platform/health-check/.
+     * Only when R2 is in use or set up (MEDIA_DISK=r2 or R2 keys in .env); null otherwise.
+     *
+     * @return array{active: bool, bucket: ?string, public_url: ?string, ok: bool, steps: array<string, bool>, message: string, warning: ?string}|null
+     */
+    public function r2(): ?array
+    {
+        $config = (array) config('filesystems.disks.'.self::R2_DISK, []);
+        $active = SiteMedia::diskName() === self::R2_DISK;
+
+        if (! $active && blank($config['key'] ?? null) && blank($config['secret'] ?? null)) {
+            return null;
+        }
+
+        $result = [
+            'active' => $active,
+            'bucket' => $config['bucket'] ?? null,
+            'public_url' => $config['url'] ?? null,
+            'ok' => false,
+            'steps' => ['write' => false, 'read' => false, 'delete' => false],
+            'message' => '',
+            'warning' => blank($config['url'] ?? null) ? 'R2_PUBLIC_URL is empty: site visitors cannot load the images. Give the bucket a custom domain (or the r2.dev URL for testing) and put it there.' : null,
+        ];
+
+        foreach (['key' => 'R2_ACCESS_KEY_ID', 'secret' => 'R2_SECRET_ACCESS_KEY', 'bucket' => 'R2_BUCKET', 'endpoint' => 'R2_ENDPOINT'] as $key => $env) {
+            if (blank($config[$key] ?? null)) {
+                $result['message'] = "R2 is not fully set up: {$env} is empty in .env.";
+
+                return $result;
+            }
+        }
+
+        $path = SiteMedia::directory(MediaFolder::Platform).'/health-check/'.Str::lower(Str::random(12)).'.txt';
+        $contents = 'MediaVerse health check '.now()->toIso8601String();
+
+        try {
+            // Its own copy of the disk that throws, so R2's own error message can be shown.
+            $disk = Storage::build(array_merge($config, ['throw' => true]));
+
+            SiteMedia::put($path, $contents, 'text/plain', $disk);
+            $result['steps']['write'] = true;
+
+            if ($disk->get($path) !== $contents) {
+                throw new RuntimeException('The test file came back different from what was written.');
+            }
+
+            $result['steps']['read'] = true;
+
+            $disk->delete($path);
+            $result['steps']['delete'] = true;
+
+            $result['ok'] = true;
+            $result['message'] = 'Can write, read and delete files.';
+        } catch (Throwable $e) {
+            $result['message'] = $this->r2Error($e);
+        }
+
+        return $result;
+    }
+
+    /** A message an admin can act on, from R2's error (the S3 error is usually a previous exception). */
+    protected function r2Error(Throwable $e): string
+    {
+        $text = '';
+
+        for ($error = $e; $error !== null; $error = $error->getPrevious()) {
+            $code = method_exists($error, 'getAwsErrorCode') ? (string) $error->getAwsErrorCode() : '';
+            $text .= ' '.$code.' '.$error->getMessage();
+        }
+
+        return match (true) {
+            str_contains($text, 'AccessDenied') || str_contains($text, 'Access Denied') => 'Access denied: the R2 API token needs "Object Read & Write" permission on the bucket (a read-only token cannot upload).',
+            str_contains($text, 'InvalidAccessKeyId') || str_contains($text, 'SignatureDoesNotMatch') || str_contains($text, 'Unauthorized') => 'R2 refused the keys: check R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY.',
+            str_contains($text, 'NoSuchBucket') => 'Bucket not found: check R2_BUCKET.',
+            str_contains($text, 'cURL error') || str_contains($text, 'Could not resolve') => 'Cannot reach R2: check R2_ENDPOINT (https://{account_id}.r2.cloudflarestorage.com).',
+            default => 'R2 error: '.Str::limit(trim($text), 300),
+        };
+    }
+
+    /**
+     * Bytes used by the site's files ({id}/ and the older sites/{id}/) on a local media disk. On Cloudflare R2 this would
      * be one request per file, so it is 0 there: see the usage in the Cloudflare dashboard.
      */
     protected function storageBytes(Tenant $site): int
@@ -125,13 +212,15 @@ class PlatformHealthService
         }
 
         $disk = SiteMedia::disk();
-        $directory = 'sites/'.$site->getTenantKey();
+        $bytes = 0;
 
-        if (! $disk->exists($directory)) {
-            return 0;
+        foreach (SiteMedia::siteRoots((string) $site->getTenantKey()) as $directory) {
+            if ($disk->exists($directory)) {
+                $bytes += (int) collect($disk->allFiles($directory))->sum(fn (string $file) => $disk->size($file));
+            }
         }
 
-        return (int) collect($disk->allFiles($directory))->sum(fn (string $file) => $disk->size($file));
+        return $bytes;
     }
 
     protected function packageVersion(string $package): string

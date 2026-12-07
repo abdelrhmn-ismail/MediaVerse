@@ -139,10 +139,12 @@ CREATE DATABASE mediaverse_testing;
   - Roles: Super Admin, Editor, Writer. Writers save drafts and send them to **Pending review**; editors publish.
   - **Pages** (About, Contact, Privacy, ...) at `/{slug}`, and **Navigation** for the header and footer menus.
   - **Header & footer**: footer text, copyright line (`{year}`, `{site}`), custom code in `<head>`, after `<body>` and before `</body>` (Google Analytics, ads, verification).
-  - **Media library**: every image of the site with alt text, caption and credit (`php artisan media:sync` indexes files already on disk).
+  - **Media library**: every image of the site with alt text, caption and credit (`php artisan media:sync` indexes files already on disk, old and new layout).
   - **Comments** under articles: held for moderation by default (Pending / Approved / Spam), on/off and auto-approve per site.
   - **SEO tools**: redirects (made automatically when an article, category or page URL changes), 404 monitor, robots.txt editor, IndexNow, index rules.
   - Uploads all go through `Modules\Core\Support\SiteMedia` (WebP, max 2000 px), on the `public` disk locally or Cloudflare R2 (`MEDIA_DISK=r2`).
+  - Media layout: `{site}/{folder}/...` (e.g. `finance/branding/finance-logo-d4e5f6.webp`, `finance/articles/2026/12/...`). Allowed folders: articles, branding, authors, pages, library, categories, seo, platform (`Modules\Core\Enums\MediaFolder`); articles and library are split by year/month; central files go to `platform/`. A replaced or removed file is deleted when nothing else uses it. Files saved before phase 13 (`sites/{site}/...`) keep working.
+  - Moving local files to R2: `php artisan media:move-to-r2 --dry-run`, then `php artisan media:move-to-r2` (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#7-site-media-on-cloudflare-r2)).
 
 ## Adding a new site
 

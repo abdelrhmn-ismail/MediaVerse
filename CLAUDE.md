@@ -34,6 +34,7 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - Modules do not get their own views/assets/vite (disabled in `config/modules.php`); front-end lives in `resources/themes`.
 - Public site routes use the `site` middleware group (`bootstrap/app.php`: web + `InitializeTenancyByDomain` + `PreventAccessFromCentralDomains`). `routes/tenant.php` uses it and also loads every `Modules/*/routes/tenant.php`. Analytics pushes `TrackPageView` into the group.
 - Each site has its own theme front end (its own markup for home, articles, categories, ...) on one shared backend: same controllers, data and DB structure. No sidebar in any theme.
+- Site media: only through `Modules\Core\Support\SiteMedia` on `MEDIA_DISK` (`public` locally, `r2` = Cloudflare R2 bucket `media-verse`), layout `{site}/{folder}/...` with folders from `Modules\Core\Enums\MediaFolder` (articles and library by year/month, central files in `platform/`). Old `sites/{id}/...` paths still work; `media:move-to-r2` moves them. Tests never call R2 (phpunit.xml).
 - GeoIP database: `storage/app/geoip/dbip-city-lite.mmdb` (git-ignored); download with `php artisan analytics:update-geoip`.
 - Filament's built-in tenancy is single-database, so it is **not** used. The admin gets a custom site switcher that calls `tenancy()->initialize()` from the session (phase 4).
 
@@ -51,6 +52,8 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 10: deployment guide done; newsletter done and merged (sign-ups per site, footer box in every theme, unsubscribe links, admin list + CSV export; full suite green, 82 tests). Markets merged (ticker, home overview, /markets, site dashboard screens, demo + Twelve Data providers, `markets:refresh` scheduled; tests written, not run yet)
 - [x] Phase 11 (branch `phase-11-site-dashboards`, merged): one dashboard per site at `/admin/site/{site}`, organised sidebar, pending review + Writer role, Pages module (static pages + header/footer menus), header & footer settings with custom code, Media module (library, `media:sync`), Comments module, SEO tools (redirects, 404 monitor, robots editor, IndexNow, index rules). Module tests were run per step; the owner stopped the final full-suite run (2026-12-07), so run it before production
 - [x] Phase 12 (branch `phase-12-seo-html`, merged into phase 11): front-end SEO audit (one h1 per page, real descriptions, width/height + lazy/eager images, og:image fallback without SVG); `Modules/Seo/tests/Feature/FrontHtmlTest.php`
+
+- [ ] Phase 13 (branch `phase-13-r2-media`): site media on Cloudflare R2. Code, tests and docs written (tests not run yet); waiting for the owner's R2 token (Object Read & Write) and public bucket URL
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 

@@ -40,6 +40,9 @@ class CoreServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->app->singleton(\Modules\Core\Themes\ThemeManager::class);
+
+        // Where files are used: the Media module binds the real check; until then no file is deleted by release().
+        $this->app->bindIf(\Modules\Core\Media\Contracts\MediaUsageChecker::class, \Modules\Core\Media\KeepAllMedia::class);
     }
 
     public function boot(): void

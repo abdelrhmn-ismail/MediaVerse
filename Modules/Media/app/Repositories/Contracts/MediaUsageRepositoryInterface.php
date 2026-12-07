@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Modules\Articles\Models\Article;
 use Modules\Articles\Models\Category;
 use Modules\Authors\Models\Author;
+use Modules\Pages\Models\Page;
 use Modules\Seo\Models\SeoMeta;
 
 /**
@@ -22,6 +23,9 @@ interface MediaUsageRepositoryInterface
      * @return Collection<int, Article>
      */
     public function articlesUsing(string $path): Collection;
+
+    /** Pages whose text contains the path. @return Collection<int, Page> */
+    public function pagesUsing(string $path): Collection;
 
     /** @return Collection<int, Category> */
     public function categoriesUsing(string $path): Collection;

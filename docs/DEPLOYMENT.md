@@ -54,7 +54,7 @@ Then run:
 
 ```bash
 php artisan migrate --force
-php artisan storage:link              # site logos and images live on the public disk (sites/{id}/...)
+php artisan storage:link              # only needed while site media is on the local public disk (MEDIA_DISK=public)
 php artisan mediaverse:admin          # first Super Admin
 php artisan optimize                  # config, route, view and event caches
 sudo chown -R www-data:www-data storage bootstrap/cache
@@ -158,7 +158,71 @@ Without a worker, set `ANALYTICS_DISPATCH=after_response`. Page views are then r
 
 **Optional: queue site creation.** Creating a site creates and migrates a new database. To do that in the worker instead of during the admin request, set `shouldBeQueued(true)` in `app/Providers/TenancyServiceProvider.php`.
 
-## 7. Visitor locations
+## 7. Site media on Cloudflare R2
+
+Every uploaded file (logos, favicons, article images, author photos, media library) is saved by
+`Modules\Core\Support\SiteMedia` on the media disk: `MEDIA_DISK=public` (local, `storage/app/public`)
+or `MEDIA_DISK=r2` (Cloudflare R2). In the bucket each site has its own folder:
+
+```
+media-verse/
+├── finance/
+│   ├── articles/2026/12/btc-tops-100k-a1b2c3.webp
+│   ├── branding/finance-logo-d4e5f6.webp
+│   ├── authors/  pages/  categories/  seo/
+│   └── library/2026/12/...
+├── gaming/ ...
+└── platform/            (central files; the health check writes platform/health-check/)
+```
+
+**1. API token.** Cloudflare dashboard → R2 → Manage API tokens → Create API token, permission
+**Object Read & Write**, limited to the bucket. A read-only token can list files but every upload
+fails with "Access Denied".
+
+**2. Public access.** R2 → the bucket → Settings → Public access: connect a **custom domain**
+(e.g. `media.example.com`: best for SEO and caching, served through Cloudflare's CDN). The `r2.dev`
+development URL works for testing only (rate limited). That address is `R2_PUBLIC_URL`.
+CORS is not needed: the sites only show the images with `<img>` tags.
+
+**3. `.env`** (never commit it):
+
+```dotenv
+MEDIA_DISK=r2
+R2_ACCESS_KEY_ID=<token access key id>
+R2_SECRET_ACCESS_KEY=<token secret>
+R2_BUCKET=media-verse
+R2_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
+R2_PUBLIC_URL=https://media.example.com
+```
+
+Then `php artisan config:clear` (or `php artisan optimize`). Files are uploaded with
+`Cache-Control: public, max-age=31536000, immutable` and their content type; file names never
+change, so the long cache is safe.
+
+**4. Check.** Admin → Platform → **Platform health** → "Media storage (Cloudflare R2)": it writes,
+reads and deletes a tiny file and says what is wrong (for example "the R2 API token needs Object
+Read & Write").
+
+**5. Move the files already on the server.** First see what would happen:
+
+```bash
+php artisan media:move-to-r2 --dry-run            # all sites; --site=finance for one
+```
+
+Then, right after setting `MEDIA_DISK=r2` (a quiet hour is best: until the command finishes, older
+images point to paths R2 does not have yet):
+
+```bash
+php artisan media:move-to-r2
+```
+
+It copies every site's files to R2 in the layout above (old `sites/{id}/...` paths included) and
+updates every stored path: logos and favicon, articles (featured image and images in the text),
+pages, categories, authors, share images and the media library. It is safe to run again. Local
+files are kept: once the sites look right, delete `storage/app/public/sites` (and the site folders
+next to it) by hand. Files that are missing locally are listed and left as they are.
+
+## 8. Visitor locations
 
 ```bash
 php artisan analytics:update-geoip
@@ -166,7 +230,7 @@ php artisan analytics:update-geoip
 
 This downloads the free DB-IP City Lite database. The scheduler then refreshes it every month.
 
-## 8. Deploying a new version
+## 9. Deploying a new version
 
 ```bash
 cd /var/www/mediaverse
@@ -181,7 +245,7 @@ php artisan queue:restart
 php artisan up
 ```
 
-## 9. Backups: every site database
+## 10. Backups: every site database
 
 Back up the central database and every site database. The site databases all start with the `TENANT_DB_PREFIX`, so a backup script can find them by name:
 
@@ -196,7 +260,7 @@ for db in $(mysql -N -e "SHOW DATABASES" | grep -E '^(mediaverse_central|mv_tena
     mysqldump --single-transaction --routines --triggers "$db" | gzip > "$DIR/$db.sql.gz"
 done
 
-tar -czf "$DIR/files.tar.gz" -C /var/www/mediaverse/storage/app public   # logos and images
+tar -czf "$DIR/files.tar.gz" -C /var/www/mediaverse/storage/app public   # logos and images (only while MEDIA_DISK=public)
 find /var/backups/mediaverse -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +   # keep 14 days
 ```
 
@@ -204,12 +268,13 @@ Keep the MySQL credentials in `/root/.my.cnf`, run the script nightly from root'
 
 To restore one site, run `gunzip < mv_tenant_finance.sql.gz | mysql mv_tenant_finance`. The other sites are not affected.
 
-## 10. Checklist
+## 11. Checklist
 
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, a new `APP_KEY`
 - [ ] `CENTRAL_DOMAINS` is the admin domain; every site's domain is added to its site in the admin
 - [ ] DNS for every domain points at the server; certificates issued; HTTP redirects to HTTPS
-- [ ] `storage:link` done; `storage/` and `bootstrap/cache` writable by `www-data`
+- [ ] `storage/` and `bootstrap/cache` writable by `www-data`; `storage:link` done while media is local
+- [ ] Media on R2: token with Object Read & Write, custom domain in `R2_PUBLIC_URL`, `MEDIA_DISK=r2`, Platform health shows R2 "Working", `media:move-to-r2` run
 - [ ] Cron line for the scheduler; queue worker running (or `ANALYTICS_DISPATCH=after_response`)
 - [ ] Markets on a live site: `MARKETS_PROVIDER=twelvedata`, `TWELVEDATA_API_KEY` and a plan licensed for public display (or keep the demo prices off)
 - [ ] GeoIP database downloaded

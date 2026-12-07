@@ -31,6 +31,17 @@ class MediaRepository extends BaseRepository implements MediaRepositoryInterface
         $this->query()->where('path', $path)->delete();
     }
 
+    public function movePath(string $from, string $to, array $attributes): void
+    {
+        if ($from !== $to && $this->query()->where('path', $to)->exists()) {
+            $this->deleteByPath($from);
+
+            return;
+        }
+
+        $this->query()->where('path', $from)->toBase()->update(['path' => $to, ...$attributes]);
+    }
+
     public function paths(): array
     {
         return $this->query()->pluck('path')->all();

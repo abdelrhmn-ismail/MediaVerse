@@ -13,7 +13,7 @@ use UnitEnum;
 
 /**
  * Read-only console: each site's database and files, and the platform's queue,
- * scheduler, GeoIP database, versions and disk. Super admins only.
+ * scheduler, GeoIP database, versions, disk and Cloudflare R2 storage. Super admins only.
  */
 class PlatformHealth extends Page
 {
@@ -42,6 +42,7 @@ class PlatformHealth extends Page
         return [
             'sites' => $health->sites(),
             'platform' => $health->platform(),
+            'r2' => $health->r2(),
             'tables' => PlatformHealthService::SITE_TABLES,
             'heartbeatMax' => PlatformHealthService::HEARTBEAT_MAX_MINUTES,
             'geoipMaxAge' => PlatformHealthService::GEOIP_MAX_AGE_DAYS,

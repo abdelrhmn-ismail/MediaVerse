@@ -13,6 +13,7 @@ use Modules\Articles\Models\Article;
 use Modules\Articles\Models\Category;
 use Modules\Articles\Models\Tag;
 use Modules\Authors\Models\Author;
+use Modules\Core\Enums\MediaFolder;
 use Modules\Core\Media\StoredFile;
 use Modules\Core\Support\SiteMedia;
 use Modules\Media\Models\Media;
@@ -58,10 +59,10 @@ class MediaLibraryService
         ]);
     }
 
-    /** Upload a file straight into the library (sites/{site}/library/{Y}/{m}). */
+    /** Upload a file straight into the library ({site}/library/{Y}/{m}). */
     public function upload(UploadedFile $file): Media
     {
-        $stored = SiteMedia::store($file, config('media.library.upload_folder', 'library').'/'.now()->format('Y/m'));
+        $stored = SiteMedia::store($file, MediaFolder::Library);
 
         // The MediaStored listener has created the row; register() again is a no-op safety net
         // (e.g. when events are faked).
@@ -128,7 +129,7 @@ class MediaLibraryService
     }
 
     /**
-     * Everywhere the file is used: articles (featured image or text), categories, authors,
+     * Everywhere the file is used: articles (featured image or text), pages (text), categories, authors,
      * share images of any item, and the site settings (logo, default share image, ...).
      *
      * @return list<MediaUsage>
@@ -141,6 +142,10 @@ class MediaLibraryService
             $label = $article->title.($article->trashed() ? ' (in trash)' : '');
             $field = $article->featured_image === $path ? 'featured_image' : 'body';
             $usages[] = new MediaUsage(MediaUsage::ARTICLE, $article->id, $label, $field);
+        }
+
+        foreach ($this->usage->pagesUsing($path) as $page) {
+            $usages[] = new MediaUsage(MediaUsage::PAGE, $page->id, $page->title, 'page_body');
         }
 
         foreach ($this->usage->categoriesUsing($path) as $category) {
@@ -216,10 +221,11 @@ class MediaLibraryService
         };
     }
 
-    /** "sites/finance/articles/2026/12/x.webp" → "articles/2026/12" */
+    /** "finance/articles/2026/12/x.webp" (or the old "sites/finance/articles/2026/12/x.webp") → "articles/2026/12" */
     protected function folderOf(string $path): ?string
     {
-        $folder = trim(Str::after(dirname($path), rtrim(SiteMedia::directory(''), '/')), '/');
+        $relative = SiteMedia::relativePath($path);
+        $folder = $relative !== null ? trim(dirname($relative), '/.') : '';
 
         return $folder !== '' ? $folder : null;
     }

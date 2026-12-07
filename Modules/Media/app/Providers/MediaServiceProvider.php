@@ -25,6 +25,7 @@ class MediaServiceProvider extends ModuleServiceProvider
      */
     protected array $commands = [
         \Modules\Media\Console\SyncMediaCommand::class,
+        \Modules\Media\Console\MoveMediaToR2Command::class,
     ];
 
     /**
@@ -35,6 +36,9 @@ class MediaServiceProvider extends ModuleServiceProvider
     public array $bindings = [
         \Modules\Media\Repositories\Contracts\MediaRepositoryInterface::class => \Modules\Media\Repositories\Eloquent\MediaRepository::class,
         \Modules\Media\Repositories\Contracts\MediaUsageRepositoryInterface::class => \Modules\Media\Repositories\Eloquent\MediaUsageRepository::class,
+        \Modules\Media\Repositories\Contracts\MediaReferenceRepositoryInterface::class => \Modules\Media\Repositories\Eloquent\MediaReferenceRepository::class,
+        // SiteMedia::release() deletes a replaced or removed file only when nothing else uses it.
+        \Modules\Core\Media\Contracts\MediaUsageChecker::class => \Modules\Media\Support\LibraryUsageChecker::class,
     ];
 
     /**

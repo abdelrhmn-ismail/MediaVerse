@@ -104,8 +104,8 @@ return [
         'suffix_base' => 'tenant',
         'disks' => [
             'local',
-            // Not 'public': site files already live under sites/{site_id}/ on the shared
-            // public disk (Modules\Core\Support\SiteMedia), served by the one /storage link.
+            // Not 'public' or 'r2': site files already live under {site_id}/ on the shared
+            // media disk (Modules\Core\Support\SiteMedia), served by /storage or the R2 public URL.
             // 's3',
         ],
 

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Modules\Media\Support;
 
 /**
- * One place a library file is used: an article's featured image, a category image,
+ * One place a library file is used: an article's featured image, an image in a page, a category image,
  * an author photo, an item's share image or a site setting (logo, default share image).
  */
 final readonly class MediaUsage
 {
     public const ARTICLE = 'article';
+
+    public const PAGE = 'page';
 
     public const CATEGORY = 'category';
 
@@ -46,6 +48,7 @@ final readonly class MediaUsage
         return match ($this->field) {
             'featured_image' => 'featured image',
             'body' => 'article text',
+            'page_body' => 'page text',
             'image' => 'image',
             'avatar' => 'photo',
             'og_image' => 'share image',

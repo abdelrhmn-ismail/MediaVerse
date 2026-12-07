@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Authors\Filament\Resources\Authors\Schemas;
 
+use Modules\Core\Enums\MediaFolder;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -47,7 +48,7 @@ class AuthorForm
 
                         TextInput::make('email')->email()->maxLength(255),
 
-                        LibraryPicker::on(MediaUpload::image('avatar', 'authors', name: fn (Get $get) => $get('name'))
+                        LibraryPicker::on(MediaUpload::image('avatar', MediaFolder::Authors, name: fn (Get $get) => $get('name'))
                             ->avatar()
                             ->imageEditor()),
 

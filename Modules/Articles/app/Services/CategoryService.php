@@ -8,6 +8,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Modules\Articles\Models\Category;
 use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
+use Modules\Core\Support\SiteMedia;
 use Modules\Core\Support\Slugger;
 use Modules\Seo\Services\RedirectService;
 use Modules\Seo\Services\SeoService;
@@ -53,10 +54,16 @@ class CategoryService
         }
 
         $oldUrls = $category->is_active ? $this->urls($category) : [];
+        $oldImage = $category->image;
 
         /** @var Category $category */
         $category = $this->categories->update($category, Arr::except($data, ['seo']));
         $this->seo->saveFor($category, $data['seo'] ?? null);
+
+        // A replaced or removed image is deleted when nothing else uses it.
+        if ($oldImage !== $category->image) {
+            SiteMedia::release($oldImage);
+        }
 
         if ($oldUrls !== [] && $category->wasChanged(['slug', 'parent_id'])) {
             $category->unsetRelation('parent')->unsetRelation('children');
@@ -83,7 +90,11 @@ class CategoryService
             throw ValidationException::withMessages(['category' => 'Move or delete its sub-categories and articles first.']);
         }
 
+        $media = [$category->image, ...$this->seo->imagesFor($category)];
+
         $this->categories->delete($category);
+
+        SiteMedia::release(...$media);
     }
 
     /**
