@@ -131,8 +131,11 @@ class ArticleForm
     protected static function publishSection(): Section
     {
         return Section::make('Publish')->schema([
+            // Writers can only save a draft or send it for review.
             Select::make('status')
-                ->options(ArticleStatus::class)
+                ->options(fn (): array => collect(auth()->user()?->canPublish() ? ArticleStatus::cases() : ArticleStatus::forWriters())
+                    ->mapWithKeys(fn (ArticleStatus $status) => [$status->value => $status->getLabel()])
+                    ->all())
                 ->default(ArticleStatus::Draft)
                 ->required()
                 ->live(),

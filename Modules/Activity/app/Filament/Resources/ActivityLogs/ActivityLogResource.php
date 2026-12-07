@@ -22,6 +22,11 @@ class ActivityLogResource extends Resource
 {
     use RequiresSelectedSite;
 
+    protected static function editorsOnly(): bool
+    {
+        return true;
+    }
+
     protected static ?string $model = ActivityLog::class;
 
     protected static ?string $modelLabel = 'activity';

@@ -69,4 +69,15 @@ class User extends Authenticatable implements FilamentUser, HasTenants
     {
         return $this->role === AdminRole::SuperAdmin;
     }
+
+    /** Editors and super admins publish; writers submit for review. */
+    public function canPublish(): bool
+    {
+        return $this->role?->canPublish() ?? false;
+    }
+
+    public function isWriter(): bool
+    {
+        return $this->role === AdminRole::Writer;
+    }
 }

@@ -57,6 +57,7 @@ class ContentOpsService
     public function queues(int $limit = 6): array
     {
         return [
+            'pending' => $this->articles->pendingReview($limit),
             'drafts' => $this->articles->latestDrafts($limit),
             'scheduled' => $this->articles->nextScheduled($limit),
             'published' => $this->articles->recentlyPublished($limit),

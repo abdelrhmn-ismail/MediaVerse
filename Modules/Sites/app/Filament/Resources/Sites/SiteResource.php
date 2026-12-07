@@ -33,6 +33,12 @@ class SiteResource extends Resource
 
     protected static ?int $navigationSort = -1;
 
+    /** Writers work inside a site's dashboard only. */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canPublish() && parent::canAccess();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return SiteForm::configure($schema);

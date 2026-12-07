@@ -11,6 +11,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Filament\Resources\Articles\Pages\CreateArticle;
@@ -19,6 +20,7 @@ use Modules\Articles\Filament\Resources\Articles\Pages\ListArticles;
 use Modules\Articles\Filament\Resources\Articles\Schemas\ArticleForm;
 use Modules\Articles\Filament\Resources\Articles\Tables\ArticlesTable;
 use Modules\Articles\Models\Article;
+use Modules\Articles\Services\ArticleService;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
 
@@ -73,7 +75,7 @@ class ArticleResource extends Resource
                 ->url(fn (): string => static::getUrl('index', panel: 'site')),
         ];
 
-        $statuses = ['Published' => ArticleStatus::Published, 'Scheduled' => ArticleStatus::Scheduled, 'Drafts' => ArticleStatus::Draft, 'Archived' => ArticleStatus::Archived];
+        $statuses = ['Published' => ArticleStatus::Published, 'Scheduled' => ArticleStatus::Scheduled, 'Pending review' => ArticleStatus::Pending, 'Drafts' => ArticleStatus::Draft, 'Archived' => ArticleStatus::Archived];
 
         foreach (array_keys($statuses) as $i => $label) {
             $status = $statuses[$label];
@@ -91,14 +93,30 @@ class ArticleResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $drafts = Article::query()->where('status', ArticleStatus::Draft)->count();
+        $pending = Article::query()->where('status', ArticleStatus::Pending)->count();
 
-        return $drafts > 0 ? (string) $drafts : null;
+        return $pending > 0 ? (string) $pending : null;
     }
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Drafts';
+        return 'Pending review';
+    }
+
+    /** Writers open only their own drafts and articles waiting for review. */
+    public static function canEdit(Model $record): bool
+    {
+        return parent::canEdit($record) && app(ArticleService::class)->canEdit($record, auth()->id());
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return parent::canDelete($record) && app(ArticleService::class)->canEdit($record, auth()->id());
+    }
+
+    public static function canForceDelete(Model $record): bool
+    {
+        return parent::canForceDelete($record) && (bool) auth()->user()?->canPublish();
     }
 
     public static function form(Schema $schema): Schema

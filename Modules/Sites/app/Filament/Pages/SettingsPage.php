@@ -24,6 +24,11 @@ abstract class SettingsPage extends Page
 {
     use RequiresSelectedSite;
 
+    protected static function editorsOnly(): bool
+    {
+        return true;
+    }
+
     /** @var array<string, mixed> */
     public ?array $data = [];
 
