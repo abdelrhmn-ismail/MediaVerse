@@ -149,6 +149,22 @@ class SiteMedia
     }
 
     /**
+     * Write a stream (a big file copied from another disk) the same way as put().
+     *
+     * @param  resource  $stream
+     *
+     * @throws RuntimeException when the disk refuses the file
+     */
+    public static function putStream(string $path, $stream, string $mime, ?Filesystem $disk = null): void
+    {
+        $written = ($disk ?? self::disk())->writeStream($path, $stream, self::writeOptions($mime));
+
+        if ($written === false) {
+            throw new RuntimeException("The file {$path} could not be saved on the media disk. Check the storage settings (Platform health).");
+        }
+    }
+
+    /**
      * Options for every write: public, cached for a year, with the right content type.
      * The local disk only uses "visibility"; the S3 driver (Cloudflare R2) sends all of them.
      *
@@ -166,12 +182,13 @@ class SiteMedia
     /**
      * Every file of the current site on the media disk, in both layouts
      * (paths like finance/articles/2026/12/x.webp and sites/finance/articles/x.webp).
+     * $disk: another disk than the media disk (media:move-to-r2 reads the local one).
      *
      * @return list<string>
      */
-    public static function allFiles(): array
+    public static function allFiles(?Filesystem $disk = null): array
     {
-        $disk = self::disk();
+        $disk ??= self::disk();
         $files = [];
 
         foreach (self::siteRoots() as $root) {
