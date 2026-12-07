@@ -25,6 +25,9 @@ Research done before writing this plan (sources at the end). These shape every s
 
 ## Owner decisions (Dec 7, 2026)
 
+### First site
+**Finance only** at the start (brand name not chosen yet). Gaming and news come later, after finance has run well.
+
 ### Article count
 **30–50 articles a day per site** (the site's daily range, editable in its settings). Ramp-up (step 11) still starts lower.
 
