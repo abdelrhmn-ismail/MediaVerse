@@ -34,7 +34,7 @@ function writeArticle(string $title, array $extra = []): Article
 }
 
 it('stores the SEO score on save and sums up the health of the site', function () {
-    tenancy()->initialize($this->finance);
+    $this->openSiteDashboard($this->finance);
 
     $article = writeArticle('Gold hits a record', ['excerpt' => 'Gold rose again.', 'seo' => ['focus_keyword' => 'gold']]);
     writeArticle('Same title twice');
@@ -58,7 +58,7 @@ it('stores the SEO score on save and sums up the health of the site', function (
 });
 
 it('shows the SEO health report and exports articles as CSV', function () {
-    tenancy()->initialize($this->finance);
+    $this->openSiteDashboard($this->finance);
     $article = writeArticle('Oil slides again');
 
     $this->actingAs($this->admin);
@@ -74,25 +74,18 @@ it('shows the SEO health report and exports articles as CSV', function () {
         ->assertFileDownloaded('articles-finance-'.now()->format('Y-m-d').'.csv');
 });
 
-it('searches every site and switches to the right one on the way', function () {
+it('searches every site and links into the right site\'s dashboard', function () {
     $gaming = $this->createSite('gaming', ['niche' => SiteNiche::Gaming]);
 
     $gaming->run(fn () => writeArticle('Zelda remake announced'));
     $this->finance->run(fn () => writeArticle('Gold hits a record'));
 
     $this->actingAs($this->admin);
-    tenancy()->end();
+    $this->openPlatformAdmin();
 
     Livewire::test(SearchAllSites::class)
         ->set('q', 'zelda')
         ->assertSee('Zelda remake announced')
-        ->assertSee('switch-site/gaming', false)
+        ->assertSee('/admin/site/gaming/articles/', false)
         ->assertDontSee('Gold hits a record');
-
-    $this->get('http://admin.mediaverse.localhost/admin/switch-site/gaming?redirect=/admin/articles')
-        ->assertRedirect('/admin/articles');
-
-    // Never to another host.
-    $this->get('http://admin.mediaverse.localhost/admin/switch-site/gaming?redirect=//evil.example/admin')
-        ->assertRedirect('http://admin.mediaverse.localhost/admin');
 });

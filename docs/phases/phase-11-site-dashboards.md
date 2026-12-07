@@ -22,8 +22,8 @@ Settings         General · Header & footer code · Activity log
 ```
 
 ## Steps
-- [x] 0. Media storage: `Modules\Core\Support\SiteMedia` is the only way site media is saved/read/deleted (disk from `MEDIA_DISK`: `public` locally, `r2` = Cloudflare R2 in production); photos converted to WebP (GD), scaled to 2000 px, EXIF rotation applied, SEO file names (title slug + short random part); `Modules\Core\Filament\MediaUpload` gives every admin image field and the article editor's attachments. Demo covers are WebP too.
-- [ ] 1. Site panel with its own link per site (Filament tenancy in the URL; stancl tenancy started from it). Platform panel keeps only platform screens. Session site switcher removed. "Open dashboard" on the Sites list and the all-sites dashboard. Tests moved to the new URLs.
+- [x] 0. Media storage: `Modules\Core\Support\SiteMedia` is the only way site media is saved/read/deleted (disk from `MEDIA_DISK`: `public` locally, `r2` = Cloudflare R2 in production); images optimized with Intervention Image: WebP (photos quality 90, PNG graphics lossless), scaled to 2000 px, never upscaled, EXIF rotation applied, metadata stripped, SEO file names (title slug + short random part); `Modules\Core\Filament\MediaUpload` gives every admin image field and the article editor's attachments. Demo covers are WebP too.
+- [x] 1. Site panel with its own link per site (Filament tenancy in the URL; stancl tenancy started from it). Platform panel keeps only platform screens. Session site switcher removed. "Open dashboard" on the Sites list and the all-sites dashboard. Tests moved to the new URLs.
 - [ ] 2. Sidebar organised as above; Posts sub-menu with one entry per status.
 - [ ] 3. "Pending review" status and a Writer role (writers save drafts and submit; editors and super admins publish).
 - [ ] 4. Pages: static pages per site (About, Contact, Privacy, ...), public URL `/{slug}`, SEO fields, in the sitemap.

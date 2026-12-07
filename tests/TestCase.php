@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Models\Tenant;
+use Filament\Facades\Filament;
 use Modules\Core\Enums\SiteStatus;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,25 @@ abstract class TestCase extends BaseTestCase
     /**
      * Create a site with its own database and one domain.
      */
+    /**
+     * Act as if inside a site's dashboard (admin/site/{site}): the "site" panel, that site as the
+     * panel's tenant, and the site's tenancy started. Needed before Livewire tests of site screens.
+     */
+    protected function openSiteDashboard(Tenant $site): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('site'));
+        Filament::setTenant($site, isQuiet: true);
+        tenancy()->initialize($site);
+    }
+
+    /** Back to the platform admin (admin/...): no site. */
+    protected function openPlatformAdmin(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Filament::setTenant(null, isQuiet: true);
+        tenancy()->end();
+    }
+
     protected function createSite(string $id, array $attributes = []): Tenant
     {
         $tenant = Tenant::create(array_merge([

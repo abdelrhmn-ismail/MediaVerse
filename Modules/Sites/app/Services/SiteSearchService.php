@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sites\Services;
 
 use App\Models\Tenant;
-use Filament\Facades\Filament;
 use Modules\Articles\Filament\Resources\Articles\ArticleResource;
 use Modules\Articles\Filament\Resources\Categories\CategoryResource;
 use Modules\Articles\Models\Article;
@@ -17,7 +16,7 @@ use Modules\Sites\Repositories\Contracts\SiteRepositoryInterface;
 
 /**
  * Admin search across every site's database: articles, categories and authors.
- * Each result links through the site switcher, so the right site is selected on the way.
+ * Each result links straight into that site's dashboard (admin/site/{site}/...).
  */
 class SiteSearchService
 {
@@ -49,19 +48,19 @@ class SiteSearchService
                     'type' => 'Article',
                     'label' => $a->title,
                     'detail' => $a->category?->fullName().' · '.$a->status->getLabel(),
-                    'url' => $this->through($site, ArticleResource::getUrl('edit', ['record' => $a->id])),
+                    'url' => ArticleResource::getUrl('edit', ['record' => $a->id], panel: 'site', tenant: $site),
                 ])->all(),
                 $this->content->categoriesByName($term, self::PER_TYPE)->map(fn (Category $c) => [
                     'type' => 'Category',
                     'label' => $c->fullName(),
                     'detail' => null,
-                    'url' => $this->through($site, CategoryResource::getUrl('edit', ['record' => $c->id])),
+                    'url' => CategoryResource::getUrl('edit', ['record' => $c->id], panel: 'site', tenant: $site),
                 ])->all(),
                 $this->content->authorsByName($term, self::PER_TYPE)->map(fn (Author $a) => [
                     'type' => 'Author',
                     'label' => $a->name,
                     'detail' => $a->job_title,
-                    'url' => $this->through($site, AuthorResource::getUrl('edit', ['record' => $a->id])),
+                    'url' => AuthorResource::getUrl('edit', ['record' => $a->id], panel: 'site', tenant: $site),
                 ])->all(),
             );
 
@@ -71,13 +70,5 @@ class SiteSearchService
         });
 
         return $groups;
-    }
-
-    /** Switch to the site, then go to the admin page. */
-    protected function through(Tenant $site, string $url): string
-    {
-        $path = (string) parse_url($url, PHP_URL_PATH);
-
-        return Filament::getCurrentOrDefaultPanel()->route('switch-site', ['site' => $site->id, 'redirect' => $path]);
     }
 }

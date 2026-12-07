@@ -13,6 +13,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Modules\Core\Enums\SiteStatus;
+use Modules\Sites\Services\SiteContext;
 use Modules\Sites\Services\SiteService;
 
 class SitesTable
@@ -52,7 +53,15 @@ class SitesTable
             ->filters([
                 SelectFilter::make('status')->options(SiteStatus::class),
             ])
+            // Clicking a site opens its own dashboard.
+            ->recordUrl(fn (Tenant $record) => SiteContext::dashboardUrl($record))
             ->recordActions([
+                Action::make('dashboard')
+                    ->label('Open dashboard')
+                    ->icon(Heroicon::OutlinedSquares2x2)
+                    ->button()
+                    ->url(fn (Tenant $record) => SiteContext::dashboardUrl($record)),
+
                 Action::make('open')
                     ->label('Open site')
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
