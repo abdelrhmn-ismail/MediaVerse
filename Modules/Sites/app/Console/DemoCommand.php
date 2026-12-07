@@ -10,17 +10,16 @@ use Modules\Sites\Services\DemoSetupService;
 
 /**
  * One command for a full local demo: the finance, gaming and news sites with content
- * and visitor traffic, and a Super Admin for the panel.
+ * and a Super Admin for the panel. No visits are generated: analytics only count real visitors.
  *
  *   php artisan mediaverse:demo
- *   php artisan mediaverse:demo --fresh --articles=60 --traffic-days=30
+ *   php artisan mediaverse:demo --fresh --articles=60
  */
 class DemoCommand extends Command
 {
     protected $signature = 'mediaverse:demo
         {--fresh : Delete the demo sites (and their databases) first and build them again}
         {--articles=40 : Demo articles per site}
-        {--traffic-days=14 : Days of fake visitor traffic per site (0 = none)}
         {--domain=mediaverse.localhost : Base domain; each site gets a sub-domain, e.g. finance.mediaverse.localhost}
         {--email=admin@mediaverse.localhost : Super Admin login}
         {--password= : Super Admin password (a random one is printed when left out)}';
@@ -39,18 +38,12 @@ class DemoCommand extends Command
         $this->components->info('Creating the demo sites'.($this->option('fresh') ? ' (fresh)' : '').'...');
         $report = $demo->createSites($domain, max(0, (int) $this->option('articles')), (bool) $this->option('fresh'));
 
-        $days = max(0, (int) $this->option('traffic-days'));
-
         foreach ($report as $row) {
             $site = $row['site'];
             $this->components->twoColumnDetail(
                 "{$site->name} <fg=gray>http://{$site->primaryDomain()}</>",
                 $row['created'] ? "<fg=green>created, {$row['articles']} articles</>" : '<fg=yellow>already exists, kept</>',
             );
-
-            if ($row['created'] && $days > 0) {
-                $this->call('analytics:demo', ['site' => $site->id, '--days' => $days, '--visits' => 40]);
-            }
         }
 
         // New demo images are added to the media library as they are saved; this also adds the
