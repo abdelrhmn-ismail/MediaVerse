@@ -97,7 +97,8 @@ The demo command refuses to run in production.
 | `php artisan analytics:demo {site} --days=30` | Add fake visitor traffic to one site |
 | `php artisan articles:seed-defaults {site?}` | Create the niche's default categories on sites that have none |
 | `php artisan articles:publish-scheduled` | Publish scheduled articles that are due (every minute) |
-| `php artisan analytics:rollup` | Build the daily analytics totals (hourly) |
+| `php artisan analytics:rollup` | Build the daily analytics totals (hourly; `--days=400` rebuilds the past from the raw visits) |
+| `php artisan analytics:weekly-report` | Email each site's weekly analytics summary to its editors (Mondays 07:00) |
 | `php artisan seo:rescore` | Recalculate the SEO score of every article |
 | `php artisan tenants:migrate` | Run new site migrations on every site database |
 
@@ -143,6 +144,15 @@ CREATE DATABASE mediaverse_testing;
   - **Comments** under articles: held for moderation by default (Pending / Approved / Spam), on/off and auto-approve per site.
   - **SEO tools**: redirects (made automatically when an article, category or page URL changes), 404 monitor, robots.txt editor, IndexNow, index rules.
   - Uploads all go through `Modules\Core\Support\SiteMedia` (WebP, max 2000 px), on the `public` disk locally or Cloudflare R2 (`MEDIA_DISK=r2`).
+
+- **Analytics (per site, sidebar group "Analytics").**
+  - Pages: **Overview**, **Realtime**, **Geography** (world map, countries, cities per country), **Time on site**, **Behaviour** (entry / exit pages, scroll depth, next page, internal searches and searches with no results), **Sources** (websites, search, social, AI assistants, Google News / Discover, UTM campaigns), **Technology**, **When** (weekday × hour heat map, best hours to publish), **Articles** (every article, rising articles, one article over time with its sources and countries) and **Goals** (newsletter sign-ups, comments, outbound and share clicks, conversion per source and per article).
+  - One date filter on every page (today, yesterday, 7 / 28 / 90 days, 12 months, custom dates) and "compare to previous period": every number shows its change.
+  - Every report has a CSV download (the button on each table, or **Export CSV** at the top of the page).
+  - Reports read daily roll-ups (`analytics:rollup`, hourly) and are cached per site; only today and Realtime read the raw visits. After upgrading, run `php artisan tenants:migrate` and then `php artisan analytics:rollup --days=400` once to fill the new reports for the past.
+  - Goals: outbound and share clicks come from `analytics.js` (`POST /_mv/event`); newsletter sign-ups and comments from the `GoalReached` event that those modules dispatch. Rebuild the theme assets (`npm run build`) so the sites get the new script.
+  - A weekly email goes to every Super Admin and Editor (site setting `analytics.weekly_report_emails` overrides the list, `analytics.weekly_report = false` turns it off; mail settings in `.env`).
+  - The platform dashboard (`/admin`) shows all sites side by side with the same filter.
 
 ## Adding a new site
 
