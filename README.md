@@ -122,8 +122,8 @@ CREATE DATABASE mediaverse_testing;
   - Site tables are created only by migrations in `Modules/*/database/migrations/tenant/`.
 - **Requests.**
   - A request to a site domain switches to that site's database (`routes/tenant.php`, `site` middleware group).
-  - The admin panel works on the site chosen in the site switcher.
-- **Modules** in `Modules/`: Core, Sites, Admins, Articles, Authors, Seo, Analytics, Activity, Newsletter.
+  - Each site has its own dashboard at `/admin/site/{site}` ("Open dashboard" on the Sites list). The platform panel at `/admin` keeps only platform screens (sites, admins, all-sites reports).
+- **Modules** in `Modules/`: Core, Sites, Admins, Articles, Authors, Seo, Analytics, Activity, Newsletter, Media, Comments, Pages.
   - Each module has its services, repositories, admin screens, routes and tests.
   - Controllers and admin screens call services, and only repositories query the database ([AGENTS.md](AGENTS.md)).
 - **Caching.**
@@ -134,6 +134,15 @@ CREATE DATABASE mediaverse_testing;
   - Readers sign up with the box in every theme's footer, or on `/newsletter`. Each site has its own list.
   - In the admin, **Audience → Newsletter** lists the subscribers. You can add one by hand, unsubscribe or delete, and export a CSV.
   - The CSV includes each reader's personal unsubscribe link. The platform sends no email itself: import the CSV into your mailing tool and use that link in the emails.
+
+- **Site dashboard (per site).**
+  - Roles: Super Admin, Editor, Writer. Writers save drafts and send them to **Pending review**; editors publish.
+  - **Pages** (About, Contact, Privacy, ...) at `/{slug}`, and **Navigation** for the header and footer menus.
+  - **Header & footer**: footer text, copyright line (`{year}`, `{site}`), custom code in `<head>`, after `<body>` and before `</body>` (Google Analytics, ads, verification).
+  - **Media library**: every image of the site with alt text, caption and credit (`php artisan media:sync` indexes files already on disk).
+  - **Comments** under articles: held for moderation by default (Pending / Approved / Spam), on/off and auto-approve per site.
+  - **SEO tools**: redirects (made automatically when an article, category or page URL changes), 404 monitor, robots.txt editor, IndexNow, index rules.
+  - Uploads all go through `Modules\Core\Support\SiteMedia` (WebP, max 2000 px), on the `public` disk locally or Cloudflare R2 (`MEDIA_DISK=r2`).
 
 ## Adding a new site
 
