@@ -17,7 +17,7 @@
         <div class="py-5 sm:py-7 text-center border-b-4 border-double border-[var(--ink)] md:border-b-0">
             <a href="/" class="inline-block">
                 @if (! empty($settings['branding']['logo']) && isset($media))
-                    <img src="{{ $media($settings['branding']['logo']) }}" alt="{{ $site->name ?? config('app.name') }}" class="mx-auto h-14 sm:h-20 w-auto">
+                    <img src="{{ $media($settings['branding']['logo']) }}" alt="{{ $site->name ?? config('app.name') }}" width="180" height="40" class="mx-auto h-14 sm:h-20 w-auto">
                 @else
                     <span class="masthead-title">{{ $site->name ?? config('app.name') }}</span>
                 @endif

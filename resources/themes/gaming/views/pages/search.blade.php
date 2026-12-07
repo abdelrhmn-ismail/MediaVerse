@@ -17,6 +17,7 @@
             <p class="mt-10 text-zinc-400">No results for “{{ $query }}”. Try another word.</p>
         @else
             <p class="mt-8 mb-4 text-sm text-zinc-400">{{ $articles->total() }} {{ \Illuminate\Support\Str::plural('result', $articles->total()) }} for “<span class="text-white">{{ $query }}</span>”</p>
+            <h2 class="sr-only">Search results</h2>
             <div class="space-y-4">
                 @foreach ($articles as $article)
                     <x-theme::list-item :article="$article" />

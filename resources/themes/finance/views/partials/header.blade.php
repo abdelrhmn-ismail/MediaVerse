@@ -8,7 +8,7 @@
 
         <a href="/" class="flex items-baseline gap-3 shrink-0">
             @if (! empty($settings['branding']['logo']) && isset($media))
-                <img src="{{ $media($settings['branding']['logo']) }}" alt="{{ $siteName }}" class="h-8 w-auto">
+                <img src="{{ $media($settings['branding']['logo']) }}" alt="{{ $siteName }}" width="180" height="40" class="h-8 w-auto">
             @else
                 <span class="font-serif text-3xl font-bold tracking-tight text-gray-950">{{ $siteName }}</span>
             @endif
