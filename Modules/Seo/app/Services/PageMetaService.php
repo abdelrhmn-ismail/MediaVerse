@@ -18,6 +18,9 @@ use Modules\Sites\Services\SiteSettingsService;
  * Builds the $meta array every theme page prints with <x-theme::seo-meta />:
  * the item's own SEO fields first, then the site's SEO defaults. Also carries the page's
  * JSON-LD nodes ('schema') and the RSS feed to link to ('feed').
+ *
+ * Index rules (SEO tools › Indexing) turn listing pages to "noindex" (links still followed):
+ * tag pages with too few articles, author pages, pages 2+ of listings, and search results (always).
  */
 class PageMetaService
 {
@@ -71,17 +74,26 @@ class PageMetaService
             + ['schema' => $this->schema->category($category), 'feed' => url('/feed/'.$category->path())];
     }
 
-    /** @return array<string, mixed> */
-    public function tag(Tag $tag, int $page = 1): array
+    /**
+     * @param  int|null  $articleCount  live articles with the tag; a thin tag page (fewer than the
+     *                                  "noindex_tags_below" index rule) is kept out of search results
+     * @return array<string, mixed>
+     */
+    public function tag(Tag $tag, int $page = 1, ?int $articleCount = null): array
     {
-        return $this->listing($tag, $tag->name, $tag->description ?: "Latest articles about {$tag->name}.", $tag->url(), $page)
+        $minimum = (int) $this->settings->get('indexing.noindex_tags_below', 0);
+        $thin = $articleCount !== null && $articleCount < $minimum;
+
+        return $this->listing($tag, $tag->name, $tag->description ?: "Latest articles about {$tag->name}.", $tag->url(), $page, noindex: $thin)
             + ['schema' => $this->schema->basic(), 'feed' => url('/feed')];
     }
 
     /** @return array<string, mixed> */
     public function author(Author $author, int $page = 1): array
     {
-        return $this->listing($author, $author->name, $author->bio ? Str::limit(strip_tags($author->bio), 160) : null, $author->url(), $page, $author->avatar, 'profile')
+        $noindex = (bool) $this->settings->get('indexing.noindex_authors', false);
+
+        return $this->listing($author, $author->name, $author->bio ? Str::limit(strip_tags($author->bio), 160) : null, $author->url(), $page, $author->avatar, 'profile', $noindex)
             + ['schema' => $this->schema->author($author), 'feed' => url('/feed')];
     }
 
@@ -115,13 +127,13 @@ class PageMetaService
     }
 
     /** @return array<string, mixed> */
-    protected function listing(Model $item, string $name, ?string $description, string $path, int $page, ?string $image = null, string $type = 'website'): array
+    protected function listing(Model $item, string $name, ?string $description, string $path, int $page, ?string $image = null, string $type = 'website', bool $noindex = false): array
     {
         /** @var SeoMeta|null $seo */
         $seo = $item->getRelationValue('seo');
         $title = $seo?->meta_title ?: $name;
 
-        return $this->make(
+        $meta = $this->make(
             title: $page > 1 ? "{$title} – Page {$page}" : $title,
             description: $seo?->meta_description ?: $description,
             canonical: $seo?->canonical_url ?: url($path).($page > 1 ? "?page={$page}" : ''),
@@ -129,6 +141,18 @@ class PageMetaService
             seo: $seo,
             type: $type,
         );
+
+        if ($noindex || ($page > 1 && $this->settings->get('indexing.noindex_paginated', false))) {
+            $meta['robots'] = $this->noindex($meta['robots']);
+        }
+
+        return $meta;
+    }
+
+    /** "index, follow, ..." becomes "noindex, follow, ...": out of search results, links still followed. */
+    protected function noindex(string $robots): string
+    {
+        return (string) preg_replace('/^index\b/', 'noindex', $robots);
     }
 
     /** @return array<string, mixed> */

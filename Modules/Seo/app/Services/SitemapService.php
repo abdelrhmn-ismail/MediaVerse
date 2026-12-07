@@ -69,7 +69,10 @@ class SitemapService
                 }
             }
 
-            foreach ($this->authors->activeForSitemap() as $author) {
+            // Index rules: author pages kept out of search results are kept out of the sitemap too.
+            $authors = $this->settings->get('indexing.noindex_authors', false) ? [] : $this->authors->activeForSitemap();
+
+            foreach ($authors as $author) {
                 if ($this->listable($author)) {
                     $urls[] = ['url', $this->entry(url($author->url()), $author->updated_at, $author->seo, 'weekly', '0.4')];
                 }

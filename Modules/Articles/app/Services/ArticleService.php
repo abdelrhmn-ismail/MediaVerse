@@ -13,6 +13,8 @@ use Modules\Articles\Models\Article;
 use Modules\Admins\Repositories\Contracts\AdminUserRepositoryInterface;
 use Modules\Articles\Repositories\Contracts\ArticleRepositoryInterface;
 use Modules\Core\Support\Slugger;
+use Modules\Seo\Services\IndexNowService;
+use Modules\Seo\Services\RedirectService;
 use Modules\Seo\Services\SeoService;
 
 /**
@@ -22,6 +24,10 @@ use Modules\Seo\Services\SeoService;
  * - Published: goes live now (published_at = now if empty). A future date turns it into Scheduled.
  * - Scheduled: needs a future published_at; articles:publish-scheduled publishes it when the time comes.
  * - Draft / Pending review / Archived: not on the site.
+ * - Published or scheduled with a featured image: the image needs alt text.
+ *
+ * When a live article's URL changes, the old URL gets a 301 (RedirectService); live changes
+ * are sent to IndexNow (IndexNowService).
  *
  * Review rules (writers): a writer may only save their own articles as Draft or Pending review, and
  * cannot change an article once it is scheduled or live. Editors and super admins publish.
@@ -39,6 +45,8 @@ class ArticleService
         protected ArticleRepositoryInterface $articles,
         protected SeoService $seo,
         protected AdminUserRepositoryInterface $users,
+        protected RedirectService $redirects,
+        protected IndexNowService $indexNow,
     ) {
     }
 
@@ -53,12 +61,14 @@ class ArticleService
         $data['created_by'] = $adminUserId;
         $data['updated_by'] = $adminUserId;
         $data = $this->prepare($data);
+        $this->assertImageAlt($data);
 
         /** @var Article $article */
         $article = $this->articles->create(Arr::except($data, ['tags', 'seo']));
 
         $this->articles->syncTags($article, $this->tagIds($data['tags'] ?? []));
         $this->seo->saveFor($article, $data['seo'] ?? null);
+        $this->indexNow->articleSaved($article);
 
         return $article;
     }
@@ -73,15 +83,28 @@ class ArticleService
 
         $data['updated_by'] = $adminUserId;
         $data = $this->prepare($data, $article);
+        $this->assertImageAlt($data, $article);
+
+        $oldUrl = $article->isLive() ? $article->url() : null;
 
         /** @var Article $article */
         $article = $this->articles->update($article, Arr::except($data, ['tags', 'seo']));
+
+        if ($article->wasChanged('category_id')) {
+            $article->unsetRelation('category');
+        }
 
         if (array_key_exists('tags', $data)) {
             $this->articles->syncTags($article, $this->tagIds($data['tags']));
         }
 
         $this->seo->saveFor($article, $data['seo'] ?? null);
+
+        if ($oldUrl !== null) {
+            $this->redirects->moved($oldUrl, $article->url());
+        }
+
+        $this->indexNow->articleSaved($article, $oldUrl);
 
         return $article;
     }
@@ -136,6 +159,7 @@ class ArticleService
 
         foreach ($due as $article) {
             $this->articles->update($article, ['status' => ArticleStatus::Published]);
+            $this->indexNow->articleSaved($article);
         }
 
         return $due->count();
@@ -247,6 +271,28 @@ class ArticleService
         $data['published_at'] = $publishedAt;
 
         return $data;
+    }
+
+    /**
+     * Image SEO: a published or scheduled article with a featured image needs alt text.
+     */
+    protected function assertImageAlt(array $data, ?Article $article = null): void
+    {
+        $status = $data['status'] ?? $article?->status;
+        $status = $status instanceof ArticleStatus ? $status : ArticleStatus::tryFrom((string) $status);
+
+        if (! in_array($status, [ArticleStatus::Published, ArticleStatus::Scheduled], true)) {
+            return;
+        }
+
+        $image = array_key_exists('featured_image', $data) ? $data['featured_image'] : $article?->featured_image;
+        $alt = array_key_exists('featured_image_alt', $data) ? $data['featured_image_alt'] : $article?->featured_image_alt;
+
+        if (filled($image) && blank(trim((string) $alt))) {
+            throw ValidationException::withMessages([
+                'featured_image_alt' => 'Add alt text for the featured image before publishing: describe the image for screen readers and image search.',
+            ]);
+        }
     }
 
     /**

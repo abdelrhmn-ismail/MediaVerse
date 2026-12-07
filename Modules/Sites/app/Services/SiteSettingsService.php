@@ -9,14 +9,15 @@ use Illuminate\Support\Facades\Cache;
 use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
- * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy.
+ * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy,
+ * robots, indexing, indexnow.
  * Read with dot notation: get('seo.title_template').
  *
  * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -35,6 +36,18 @@ class SiteSettingsService
         'privacy' => [
             'analytics_enabled' => true,
             'respect_dnt' => true,
+        ],
+        // robots.txt & crawlers (SEO tools).
+        'robots' => [
+            'block_ai_crawlers' => false,
+            'extra_rules' => null,
+        ],
+        // Index rules and IndexNow (SEO tools › Indexing). The IndexNow key is in "indexnow".
+        'indexing' => [
+            'noindex_tags_below' => 3,
+            'noindex_authors' => false,
+            'noindex_paginated' => false,
+            'indexnow_enabled' => false,
         ],
     ];
 

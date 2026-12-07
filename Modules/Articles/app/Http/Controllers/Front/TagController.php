@@ -17,10 +17,13 @@ class TagController
         $tag = $content->findTag($slug) ?? abort(404);
         $tracking->set('tag', $tag, $tag->name);
 
+        $articles = $content->tagArticles($tag);
+
         return view('theme::pages.tag', [
             'tag' => $tag,
-            'articles' => $content->tagArticles($tag),
-            'meta' => $meta->tag($tag, max(1, (int) $request->query('page', '1'))),
+            'articles' => $articles,
+            // The article count lets thin tag pages be kept out of search results (index rules).
+            'meta' => $meta->tag($tag, max(1, (int) $request->query('page', '1')), $articles->total()),
         ]);
     }
 }

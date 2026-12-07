@@ -9,16 +9,22 @@ use Illuminate\Validation\ValidationException;
 use Modules\Articles\Models\Category;
 use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
 use Modules\Core\Support\Slugger;
+use Modules\Seo\Services\RedirectService;
 use Modules\Seo\Services\SeoService;
 
 /**
  * Categories and sub-categories (max 2 levels).
+ *
+ * When an active category's URL changes (slug or parent), its old URL and the old URLs of its
+ * sub-categories get a 301. Old article URLs need none: articles are found by their slug and
+ * sent to their current URL (PublicContentService::resolvePath()).
  */
 class CategoryService
 {
     public function __construct(
         protected CategoryRepositoryInterface $categories,
         protected SeoService $seo,
+        protected RedirectService $redirects,
     ) {
     }
 
@@ -46,9 +52,22 @@ class CategoryService
             $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: ($data['name'] ?? $category->name), $category->id);
         }
 
+        $oldUrls = $category->is_active ? $this->urls($category) : [];
+
         /** @var Category $category */
         $category = $this->categories->update($category, Arr::except($data, ['seo']));
         $this->seo->saveFor($category, $data['seo'] ?? null);
+
+        if ($oldUrls !== [] && $category->wasChanged(['slug', 'parent_id'])) {
+            $category->unsetRelation('parent')->unsetRelation('children');
+            $newUrls = $this->urls($category);
+
+            foreach ($oldUrls as $id => $oldUrl) {
+                if (isset($newUrls[$id])) {
+                    $this->redirects->moved($oldUrl, $newUrls[$id]);
+                }
+            }
+        }
 
         return $category;
     }
@@ -106,6 +125,23 @@ class CategoryService
     public function uniqueSlug(string $text, ?int $exceptId = null): string
     {
         return Slugger::unique($text, fn (string $slug) => $this->categories->slugExists($slug, $exceptId));
+    }
+
+    /**
+     * URLs of the category and its sub-categories, by id.
+     *
+     * @return array<int, string>
+     */
+    protected function urls(Category $category): array
+    {
+        $urls = [$category->id => $category->url()];
+
+        foreach ($category->children as $child) {
+            $child->setRelation('parent', $category);
+            $urls[$child->id] = $child->url();
+        }
+
+        return $urls;
     }
 
     /**
