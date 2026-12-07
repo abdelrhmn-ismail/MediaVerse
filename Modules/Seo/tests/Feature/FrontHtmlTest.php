@@ -38,6 +38,7 @@ it('sends clean SEO markup on the main pages', function (string $theme, SiteNich
         'body' => '<p>Body.</p>',
         'category_id' => $category->id,
         'featured_image' => "sites/{$theme}/demo/cover.svg",
+        'featured_image_alt' => 'A trading screen with rising prices',
         'status' => ArticleStatus::Published,
     ]);
     $paths = ['/', $category->url(), $article->url(), $article->author ? $article->author->url() : null];
