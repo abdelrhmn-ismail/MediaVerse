@@ -16,5 +16,6 @@ Work goes one phase at a time. Each phase has its own branch (`phase-N-name`), a
 | 9 | [Demo data, tests, caching](phase-9-polish.md) | ✅ Done (full suite green, merged) |
 | 10 | [Later: newsletter, markets, deployment](phase-10-later.md) | 🟡 Deployment guide + Newsletter done (merged); Markets paused on `phase-10-markets` (resumes after phase 11) |
 | 11 | [One dashboard per site (own link, organised sidebar, pages, menus, media, comments)](phase-11-site-dashboards.md) | 🟡 In progress |
+| 12 | [Site media on Cloudflare R2 (one folder per site)](phase-12-r2-media.md) | ⚪ Not started (after phase 11 and Markets) |
 
 Status: ✅ done · 🟡 in progress · ⚪ not started
