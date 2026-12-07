@@ -50,7 +50,17 @@ abstract class AnalyticsPage extends BaseDashboard
 
     public function filtersForm(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->components($this->filterComponents());
+    }
+
+    /**
+     * Fields of the shared filter. Pages may add their own (e.g. the article picker).
+     *
+     * @return list<\Filament\Schemas\Components\Component|\Filament\Forms\Components\Field>
+     */
+    protected function filterComponents(): array
+    {
+        return [
             Select::make('period')
                 ->label('Date range')
                 ->options(DateRange::PRESETS)
@@ -70,7 +80,7 @@ abstract class AnalyticsPage extends BaseDashboard
                 ->label('Compare to previous period')
                 ->default(true)
                 ->inline(false),
-        ]);
+        ];
     }
 
     public function getColumns(): int|array

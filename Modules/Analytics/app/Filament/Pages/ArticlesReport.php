@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Analytics\Filament\Pages;
 
 use Filament\Forms\Components\Select;
-use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Modules\Analytics\Filament\Widgets\ArticleTrendChart;
 use Modules\Analytics\Filament\Widgets\ReportTableWidget;
@@ -36,18 +35,16 @@ class ArticlesReport extends AnalyticsPage
         return ['articles', 'rising_articles', 'scroll_depth', 'article_categories', 'article_authors', 'article_sources', 'article_countries'];
     }
 
-    public function filtersForm(Schema $schema): Schema
+    protected function filterComponents(): array
     {
-        $schema = parent::filtersForm($schema);
-
-        return $schema->components([
-            ...$schema->getComponents(),
+        return [
+            ...parent::filterComponents(),
             Select::make('article')
                 ->label('Article (for the detail below)')
                 ->options(fn (): array => app(SiteReportService::class)->articleOptions($this->range()))
                 ->placeholder('Most read article')
                 ->searchable(),
-        ]);
+        ];
     }
 
     /** The article export reports follow the article picked in the filter. */
