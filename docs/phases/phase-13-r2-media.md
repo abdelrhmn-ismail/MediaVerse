@@ -27,14 +27,14 @@ media-verse/
 Articles and the library are split by year/month so no folder grows huge.
 
 ## Steps
-- [ ] 1. Credentials: R2 values in `.env` (never committed); `.env.example` lists the keys with placeholders. Done for the first (read-only) token.
-- [ ] 2. Folder layout above in `SiteMedia::directory()`: `{site}/{folder}` (no `sites/` prefix), year/month for articles and the library; one list of allowed folder names (articles, branding, authors, pages, library, platform) so no upload lands in a random folder.
-- [ ] 3. Check that every upload in the code goes through `SiteMedia` / `MediaUpload` (admin fields, article editor attachments, media library, demo data, commands); fix any that writes to a disk directly.
-- [ ] 4. Switch with `MEDIA_DISK=r2`: public URLs from `R2_PUBLIC_URL`, long cache headers (`Cache-Control: public, max-age=31536000, immutable`) and the right content type on upload.
-- [ ] 5. Command `media:move-to-r2`: copy the files already on the local `public` disk to the new layout on R2 and update the stored paths in every site database (dry run first).
-- [ ] 6. Delete from R2 when a file is replaced or removed (logo changed, article deleted), as today on the local disk.
-- [ ] 7. Platform health: an R2 check (can write, read and delete a small test file).
-- [ ] 8. Tests (fake disk for the layout, folders and deletes), docs (README, DEPLOYMENT.md), merge into `main`.
+- [x] 1. Credentials: R2 values in `.env` (never committed); `.env.example` lists the keys with placeholders. Done for the first (read-only) token; the new token's keys replace them in `.env`.
+- [x] 2. Folder layout above in `SiteMedia::directory()`: `{site}/{folder}` (no `sites/` prefix), year/month for articles and the library; one list of allowed folder names (articles, branding, authors, pages, library, platform) so no upload lands in a random folder. Done as `Modules\Core\Enums\MediaFolder`, plus `categories` and `seo` (category images and share images already had their own folder); anything else throws. Old `sites/{id}/...` paths keep working.
+- [x] 3. Check that every upload in the code goes through `SiteMedia` / `MediaUpload` (admin fields, article editor attachments, media library, demo data, commands); fix any that writes to a disk directly.
+- [x] 4. Switch with `MEDIA_DISK=r2`: public URLs from `R2_PUBLIC_URL`, long cache headers (`Cache-Control: public, max-age=31536000, immutable`) and the right content type on upload.
+- [x] 5. Command `media:move-to-r2`: copy the files already on the local `public` disk to the new layout on R2 and update the stored paths in every site database (dry run first).
+- [x] 6. Delete from R2 when a file is replaced or removed (logo changed, article deleted), as today on the local disk. Only when nothing else uses the file (the library lets one file be used in many places); trashed articles keep their images until deleted for good.
+- [x] 7. Platform health: an R2 check (can write, read and delete a small test file).
+- [ ] 8. Tests (fake disk for the layout, folders and deletes), docs (README, DEPLOYMENT.md), merge into `main`. Tests and docs written; the tests still have to be run, and the merge waits for the owner's R2 token and a real upload.
 
 ## Done when
 Uploading a logo or an article image in any site dashboard puts a WebP file in `media-verse/{site}/...`, and the site shows it from the public R2 address.

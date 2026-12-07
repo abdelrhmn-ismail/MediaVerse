@@ -29,7 +29,7 @@ MediaVerse is one Laravel 13 codebase that runs several English news sites (mult
 Rules:
 1. Every site database has **exactly the same structure**: site tables are created only by migrations in `Modules/*/database/migrations/tenant/`. Never add a table or column to one site only. Sites differ in data and theme, never in schema.
 2. Anything that belongs to one site goes in that site's database, never in the central `tenants.data` column.
-3. Site files (images, logos) go to the `public` disk under `sites/{site_id}/...` (`Modules\Core\Support\SiteMedia`).
+3. Site files (images, logos) are saved only through `Modules\Core\Support\SiteMedia` (admin fields: `Modules\Core\Filament\MediaUpload`), on the media disk (`MEDIA_DISK`: local `public` or Cloudflare `r2`) under `{site_id}/{folder}/...`. Folders come from `Modules\Core\Enums\MediaFolder` only; never call `Storage` directly for site media.
 4. Code that reads site data runs with tenancy initialized (public site requests by domain; admin through the site switcher). Admin screens for site data use the `RequiresSelectedSite` trait.
 
 ## 3. Backend: Service + Repository
