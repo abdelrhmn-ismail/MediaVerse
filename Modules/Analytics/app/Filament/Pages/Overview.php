@@ -39,7 +39,7 @@ class Overview extends AnalyticsPage
             TrafficCompareChart::class,
             NewVsReturningChart::class,
             SourcesChart::class,
-            ReportTableWidget::make(['report' => 'daily', 'limit' => 400, 'heading' => 'Day by day']),
+            ReportTableWidget::make(['report' => 'daily', 'limit' => 400, 'heading' => 'Day by day', 'fullWidth' => true]),
         ];
     }
 }

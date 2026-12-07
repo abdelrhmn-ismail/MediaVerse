@@ -35,15 +35,31 @@ class ReportTableWidget extends Widget
     /** Extra input of some reports (cities: country code; article sources: article id). */
     public ?string $param = null;
 
+    /** Take the param from the page's article picker (Articles page). */
+    public bool $forSelectedArticle = false;
+
+    /** Use the whole width of the page instead of half. */
+    public bool $fullWidth = false;
+
+    public function getColumnSpan(): int|string|array
+    {
+        return $this->fullWidth ? 'full' : parent::getColumnSpan();
+    }
+
     public function download(): StreamedResponse
     {
-        return app(SiteReportService::class)->csv($this->report, $this->range(), $this->param);
+        return app(SiteReportService::class)->csv($this->report, $this->range(), $this->param());
+    }
+
+    protected function param(): ?string
+    {
+        return $this->forSelectedArticle ? $this->selectedArticle() : $this->param;
     }
 
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        $table = app(SiteReportService::class)->table($this->report, $this->range(), $this->limit, $this->param);
+        $table = app(SiteReportService::class)->table($this->report, $this->range(), $this->limit, $this->param());
 
         return $this->viewData($table);
     }
