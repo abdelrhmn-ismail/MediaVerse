@@ -117,7 +117,10 @@ class ArticleForm
 
             TextInput::make('featured_image_alt')
                 ->label('Alt text')
-                ->helperText('Describe the image for screen readers and image search.')
+                ->helperText('Describe the image for screen readers and image search. Required to publish an article with an image.')
+                // Image SEO (also enforced by ArticleService): published or scheduled articles need it.
+                ->required(fn (Get $get): bool => filled($get('featured_image'))
+                    && in_array($get('status') instanceof ArticleStatus ? $get('status') : ArticleStatus::tryFrom((string) $get('status')), [ArticleStatus::Published, ArticleStatus::Scheduled], true))
                 ->maxLength(255)
                 ->live(onBlur: true),
 

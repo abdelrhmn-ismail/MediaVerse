@@ -38,7 +38,8 @@ it('stores the SEO score on save and sums up the health of the site', function (
 
     $article = writeArticle('Gold hits a record', ['excerpt' => 'Gold rose again.', 'seo' => ['focus_keyword' => 'gold']]);
     writeArticle('Same title twice');
-    writeArticle('Same title twice', ['featured_image' => 'sites/finance/x.jpg']);
+    // A draft: published articles with an image need alt text.
+    writeArticle('Same title twice', ['featured_image' => 'sites/finance/x.jpg', 'status' => ArticleStatus::Draft]);
 
     $seo = $article->fresh()->seo;
     expect($seo->seo_score)->toBeInt()->toBeGreaterThan(0)->toBeLessThanOrEqual(100)
