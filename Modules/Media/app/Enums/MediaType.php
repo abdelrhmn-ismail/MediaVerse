@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace Modules\Media\Enums;
 
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 /** What kind of file a library item is (read from its MIME type). */
 enum MediaType: string implements HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'media_type';
+
     case Image = 'image';
     case Video = 'video';
     case Other = 'other';
@@ -22,12 +28,4 @@ enum MediaType: string implements HasLabel
         };
     }
 
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::Image => 'Images',
-            self::Video => 'Videos',
-            self::Other => 'Other files',
-        };
-    }
 }

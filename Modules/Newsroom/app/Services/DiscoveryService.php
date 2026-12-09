@@ -419,7 +419,7 @@ class DiscoveryService
         }
 
         $site = tenant();
-        $niche = $site?->niche instanceof SiteNiche ? $site->niche->getLabel() : 'news';
+        $niche = $site?->niche instanceof SiteNiche ? $site->niche->englishLabel() : 'news';
         $sections = $this->categories->allActive()->map(static fn ($category): string => $category->fullName())->take(40)->implode(', ');
         $banned = $this->newsroom->bannedTopics();
 

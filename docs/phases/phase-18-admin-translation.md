@@ -74,7 +74,10 @@ For now there are two languages: **English (default)** and **Arabic**.
     - 44 pages and resources read their title and sidebar label from the language files.
     - Groups and the post menu items are translated, and the language switch is in the user menu.
     - Checked in the browser in Arabic: right to left, Arabic sidebar, and Filament's own texts in Arabic.
-- [ ] 3. Enums shown in the admin (statuses, roles, niches, article types, ...): `getLabel()` reads `enums.php`.
+- [x] 3. Enums shown in the admin (statuses, roles, niches, article types, ...): `getLabel()` reads `enums.php`.
+  - Done (Dec 10, 2026):
+    - All 23 enums use `Modules\Core\Enums\Concerns\TranslatedEnum` (`const LANG`, values in `enums.php`), descriptions and purposes included.
+    - AI prompts use `englishLabel()` / `englishPurpose()`, so an admin working in Arabic still gets English articles.
 - [ ] 4. Platform admin: Sites, Admins, Platform health, Search all sites, Activity, Integrations.
 - [ ] 5. Site dashboard, content: Articles, Categories, Tags, Authors, Pages and menus, Media, Comments, Editorial calendar, Write with AI, Story ideas.
 - [ ] 6. Site dashboard, SEO: settings, health, overview, redirects, 404s, robots, IndexNow, index rules, previews.

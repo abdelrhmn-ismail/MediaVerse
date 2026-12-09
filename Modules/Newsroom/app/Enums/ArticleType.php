@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Newsroom\Enums;
 
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 /**
  * The kinds of article the newsroom writes. Each has its own length (words), set per site in
@@ -13,6 +14,11 @@ use Filament\Support\Contracts\HasLabel;
  */
 enum ArticleType: string implements HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'article_type';
+
     case News = 'news';
     case Analysis = 'analysis';
     case Explainer = 'explainer';
@@ -23,11 +29,6 @@ enum ArticleType: string implements HasLabel
 
     /** Never longer than this (padding). */
     public const CEILING = 2500;
-
-    public function getLabel(): string
-    {
-        return ucfirst($this->value);
-    }
 
     /** @return array{min: int, max: int} */
     public function defaultLength(): array
@@ -42,11 +43,12 @@ enum ArticleType: string implements HasLabel
 
     public function purpose(): string
     {
-        return match ($this) {
-            self::News => 'what happened today, with context',
-            self::Analysis => 'why it matters, the numbers and what comes next',
-            self::Explainer => 'a topic explained from the start',
-            self::Guide => 'a how-to or evergreen reference',
-        };
+        return $this->translated('purpose');
+    }
+
+    /** For AI prompts: always English, whatever the admin's language. */
+    public function englishPurpose(): string
+    {
+        return $this->translated('purpose', 'en');
     }
 }

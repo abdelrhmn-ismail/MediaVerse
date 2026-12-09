@@ -6,9 +6,15 @@ namespace Modules\Core\Enums;
 
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 enum SiteStatus: string implements HasColor, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'site_status';
+
     /** Public and indexed. */
     case Active = 'active';
 
@@ -17,11 +23,6 @@ enum SiteStatus: string implements HasColor, HasLabel
 
     /** Public visitors see a maintenance page. */
     case Maintenance = 'maintenance';
-
-    public function getLabel(): string
-    {
-        return ucfirst($this->value);
-    }
 
     public function getColor(): string
     {

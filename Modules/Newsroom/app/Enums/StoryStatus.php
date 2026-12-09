@@ -6,9 +6,15 @@ namespace Modules\Newsroom\Enums;
 
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 enum StoryStatus: string implements HasColor, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'story_status';
+
     /** Found by discovery, not planned yet. */
     case New = 'new';
 
@@ -28,11 +34,6 @@ enum StoryStatus: string implements HasColor, HasLabel
     case Skipped = 'skipped';
 
     case Failed = 'failed';
-
-    public function getLabel(): string
-    {
-        return ucfirst($this->value);
-    }
 
     public function getColor(): string
     {

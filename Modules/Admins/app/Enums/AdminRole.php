@@ -6,9 +6,15 @@ namespace Modules\Admins\Enums;
 
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 enum AdminRole: string implements HasColor, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'admin_role';
+
     /** Full access: sites, admin users and all content. */
     case SuperAdmin = 'super_admin';
 
@@ -22,15 +28,6 @@ enum AdminRole: string implements HasColor, HasLabel
     public function canPublish(): bool
     {
         return $this !== self::Writer;
-    }
-
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::SuperAdmin => 'Super Admin',
-            self::Editor => 'Editor',
-            self::Writer => 'Writer',
-        };
     }
 
     public function getColor(): string

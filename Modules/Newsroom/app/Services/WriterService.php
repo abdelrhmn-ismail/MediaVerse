@@ -151,7 +151,7 @@ class WriterService
     {
         $length = $this->newsroom->length($type);
         $site = tenant();
-        $niche = $site?->niche instanceof SiteNiche ? $site->niche->getLabel() : 'news';
+        $niche = $site?->niche instanceof SiteNiche ? $site->niche->englishLabel() : 'news';
 
         $sources = '';
         foreach ($research['sources'] as $i => $source) {
@@ -170,7 +170,7 @@ class WriterService
             .($banned !== [] ? "\n\nNever cover: ".implode(', ', $banned).'.' : '');
 
         $user = "Topic: {$topic}\n"
-            .'Article type: '.$type->getLabel().' ('.$type->purpose().").\n"
+            .'Article type: '.$type->englishLabel().' ('.$type->englishPurpose().").\n"
             ."Length: {$length['min']} to {$length['max']} words.\n"
             .($instructions !== '' ? "Editor's instructions: {$instructions}\n" : '')
             ."\nResearch notes:\n".json_encode($research['notes'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)

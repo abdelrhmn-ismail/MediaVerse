@@ -6,12 +6,18 @@ namespace Modules\Analytics\Enums;
 
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 /**
  * Where a visit came from.
  */
 enum SourceType: string implements HasColor, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'analytics_source_type';
+
     case Direct = 'direct';
     case Search = 'search';
     case Social = 'social';
@@ -20,20 +26,6 @@ enum SourceType: string implements HasColor, HasLabel
     case Campaign = 'campaign';
     case Ai = 'ai';
     case News = 'news';
-
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::Direct => 'Direct',
-            self::Search => 'Search engines',
-            self::Social => 'Social networks',
-            self::Referral => 'Other websites',
-            self::Email => 'Email / newsletter',
-            self::Campaign => 'Campaigns & ads',
-            self::Ai => 'AI assistants',
-            self::News => 'Google News / Discover',
-        };
-    }
 
     public function getColor(): string
     {

@@ -6,25 +6,20 @@ namespace Modules\Integrations\Enums;
 
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 enum IntegrationStatus: string implements HasColor, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'integration_status';
+
     case Connected = 'connected';
     case NotTested = 'not_tested';
     case Failing = 'failing';
     case NotSet = 'not_set';
     case Off = 'off';
-
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::Connected => 'Connected',
-            self::NotTested => 'Not tested',
-            self::Failing => 'Failing',
-            self::NotSet => 'Not set',
-            self::Off => 'Off',
-        };
-    }
 
     public function getColor(): string
     {

@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace Modules\Seo\Enums;
 
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 /**
  * schema.org types offered for articles.
  */
 enum SchemaType: string implements HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'schema_type';
+
     case NewsArticle = 'NewsArticle';
     case AnalysisNewsArticle = 'AnalysisNewsArticle';
     case OpinionNewsArticle = 'OpinionNewsArticle';
@@ -22,19 +28,4 @@ enum SchemaType: string implements HasLabel
     case HowTo = 'HowTo';
     case FAQPage = 'FAQPage';
 
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::NewsArticle => 'News article',
-            self::AnalysisNewsArticle => 'Analysis',
-            self::OpinionNewsArticle => 'Opinion',
-            self::ReportageNewsArticle => 'Reportage',
-            self::BackgroundNewsArticle => 'Background / explainer',
-            self::ReviewNewsArticle => 'Review',
-            self::Article => 'Article',
-            self::BlogPosting => 'Blog post',
-            self::HowTo => 'How-to guide',
-            self::FAQPage => 'FAQ',
-        };
-    }
 }

@@ -6,33 +6,26 @@ namespace Modules\Pages\Enums;
 
 use Filament\Support\Contracts\HasDescription;
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 /**
  * How a theme lays out a page (pages/page.blade.php reads $page->template).
  */
 enum PageTemplate: string implements HasDescription, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'page_template';
+
     case Default = 'default';
     case FullWidth = 'full_width';
 
     /** The text plus the site's contact details (Settings › Contact). */
     case Contact = 'contact';
 
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::Default => 'Default',
-            self::FullWidth => 'Full width',
-            self::Contact => 'Contact',
-        };
-    }
-
     public function getDescription(): string
     {
-        return match ($this) {
-            self::Default => 'A narrow column of text, easy to read.',
-            self::FullWidth => 'The text uses the full width of the page.',
-            self::Contact => 'The text plus the contact email, phone, address and social links from the site settings.',
-        };
+        return $this->translated('description');
     }
 }
