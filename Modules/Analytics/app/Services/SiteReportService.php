@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Modules\Analytics\Data\DateRange;
 use Modules\Analytics\Enums\EventType;
 use Modules\Analytics\Enums\SourceType;
+use Modules\Analytics\Support\Label;
 use Modules\Analytics\Repositories\Contracts\ReportRepositoryInterface;
 use Modules\Analytics\Support\Countries;
 use Modules\Analytics\Support\EngagementBuckets;
@@ -632,7 +633,7 @@ class SiteReportService
                 'page_share' => ['label' => 'Share of page views', 'type' => 'percent'],
             ],
             'rows' => array_map(fn (string $label) => [
-                'name' => $label,
+                'name' => Label::of($label),
                 'visits' => $visits[$label],
                 'visit_share' => $this->rate($visits[$label], $totalVisits),
                 'page_views' => $pages[$label],
@@ -923,7 +924,8 @@ class SiteReportService
             'source_type' => SourceType::tryFrom($value)?->getLabel() ?? Str::headline($value),
             'country' => (string) ($label ?: $value),
             'country_city' => (string) ($label ?: Str::after($value, '|')).', '.Str::before($value, '|'),
-            'device_type' => Str::headline($value),
+            'device_type' => Label::of(Str::headline($value)),
+            'screen_size' => Label::of((string) ($label ?: $value)),
             'hour' => sprintf('%02d:00', (int) $value),
             default => (string) ($label ?: $value),
         };

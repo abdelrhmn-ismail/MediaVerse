@@ -10,12 +10,13 @@ use Modules\Analytics\Enums\SourceType;
 use Modules\Analytics\Filament\Widgets\Concerns\ReadsPeriod;
 use Modules\Analytics\Services\AnalyticsReportService;
 use Modules\Analytics\Support\Format;
+use Modules\Analytics\Support\Label;
 
 /**
  * A "top N" table for one dimension of the selected site, with share bars.
  * Configured where it is used:
  *
- *   TopListWidget::make(['heading' => 'Countries', 'dimension' => 'country'])
+ *   TopListWidget::make(['heading' => __('analytics.top_list_widget.countries'), 'dimension' => 'country'])
  */
 class TopListWidget extends Widget
 {
@@ -47,7 +48,7 @@ class TopListWidget extends Widget
         $isPath = in_array($this->dimension, self::PATH_DIMENSIONS, true);
 
         return [
-            'metricLabel' => $this->metric === 'visits' ? 'Visits' : 'Views',
+            'metricLabel' => $this->metric === 'visits' ? __('analytics.labels.visits') : __('analytics.labels.views'),
             'isPath' => $isPath,
             'rows' => $rows->map(function (object $row) use ($total, $isPath): array {
                 $value = (int) $row->{$this->metric};
@@ -70,7 +71,7 @@ class TopListWidget extends Widget
         return match ($this->dimension) {
             'source_type' => SourceType::tryFrom($value)?->getLabel() ?? $value,
             'country' => trim($this->flag($value).' '.($label ?: $value)),
-            'device_type', 'language' => Str::headline($value),
+            'device_type', 'language' => Label::of(Str::headline($value)),
             default => $label ?: $value,
         };
     }

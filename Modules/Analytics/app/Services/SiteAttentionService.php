@@ -63,28 +63,28 @@ class SiteAttentionService
         $issues = [];
 
         if ($site->status !== SiteStatus::Active) {
-            $issues[] = ['level' => 'warning', 'text' => 'Site is '.strtolower($site->status->getLabel()).' (not public).'];
+            $issues[] = ['level' => 'warning', 'text' => __('analytics.attention.not_public', ['status' => $site->status->getLabel()])];
         }
 
         if ($lastPublished === null) {
-            $issues[] = ['level' => 'danger', 'text' => 'No published articles yet.'];
+            $issues[] = ['level' => 'danger', 'text' => __('analytics.attention.no_articles')];
         } elseif ($lastPublished->lt(now()->subDays(self::STALE_DAYS))) {
-            $issues[] = ['level' => 'warning', 'text' => 'Nothing published for '.$lastPublished->diffForHumans(syntax: true).'.'];
+            $issues[] = ['level' => 'warning', 'text' => __('analytics.attention.stale', ['time' => $lastPublished->diffForHumans(syntax: true)])];
         }
 
         $now = (int) ($traffic['current']['page_views'] ?? 0);
         $before = (int) ($traffic['previous']['page_views'] ?? 0);
 
         if ($before > 0 && $now < $before * (1 - self::TRAFFIC_DROP_PERCENT / 100)) {
-            $issues[] = ['level' => 'danger', 'text' => 'Traffic down '.round((1 - $now / $before) * 100).'% vs the previous 7 days.'];
+            $issues[] = ['level' => 'danger', 'text' => __('analytics.attention.traffic_down', ['percent' => round((1 - $now / $before) * 100)])];
         }
 
         if ($seo['average'] !== null && $seo['average'] < self::MIN_SEO_SCORE) {
-            $issues[] = ['level' => 'warning', 'text' => "Average SEO score is {$seo['average']}."];
+            $issues[] = ['level' => 'warning', 'text' => __('analytics.attention.seo_average', ['score' => $seo['average']])];
         }
 
         if ($seo['poor'] > 0) {
-            $issues[] = ['level' => 'info', 'text' => "{$seo['poor']} articles score below 50 for SEO."];
+            $issues[] = ['level' => 'info', 'text' => trans_choice('analytics.attention.seo_poor', (int) $seo['poor'], ['count' => $seo['poor']])];
         }
 
         return [

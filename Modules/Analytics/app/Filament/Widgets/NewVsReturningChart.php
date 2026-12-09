@@ -14,7 +14,10 @@ class NewVsReturningChart extends ChartWidget
 
     protected static bool $isDiscovered = false;
 
-    protected ?string $heading = 'New vs returning visits';
+    public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return __('analytics.new_vs_returning_chart.new_vs_returning_visits');
+    }
 
     protected ?string $maxHeight = '260px';
 

@@ -109,10 +109,10 @@ final readonly class DateRange
     public function label(): string
     {
         if ($this->from->isSameDay($this->to)) {
-            return $this->from->format('M j, Y');
+            return $this->from->translatedFormat('M j, Y');
         }
 
-        return $this->from->format($this->from->isSameYear($this->to) ? 'M j' : 'M j, Y').' – '.$this->to->format('M j, Y');
+        return $this->from->translatedFormat($this->from->isSameYear($this->to) ? 'M j' : 'M j, Y').' – '.$this->to->translatedFormat('M j, Y');
     }
 
     /** @return list<CarbonImmutable> every day of the range */

@@ -33,10 +33,10 @@ class Behaviour extends AnalyticsPage
         return [
             ReportTableWidget::make(['report' => 'entry_pages', 'limit' => 15]),
             ReportTableWidget::make(['report' => 'exit_pages', 'limit' => 15]),
-            ReportTableWidget::make(['report' => 'scroll_depth', 'limit' => 15, 'description' => 'Share of the views that reached each part of the article.']),
-            ReportTableWidget::make(['report' => 'next_pages', 'limit' => 15, 'description' => 'The page opened next, in the same visit.']),
+            ReportTableWidget::make(['report' => 'scroll_depth', 'limit' => 15, 'description' => __('analytics.behaviour.share_views_reached_each_part_article')]),
+            ReportTableWidget::make(['report' => 'next_pages', 'limit' => 15, 'description' => __('analytics.behaviour.page_opened_next_same_visit')]),
             ReportTableWidget::make(['report' => 'search_terms', 'limit' => 15]),
-            ReportTableWidget::make(['report' => 'searches_no_results', 'limit' => 15, 'description' => 'What readers looked for and did not find: ideas for new articles.']),
+            ReportTableWidget::make(['report' => 'searches_no_results', 'limit' => 15, 'description' => __('analytics.behaviour.what_readers_looked_did_not_find')]),
         ];
     }
 }

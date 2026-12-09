@@ -18,7 +18,10 @@ class AllSitesTrafficChart extends ChartWidget
 
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'Page views per site';
+    public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return __('analytics.all_sites_traffic_chart.page_views_per_site');
+    }
 
     protected int|string|array $columnSpan = 'full';
 

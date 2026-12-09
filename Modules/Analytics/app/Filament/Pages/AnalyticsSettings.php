@@ -36,21 +36,21 @@ class AnalyticsSettings extends SettingsPage
     protected function tabs(): array
     {
         return [
-            Tab::make('Weekly email')->icon(Heroicon::OutlinedEnvelope)->schema([
-                Section::make('Weekly analytics email')
-                    ->description('Every Monday morning: last week\'s visitors, top articles, sources and countries, compared with the week before.')
+            Tab::make('Weekly email')->label(__('analytics.analytics_settings.weekly_email'))->icon(Heroicon::OutlinedEnvelope)->schema([
+                Section::make(__('analytics.analytics_settings.weekly_analytics_email'))
+                    ->description(__('analytics.analytics_settings.every_monday_morning_last_week_s'))
                     ->schema([
                         Toggle::make('analytics.weekly_report')
-                            ->label('Send the weekly email for this site'),
+                            ->label(__('analytics.analytics_settings.send_weekly_email_site')),
                         TextInput::make('analytics.weekly_report_emails')
-                            ->label('Send to')
-                            ->helperText('Email addresses separated by commas. Empty: every Super Admin and Editor.')
-                            ->placeholder('editor@example.com, owner@example.com')
+                            ->label(__('analytics.analytics_settings.send'))
+                            ->helperText(__('analytics.analytics_settings.email_addresses_separated_commas_empty_every'))
+                            ->placeholder(__('analytics.analytics_settings.editor_example_com_owner_example_com'))
                             ->maxLength(1000)
                             ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
                                 foreach (array_filter(array_map('trim', explode(',', (string) $value))) as $email) {
                                     if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-                                        $fail("\"{$email}\" is not a valid email address.");
+                                        $fail(__('analytics.analytics_settings.invalid_email', ['email' => $email]));
 
                                         return;
                                     }

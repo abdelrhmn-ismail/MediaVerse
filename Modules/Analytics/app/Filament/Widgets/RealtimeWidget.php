@@ -9,6 +9,7 @@ use Modules\Analytics\Enums\SourceType;
 use Modules\Analytics\Services\AnalyticsReportService;
 use Modules\Analytics\Services\SiteReportService;
 use Modules\Analytics\Support\Countries;
+use Modules\Analytics\Support\Label;
 
 /**
  * Selected site: who is on the site right now (last 5 minutes): how many, which pages,
@@ -42,11 +43,11 @@ class RealtimeWidget extends Widget
             'devices' => $realtime['devices'],
             'visits' => $this->withFeed ? app(AnalyticsReportService::class)->latestVisits(20)->map(fn ($visit) => [
                 'time' => $visit->last_activity_at?->diffForHumans(short: true),
-                'source' => $this->source($visit->source_type)?->getLabel() ?? 'Unknown',
+                'source' => $this->source($visit->source_type)?->getLabel() ?? __('analytics.labels.unknown'),
                 'sourceColor' => $this->source($visit->source_type)?->chartColor() ?? '#64748b',
                 'from' => $visit->source_name ?? $visit->search_engine ?? $visit->social_network ?? $visit->utm_campaign ?? $visit->referrer_host,
-                'device' => trim(ucfirst((string) $visit->device_type).' · '.$visit->os_name.' · '.$visit->browser_name, ' ·'),
-                'place' => trim(collect([$visit->city, $visit->country_name])->filter()->implode(', ')) ?: 'Unknown location',
+                'device' => trim(Label::of(ucfirst((string) $visit->device_type)).' · '.$visit->os_name.' · '.$visit->browser_name, ' ·'),
+                'place' => trim(collect([$visit->city, $visit->country_name])->filter()->implode(', ')) ?: __('analytics.realtime.unknown_location'),
                 'flag' => Countries::flag($visit->country_code),
                 'landing' => $visit->landing_path,
                 'exit' => $visit->exit_path,

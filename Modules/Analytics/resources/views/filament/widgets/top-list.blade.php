@@ -1,15 +1,15 @@
 <x-filament-widgets::widget>
     <x-filament::section :heading="$heading" :description="$description" compact>
         @if (empty($rows))
-            <p style="opacity:.6;font-size:.875rem;padding:1rem 0;text-align:center">No data for this period yet.</p>
+            <p style="opacity:.6;font-size:.875rem;padding:1rem 0;text-align:center">{{ __('analytics.common.no_data') }}</p>
         @else
             <table style="width:100%;font-size:.875rem;border-collapse:collapse">
                 <thead>
                     <tr style="opacity:.6;font-size:.75rem;text-transform:uppercase;letter-spacing:.03em">
-                        <th style="text-align:left;padding:.25rem 0;font-weight:500">Name</th>
-                        <th style="text-align:right;padding:.25rem .5rem;font-weight:500">{{ $metricLabel }}</th>
-                        <th style="text-align:right;padding:.25rem .5rem;font-weight:500">Visitors</th>
-                        <th style="text-align:right;padding:.25rem 0;font-weight:500">Engaged</th>
+                        <th style="text-align:start;padding:.25rem 0;font-weight:500">{{ __('analytics.widgets.col_name') }}</th>
+                        <th style="text-align:end;padding:.25rem .5rem;font-weight:500">{{ $metricLabel }}</th>
+                        <th style="text-align:end;padding:.25rem .5rem;font-weight:500">{{ __('analytics.widgets.col_visitors') }}</th>
+                        <th style="text-align:end;padding:.25rem 0;font-weight:500">{{ __('analytics.widgets.col_engaged') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -24,9 +24,9 @@
                                     @endif
                                 </div>
                             </td>
-                            <td style="text-align:right;padding:.3rem .5rem;font-variant-numeric:tabular-nums;font-weight:600">{{ $row['value'] }} <span style="opacity:.5;font-weight:400;font-size:.75rem">{{ $row['share'] }}%</span></td>
-                            <td style="text-align:right;padding:.3rem .5rem;font-variant-numeric:tabular-nums">{{ $row['visitors'] }}</td>
-                            <td style="text-align:right;padding:.3rem 0;font-variant-numeric:tabular-nums;opacity:.8">{{ $row['engaged'] }}</td>
+                            <td style="text-align:end;padding:.3rem .5rem;font-variant-numeric:tabular-nums;font-weight:600">{{ $row['value'] }} <span style="opacity:.5;font-weight:400;font-size:.75rem">{{ $row['share'] }}%</span></td>
+                            <td style="text-align:end;padding:.3rem .5rem;font-variant-numeric:tabular-nums">{{ $row['visitors'] }}</td>
+                            <td style="text-align:end;padding:.3rem 0;font-variant-numeric:tabular-nums;opacity:.8">{{ $row['engaged'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>

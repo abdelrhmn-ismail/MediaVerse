@@ -17,7 +17,10 @@ class ScrollDepthChart extends ChartWidget
 
     protected static ?int $sort = 3;
 
-    protected ?string $heading = 'How far pages are read';
+    public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return __('analytics.scroll_depth_chart.how_far_pages_read');
+    }
 
     protected ?string $maxHeight = '280px';
 
@@ -29,10 +32,10 @@ class ScrollDepthChart extends ChartWidget
     protected function getData(): array
     {
         $report = app(SiteReportService::class)->timeOnSite($this->range());
-        $datasets = [['label' => 'This period (%)', 'data' => array_values($report['current']['scroll']), 'backgroundColor' => '#f59e0b']];
+        $datasets = [['label' => __('analytics.scroll_depth_chart.period'), 'data' => array_values($report['current']['scroll']), 'backgroundColor' => '#f59e0b']];
 
         if ($report['previous'] !== null) {
-            $datasets[] = ['label' => 'Previous period (%)', 'data' => array_values($report['previous']['scroll']), 'backgroundColor' => '#fcd34d'];
+            $datasets[] = ['label' => __('analytics.scroll_depth_chart.previous_period'), 'data' => array_values($report['previous']['scroll']), 'backgroundColor' => '#fcd34d'];
         }
 
         return [

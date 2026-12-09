@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
 use Modules\Analytics\Data\DateRange;
 use Modules\Analytics\Services\RollupService;
 use Modules\Analytics\Services\SiteReportService;
+use Modules\Analytics\Support\Label;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
@@ -62,22 +63,22 @@ abstract class AnalyticsPage extends BaseDashboard
     {
         return [
             Select::make('period')
-                ->label('Date range')
-                ->options(DateRange::PRESETS)
+                ->label(__('analytics.analytics_page.date_range'))
+                ->options(array_map(Label::of(...), DateRange::PRESETS))
                 ->default(DateRange::DEFAULT)
                 ->selectablePlaceholder(false),
             DatePicker::make('from')
-                ->label('From')
+                ->label(__('analytics.analytics_page.from'))
                 ->native(false)
                 ->maxDate(now())
                 ->visible(fn (Get $get): bool => $get('period') === 'custom'),
             DatePicker::make('to')
-                ->label('To')
+                ->label(__('analytics.analytics_page.to'))
                 ->native(false)
                 ->maxDate(now())
                 ->visible(fn (Get $get): bool => $get('period') === 'custom'),
             Toggle::make('compare')
-                ->label('Compare to previous period')
+                ->label(__('analytics.analytics_page.compare_previous_period'))
                 ->default(true)
                 ->inline(false),
         ];
@@ -98,7 +99,7 @@ abstract class AnalyticsPage extends BaseDashboard
     {
         $range = $this->range();
 
-        return $range->label().($range->compare ? ' · compared with '.$range->previous()->label() : '');
+        return $range->label().($range->compare ? ' · '.__('analytics.analytics_page.compared_with', ['period' => $range->previous()->label()]) : '');
     }
 
     /** CSV of one of the page's reports. */
@@ -113,28 +114,28 @@ abstract class AnalyticsPage extends BaseDashboard
 
         return array_values(array_filter([
             $reports === [] ? null : Action::make('export')
-                ->label('Export CSV')
+                ->label(__('analytics.analytics_page.export_csv'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 ->schema([
                     Select::make('report')
-                        ->label('Report')
-                        ->options(array_combine($reports, array_map(fn (string $report) => SiteReportService::title($report), $reports)))
+                        ->label(__('analytics.analytics_page.report'))
+                        ->options(array_combine($reports, array_map(fn (string $report) => Label::of(SiteReportService::title($report)), $reports)))
                         ->default($reports[0])
                         ->required()
                         ->selectablePlaceholder(false),
                 ])
-                ->modalSubmitActionLabel('Download')
+                ->modalSubmitActionLabel(__('analytics.analytics_page.download'))
                 ->action(fn (array $data): StreamedResponse => $this->export((string) $data['report'])),
             Action::make('refresh')
-                ->label('Refresh numbers')
+                ->label(__('analytics.analytics_page.refresh_numbers'))
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
-                ->tooltip('Rebuild today\'s and yesterday\'s numbers now instead of waiting for the hourly roll-up.')
+                ->tooltip(__('analytics.analytics_page.rebuild_today_s_yesterday_s_numbers'))
                 ->action(function (RollupService $rollup): void {
                     $rollup->rollupSites([Carbon::today(), Carbon::yesterday()], tenant('id'));
 
-                    Notification::make()->success()->title('Numbers refreshed')->send();
+                    Notification::make()->success()->title(__('analytics.analytics_page.numbers_refreshed'))->send();
 
                     $this->redirect(static::getUrl(), navigate: true);
                 }),

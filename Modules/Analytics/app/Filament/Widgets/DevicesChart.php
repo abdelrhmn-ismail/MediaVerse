@@ -8,7 +8,10 @@ class DevicesChart extends BreakdownChart
 {
     protected static ?int $sort = 5;
 
-    protected ?string $heading = 'Devices';
+    public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return __('analytics.devices_chart.devices');
+    }
 
     protected function dimension(): string
     {

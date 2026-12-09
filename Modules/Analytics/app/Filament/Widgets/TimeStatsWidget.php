@@ -36,12 +36,12 @@ class TimeStatsWidget extends StatsOverviewWidget
         $before = $report['previous'];
 
         return [
-            $this->stat('Avg. engaged time per visit', Format::duration($now['avg_visit']), $now['avg_visit'], $before['avg_visit'] ?? null),
-            $this->stat('Median per visit', Format::duration($now['median_visit']), $now['median_visit'], $before['median_visit'] ?? null, help: 'Estimated from the time buckets.'),
-            $this->stat('Pages read to 50%', $now['scroll'][50].'%', $now['scroll'][50], $before['scroll'][50] ?? null),
-            $this->stat('Avg. engaged time per page', Format::duration($now['avg_page']), $now['avg_page'], $before['avg_page'] ?? null),
-            $this->stat('Median per page', Format::duration($now['median_page']), $now['median_page'], $before['median_page'] ?? null, help: 'Estimated from the time buckets.'),
-            $this->stat('Pages read to the end', $now['scroll'][100].'%', $now['scroll'][100], $before['scroll'][100] ?? null),
+            $this->stat(__('analytics.time_stats_widget.avg_engaged_time_per_visit'), Format::duration($now['avg_visit']), $now['avg_visit'], $before['avg_visit'] ?? null),
+            $this->stat(__('analytics.time_stats_widget.median_per_visit'), Format::duration($now['median_visit']), $now['median_visit'], $before['median_visit'] ?? null, help: __('analytics.time_stats_widget.estimated_time_buckets')),
+            $this->stat(__('analytics.time_stats_widget.pages_read_50'), $now['scroll'][50].'%', $now['scroll'][50], $before['scroll'][50] ?? null),
+            $this->stat(__('analytics.time_stats_widget.avg_engaged_time_per_page'), Format::duration($now['avg_page']), $now['avg_page'], $before['avg_page'] ?? null),
+            $this->stat(__('analytics.time_stats_widget.median_per_page'), Format::duration($now['median_page']), $now['median_page'], $before['median_page'] ?? null, help: __('analytics.time_stats_widget.estimated_time_buckets')),
+            $this->stat(__('analytics.time_stats_widget.pages_read_end'), $now['scroll'][100].'%', $now['scroll'][100], $before['scroll'][100] ?? null),
         ];
     }
 }

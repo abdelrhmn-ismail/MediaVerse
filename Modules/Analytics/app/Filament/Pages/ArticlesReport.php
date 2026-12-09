@@ -40,9 +40,9 @@ class ArticlesReport extends AnalyticsPage
         return [
             ...parent::filterComponents(),
             Select::make('article')
-                ->label('Article (for the detail below)')
+                ->label(__('analytics.articles_report.article_detail_below'))
                 ->options(fn (): array => app(SiteReportService::class)->articleOptions($this->range()))
-                ->placeholder('Most read article')
+                ->placeholder(__('analytics.articles_report.most_read_article'))
                 ->searchable(),
         ];
     }
@@ -61,12 +61,12 @@ class ArticlesReport extends AnalyticsPage
     public function getWidgets(): array
     {
         return [
-            ReportTableWidget::make(['report' => 'articles', 'limit' => 100, 'heading' => 'All articles read in the period', 'fullWidth' => true]),
-            ReportTableWidget::make(['report' => 'rising_articles', 'limit' => 10, 'description' => 'Most views gained against the previous period.']),
-            ReportTableWidget::make(['report' => 'article_categories', 'limit' => 10, 'heading' => 'Categories']),
+            ReportTableWidget::make(['report' => 'articles', 'limit' => 100, 'heading' => __('analytics.articles_report.all_articles_read_period'), 'fullWidth' => true]),
+            ReportTableWidget::make(['report' => 'rising_articles', 'limit' => 10, 'description' => __('analytics.articles_report.most_views_gained_against_previous_period')]),
+            ReportTableWidget::make(['report' => 'article_categories', 'limit' => 10, 'heading' => __('analytics.articles_report.categories')]),
             ArticleTrendChart::class,
-            ReportTableWidget::make(['report' => 'article_sources', 'forSelectedArticle' => true, 'heading' => 'Where its readers came from']),
-            ReportTableWidget::make(['report' => 'article_countries', 'forSelectedArticle' => true, 'heading' => 'Its readers\' countries']),
+            ReportTableWidget::make(['report' => 'article_sources', 'forSelectedArticle' => true, 'heading' => __('analytics.articles_report.where_readers_came')]),
+            ReportTableWidget::make(['report' => 'article_countries', 'forSelectedArticle' => true, 'heading' => __('analytics.articles_report.readers_countries')]),
         ];
     }
 }

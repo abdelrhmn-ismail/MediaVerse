@@ -73,8 +73,8 @@ class Dashboard extends AnalyticsPage
             SiteTrafficChart::class,
             SourcesChart::class,
             DevicesChart::class,
-            TopListWidget::make(['heading' => 'Top pages', 'dimension' => 'page', 'metric' => 'page_views']),
-            TopListWidget::make(['heading' => 'Top referrers', 'dimension' => 'referrer_host']),
+            TopListWidget::make(['heading' => __('analytics.dashboard.top_pages'), 'dimension' => 'page', 'metric' => 'page_views']),
+            TopListWidget::make(['heading' => __('analytics.dashboard.top_referrers'), 'dimension' => 'referrer_host']),
             SeoHealthStats::class,
         ];
     }

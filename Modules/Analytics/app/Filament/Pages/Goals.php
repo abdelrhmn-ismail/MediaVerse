@@ -36,8 +36,8 @@ class Goals extends AnalyticsPage
     {
         return [
             GoalStatsWidget::class,
-            ReportTableWidget::make(['report' => 'goals_by_source', 'fullWidth' => true, 'description' => 'Which sources bring readers who sign up, comment, share or click out.']),
-            ReportTableWidget::make(['report' => 'goals_by_article', 'limit' => 20, 'fullWidth' => true, 'description' => 'Articles where goals were reached, with goals per 100 views.']),
+            ReportTableWidget::make(['report' => 'goals_by_source', 'fullWidth' => true, 'description' => __('analytics.goals.which_sources_bring_readers_who_sign')]),
+            ReportTableWidget::make(['report' => 'goals_by_article', 'limit' => 20, 'fullWidth' => true, 'description' => __('analytics.goals.articles_where_goals_were_reached_goals')]),
         ];
     }
 }

@@ -36,7 +36,7 @@ class GoalStatsWidget extends StatsOverviewWidget
             $stat = $this->stat($goal['label'], Format::count($goal['events']), $goal['events'], $goal['previous']['events'] ?? null);
 
             // Keep the change line, add the conversion rate under it.
-            $rate = $goal['rate'].'% of visits';
+            $rate = __('analytics.goal_stats.rate', ['rate' => $goal['rate']]);
 
             return $goal['previous'] !== null ? $stat->description($stat->getDescription().' · '.$rate) : $stat->description($rate);
         }, app(SiteReportService::class)->goals($this->range())));

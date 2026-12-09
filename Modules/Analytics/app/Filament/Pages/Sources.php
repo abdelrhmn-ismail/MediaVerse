@@ -37,9 +37,9 @@ class Sources extends AnalyticsPage
             ReportTableWidget::make(['report' => 'referrers', 'limit' => 15]),
             ReportTableWidget::make(['report' => 'search_engines']),
             ReportTableWidget::make(['report' => 'social_networks']),
-            ReportTableWidget::make(['report' => 'ai_assistants', 'description' => 'ChatGPT, Perplexity, Gemini, Copilot, Claude, ...']),
-            ReportTableWidget::make(['report' => 'news', 'description' => 'news.google.com and the Discover feed of the Google app.']),
-            ReportTableWidget::make(['report' => 'campaigns', 'limit' => 15, 'description' => 'Links tagged with utm_source / utm_medium / utm_campaign.']),
+            ReportTableWidget::make(['report' => 'ai_assistants', 'description' => __('analytics.sources.chatgpt_perplexity_gemini_copilot_claude')]),
+            ReportTableWidget::make(['report' => 'news', 'description' => __('analytics.sources.news_google_com_discover_feed_google')]),
+            ReportTableWidget::make(['report' => 'campaigns', 'limit' => 15, 'description' => __('analytics.sources.links_tagged_utm_source_utm_medium')]),
         ];
     }
 }

@@ -1,7 +1,7 @@
 <x-filament-widgets::widget>
-    <x-filament::section heading="Visitors on the map" description="Each bubble is a country, sized by visits." compact>
+    <x-filament::section :heading="__('analytics.widgets.map')" :description="__('analytics.widgets.map_help')" compact>
         @if (empty($bubbles))
-            <p style="opacity:.6;font-size:.875rem;padding:1rem 0;text-align:center">No located visits for this period yet.</p>
+            <p style="opacity:.6;font-size:.875rem;padding:1rem 0;text-align:center">{{ __('analytics.widgets.no_located') }}</p>
         @else
             <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:1rem">
                 <svg viewBox="0 0 {{ $width }} {{ $height }}" role="img" aria-label="World map of visits" style="width:100%;height:auto;border-radius:.5rem;background:rgba(99,102,241,.05)">
