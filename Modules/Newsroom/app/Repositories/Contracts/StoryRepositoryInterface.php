@@ -23,4 +23,10 @@ interface StoryRepositoryInterface extends RepositoryInterface
     public function skipUnseenSince(\Carbon\CarbonInterface $since, string $reason): int;
 
     public function findByFingerprint(string $fingerprint): ?Story;
+
+    /** @return Collection<int, Story> stories in the plan of that day (any status but skipped), by publish time, with category and article */
+    public function plannedOn(\Carbon\CarbonInterface $date): Collection;
+
+    /** @return Collection<int, Story> found stories not planned yet, seen since then, fit at least $minFit (or not rated), best score first */
+    public function candidates(\Carbon\CarbonInterface $seenSince, int $minFit, int $limit): Collection;
 }

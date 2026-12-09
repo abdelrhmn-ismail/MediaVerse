@@ -178,6 +178,51 @@ class AiService
         ];
     }
 
+    /**
+     * About how many articles today's allowance still covers, if one article takes $calls requests
+     * and $tokens tokens. Each model counts on its own; a per-account provider (OpenRouter) counts once.
+     * Null when no configured model has a counted limit (nothing to hold the plan back).
+     * The allowance is shared by every site, so this is an estimate, not a reservation.
+     */
+    public function articlesLeftToday(int $calls, int $tokens): ?int
+    {
+        $total = 0;
+        $limited = false;
+
+        foreach ($this->providers() as $provider => $config) {
+            if (blank($config['key'] ?? null) || ($config['models'] ?? []) === []) {
+                continue;
+            }
+
+            $perAccount = (bool) ($config['per_account'] ?? false);
+            $dailyRequests = (int) ($config['daily_requests'] ?? 0);
+            $dailyTokens = (int) ($config['daily_tokens'] ?? 0);
+
+            if ($dailyRequests <= 0 && $dailyTokens <= 0) {
+                return null;
+            }
+
+            $limited = true;
+            $models = (array) ($config['models'] ?? []);
+
+            foreach ($perAccount ? array_slice($models, 0, 1) : $models as $model) {
+                $usage = $this->usage->today($provider, (string) $model);
+
+                if ($usage?->isResting()) {
+                    continue;
+                }
+
+                $requests = $perAccount ? $this->usage->providerRequestsToday($provider) : (int) ($usage->requests ?? 0);
+                $byRequests = $dailyRequests > 0 ? intdiv(max(0, $dailyRequests - $requests), max(1, $calls)) : PHP_INT_MAX;
+                $byTokens = $dailyTokens > 0 ? intdiv(max(0, $dailyTokens - (int) ($usage->tokens ?? 0)), max(1, $tokens)) : PHP_INT_MAX;
+
+                $total += min($byRequests, $byTokens);
+            }
+        }
+
+        return $limited ? $total : null;
+    }
+
     /** True when at least one provider has a key and a model. */
     public function isConfigured(): bool
     {

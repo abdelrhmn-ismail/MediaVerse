@@ -26,6 +26,7 @@ use Modules\Newsroom\Enums\ArticleType;
 use Modules\Newsroom\Enums\StoryStatus;
 use Modules\Newsroom\Models\Story;
 use Modules\Newsroom\Services\DiscoveryService;
+use Modules\Newsroom\Services\PlannerService;
 use Modules\Newsroom\Services\WriterService;
 use UnitEnum;
 use Modules\Core\Filament\Concerns\TranslatedPage;
@@ -153,6 +154,16 @@ class StoryIdeas extends Page implements HasTable
                             ->actions($article ? [Action::make('open')->label(__('newsroom.story_ideas.open_draft'))->url(ArticleResource::getUrl('edit', ['record' => $article]))] : [])
                             ->persistent()
                             ->send();
+                    }),
+                Action::make('plan')
+                    ->label(__('newsroom.story_ideas.add_to_plan'))
+                    ->icon(Heroicon::OutlinedClipboardDocumentList)
+                    ->color('gray')
+                    ->visible(fn (Story $story): bool => in_array($story->status, [StoryStatus::New, StoryStatus::Skipped, StoryStatus::Failed], true))
+                    ->action(function (Story $story, PlannerService $planner): void {
+                        $story = $planner->add($story);
+
+                        Notification::make()->success()->title(__('newsroom.story_ideas.added_to_plan', ['time' => $story->publish_at?->format('H:i') ?? '—']))->send();
                     }),
                 Action::make('open')
                     ->label(__('newsroom.story_ideas.article'))

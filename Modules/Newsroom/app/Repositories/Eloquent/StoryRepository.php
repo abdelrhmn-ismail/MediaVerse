@@ -41,4 +41,28 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
     {
         return $this->query()->where('fingerprint', $fingerprint)->first();
     }
+
+    public function plannedOn(\Carbon\CarbonInterface $date): Collection
+    {
+        return $this->query()
+            ->with(['category.parent', 'article'])
+            ->whereDate('plan_date', $date->toDateString())
+            ->where('status', '!=', StoryStatus::Skipped)
+            ->orderByRaw('publish_at is null')
+            ->orderBy('publish_at')
+            ->orderByDesc('score')
+            ->get();
+    }
+
+    public function candidates(\Carbon\CarbonInterface $seenSince, int $minFit, int $limit): Collection
+    {
+        return $this->query()
+            ->where('status', StoryStatus::New)
+            ->where('last_seen_at', '>=', $seenSince)
+            ->where(fn ($q) => $q->whereNull('niche_fit')->orWhere('niche_fit', '>=', $minFit))
+            ->orderByDesc('score')
+            ->orderByDesc('last_seen_at')
+            ->limit($limit)
+            ->get();
+    }
 }

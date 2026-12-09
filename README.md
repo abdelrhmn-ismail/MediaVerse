@@ -99,6 +99,7 @@ The demo command refuses to run in production.
 | `php artisan analytics:weekly-report` | Email each site's weekly analytics summary to its editors (Mondays 07:00) |
 | `php artisan seo:rescore` | Recalculate the SEO score of every article |
 | `php artisan tenants:migrate` | Run new site migrations on every site database |
+| `php artisan newsroom:plan --site=finance` | Plan the next round of today's articles from the found stories (hourly; `--whole-day` fills the day) |
 | `php artisan lang:check` | Check the admin translations (same keys in English and Arabic, no direct text in admin code) |
 
 ## Tests
