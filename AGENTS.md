@@ -143,7 +143,8 @@ The admin panel (both Filament panels) is in English by default and in Arabic fo
 4. **Service messages** an admin can see (`ValidationException`, notifications) are keys too. Text that is saved (SEO issues, logs) stays English.
 5. **Views:** logical CSS (`text-align: start`, `margin-inline-start`), dates with `translatedFormat()`. Numbers keep Western digits in every language.
 6. **New language:** add `resources/lang/{code}/` (copy `en`, translate) and one line in `config/admin-locales.php`. No code changes.
-7. Run `php artisan lang:check` before committing: same keys in every language, same placeholders, no unknown keys, no direct text in Filament code.
+7. **Helper:** `python3 scripts/admin_text_to_keys.py` finds fixed English text in Filament code and admin Blade views and swaps it for keys (dry run first, then `--write`; texts already in the lang file reuse their key). It writes the Arabic to translate in `storage/app/lang-todo.json`; fill it and run `--apply-todo`. Texts with values are listed for a hand-made `:placeholder`.
+8. Run `php artisan lang:check` before committing: same keys in every language, same placeholders, no unknown keys, no direct text in Filament code.
 
 ## 6. Tests
 

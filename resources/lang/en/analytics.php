@@ -376,6 +376,8 @@ return [
         'no_visits' => 'No visits recorded yet.',
         'map' => 'Visitors on the map',
         'map_help' => 'Each bubble is a country, sized by visits.',
+        'map_aria' => 'World map of visits',
+        'map_bubble' => ':country: :visits visits (:share%)',
         'no_located' => 'No located visits for this period yet.',
         'attention' => 'Needs attention',
         'attention_help' => 'Checked on every site: fresh articles, traffic trend (7 days), SEO scores, status.',
