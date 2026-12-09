@@ -39,6 +39,7 @@
     </div>
     <div class="mx-auto max-w-6xl px-4 pb-8">
         <x-theme::newsletter-box id="footer-newsletter-email" />
+        <x-theme::push-button class="mt-4" />
     </div>
     <div class="border-t border-gray-200">
         <p class="mx-auto max-w-6xl px-4 py-4 text-gray-500">{{ $copyright ?? '' }}</p>

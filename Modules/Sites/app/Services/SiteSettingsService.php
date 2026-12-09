@@ -12,14 +12,14 @@ use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
  * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy,
- * robots, indexing, indexnow, layout, code, comments, markets, analytics, newsroom, performance.
+ * robots, indexing, indexnow, layout, code, comments, markets, analytics, newsroom, performance, distribution.
  * Read with dot notation: get('seo.title_template').
  *
  * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets', 'analytics', 'newsroom', 'performance'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets', 'analytics', 'newsroom', 'performance', 'distribution'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -105,6 +105,21 @@ class SiteSettingsService
                 'explainer' => ['min' => 1200, 'max' => 1800],
                 'guide' => ['min' => 1500, 'max' => 2500],
             ],
+        ],
+        // Social channels and web push (Distribution module, Settings › Distribution): all off until set up.
+        // bluesky_password and facebook_token are stored encrypted (DistributionService).
+        'distribution' => [
+            'articles' => 'all',
+            'template' => "{title}\n\n{excerpt}",
+            'telegram_enabled' => false,
+            'telegram_channel' => null,
+            'bluesky_enabled' => false,
+            'bluesky_handle' => null,
+            'bluesky_password' => null,
+            'facebook_enabled' => false,
+            'facebook_page_id' => null,
+            'facebook_token' => null,
+            'push_enabled' => false,
         ],
     ];
 

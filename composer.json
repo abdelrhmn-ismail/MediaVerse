@@ -15,6 +15,7 @@
         "league/flysystem-aws-s3-v3": "^3.0",
         "matomo/device-detector": "^6.5",
         "matomo/searchengine-and-social-list": "^3.14",
+        "minishlink/web-push": "^11.0",
         "nwidart/laravel-modules": "^13.6",
         "stancl/tenancy": "^3.10"
     },

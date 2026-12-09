@@ -112,6 +112,7 @@ The demo command refuses to run in production.
 | `php artisan newsroom:learn-style` | Suggest style rules from what editors change in AI drafts (weekly) |
 | `php artisan newsroom:eval --site=finance [--limit=5]` | Score the AI writer on the eval set (by hand after a prompt change; real AI calls) |
 | `php artisan media:sizes {site?} [--force]` | Make the responsive image sizes (WebP copies for `srcset`) of images saved before step 7 of phase 17; new uploads get them at once |
+| `php artisan distribution:send [--site=finance]` | Send social posts and web push alerts still waiting after their article went live (every 5 minutes; normally the queue sends them at once) |
 | `php artisan lang:check` | Check the admin translations (same keys in English and Arabic, no direct text in admin code) |
 
 ## Tests

@@ -13,5 +13,6 @@
     "Pages": true,
     "Markets": true,
     "Newsroom": true,
-    "Integrations": true
+    "Integrations": true,
+    "Distribution": true
 }

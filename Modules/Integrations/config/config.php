@@ -27,5 +27,6 @@ return [
         Integrations\Seo\SearchConsoleIntegration::class,
         Integrations\Seo\PageSpeedIntegration::class,
         Integrations\Channels\TelegramIntegration::class,
+        Integrations\Channels\WebPushIntegration::class,
     ],
 ];
