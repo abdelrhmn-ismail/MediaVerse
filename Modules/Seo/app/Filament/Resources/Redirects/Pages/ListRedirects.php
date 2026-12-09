@@ -18,7 +18,7 @@ class ListRedirects extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Add redirect')
+                ->label(__('seo.list_redirects.add_redirect'))
                 ->using(fn (array $data, CreateAction $action) => ActionErrors::run($action, fn () => app(RedirectService::class)->create($data))),
         ];
     }

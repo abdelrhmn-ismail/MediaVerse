@@ -25,51 +25,51 @@ class NotFoundLogsTable
     {
         return $table
             ->columns([
-                TextColumn::make('path')->label('Missing URL')->searchable()->sortable()->copyable()->wrap(),
+                TextColumn::make('path')->label(__('seo.not_found_logs_table.missing_url'))->searchable()->sortable()->copyable()->wrap(),
                 TextColumn::make('hits')->numeric()->sortable(),
-                TextColumn::make('last_hit_at')->label('Last hit')->since()->sortable(),
+                TextColumn::make('last_hit_at')->label(__('seo.not_found_logs_table.last_hit'))->since()->sortable(),
                 TextColumn::make('referrer')
-                    ->label('Last referrer')
-                    ->placeholder('Direct / unknown')
+                    ->label(__('seo.not_found_logs_table.last_referrer'))
+                    ->placeholder(__('seo.not_found_logs_table.direct_unknown'))
                     ->limit(50)
                     ->tooltip(fn (NotFoundLog $record) => $record->referrer)
                     ->toggleable(),
-                TextColumn::make('created_at')->label('First seen')->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label(__('seo.not_found_logs_table.first_seen'))->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('hits', 'desc')
-            ->emptyStateHeading('No missing URLs')
-            ->emptyStateDescription('Pages of this site that answer "not found" show up here, with how often they are requested.')
+            ->emptyStateHeading(__('seo.not_found_logs_table.no_missing_urls'))
+            ->emptyStateDescription(__('seo.not_found_logs_table.pages_site_answer_not_found_show'))
             ->recordActions([
                 TableActions::menu([
                     Action::make('redirect')
-                        ->label('Redirect…')
+                        ->label(__('seo.not_found_logs_table.redirect'))
                         ->icon(Heroicon::OutlinedArrowUturnRight)
                         ->color('primary')
-                        ->modalHeading(fn (NotFoundLog $record) => "Redirect {$record->path}")
-                        ->modalSubmitActionLabel('Create redirect')
+                        ->modalHeading(fn (NotFoundLog $record) => __('seo.not_found_logs_table.redirect_path', ['path' => $record->path]))
+                        ->modalSubmitActionLabel(__('seo.not_found_logs_table.create_redirect'))
                         ->schema(RedirectForm::fields(withFrom: false))
                         ->action(function (NotFoundLog $record, array $data, Action $action): void {
                             ActionErrors::run($action, fn () => app(NotFoundService::class)->redirect($record, $data));
 
-                            Notification::make()->success()->title('Redirect created')->send();
+                            Notification::make()->success()->title(__('seo.not_found_logs_table.redirect_created'))->send();
                         }),
                     Action::make('open')
-                        ->label('Open')
+                        ->label(__('seo.not_found_logs_table.open'))
                         ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                         ->color('gray')
                         ->url(fn (NotFoundLog $record) => tenant()?->url($record->path))
                         ->openUrlInNewTab(),
                     DeleteAction::make()
-                        ->label('Ignore')
-                        ->modalHeading('Ignore this URL?')
-                        ->modalDescription('It is removed from the list. It comes back if it is requested again.')
+                        ->label(__('seo.not_found_logs_table.ignore'))
+                        ->modalHeading(__('seo.not_found_logs_table.ignore_url'))
+                        ->modalDescription(__('seo.not_found_logs_table.removed_list_comes_back_if_requested'))
                         ->using(fn (NotFoundLog $record) => app(NotFoundService::class)->delete($record)),
                 ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->label('Ignore selected')
+                        ->label(__('seo.not_found_logs_table.ignore_selected'))
                         ->using(fn (Collection $records) => $records->each(fn (NotFoundLog $record) => app(NotFoundService::class)->delete($record))),
                 ]),
             ]);

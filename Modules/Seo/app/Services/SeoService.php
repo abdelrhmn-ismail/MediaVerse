@@ -115,6 +115,8 @@ class SeoService
     }
 
     /**
+     * Stored issues are saved in English: they are data, read by reports and the SEO health page.
+     *
      * @param  array<string, mixed>  $seo
      * @return array{seo_score: int, seo_issues: list<string>}
      */
@@ -130,7 +132,7 @@ class SeoService
             'body' => method_exists($seoable, 'bodyHtml') ? $seoable->bodyHtml() : (string) $seoable->getAttribute('body'),
             'image' => $seoable->getAttribute('featured_image'),
             'image_alt' => $seoable->getAttribute('featured_image_alt'),
-        ]);
+        ], 'en');
 
         return [
             'seo_score' => $result['score'],

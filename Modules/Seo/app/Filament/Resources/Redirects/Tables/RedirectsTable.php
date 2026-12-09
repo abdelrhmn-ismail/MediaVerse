@@ -25,36 +25,36 @@ class RedirectsTable
     {
         return $table
             ->columns([
-                TextColumn::make('from_path')->label('Old path')->searchable()->sortable()->copyable()->wrap(),
+                TextColumn::make('from_path')->label(__('seo.redirects_table.old_path'))->searchable()->sortable()->copyable()->wrap(),
                 TextColumn::make('to_path')
-                    ->label('Redirects to')
-                    ->placeholder('Removed (410)')
+                    ->label(__('seo.redirects_table.redirects'))
+                    ->placeholder(__('seo.redirects_table.removed_410'))
                     ->searchable()
                     ->wrap(),
-                TextColumn::make('status_code')->label('Type')->badge()->sortable(),
+                TextColumn::make('status_code')->label(__('seo.redirects_table.type'))->badge()->sortable(),
                 TextColumn::make('hits')->numeric()->sortable(),
-                TextColumn::make('last_hit_at')->label('Last hit')->since()->placeholder('Never')->sortable(),
+                TextColumn::make('last_hit_at')->label(__('seo.redirects_table.last_hit'))->since()->placeholder(__('seo.redirects_table.never'))->sortable(),
                 IconColumn::make('is_automatic')
-                    ->label('Automatic')
+                    ->label(__('seo.redirects_table.automatic'))
                     ->boolean()
                     ->trueIcon(Heroicon::OutlinedBolt)
                     ->falseIcon(Heroicon::OutlinedUser)
                     ->trueColor('info')
                     ->falseColor('gray')
-                    ->tooltip(fn (Redirect $record) => $record->is_automatic ? 'Created when the URL of an article or category changed' : 'Added by an admin'),
-                TextColumn::make('created_at')->label('Added')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                    ->tooltip(fn (Redirect $record) => $record->is_automatic ? __('seo.redirects_table.auto_tip') : __('seo.redirects_table.admin_tip')),
+                TextColumn::make('created_at')->label(__('seo.redirects_table.added'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                SelectFilter::make('status_code')->label('Type')->options(RedirectType::class),
-                TernaryFilter::make('is_automatic')->label('Created')->trueLabel('Automatically')->falseLabel('By an admin'),
+                SelectFilter::make('status_code')->label(__('seo.redirects_table.type'))->options(RedirectType::class),
+                TernaryFilter::make('is_automatic')->label(__('seo.redirects_table.created'))->trueLabel(__('seo.redirects_table.automatically'))->falseLabel(__('seo.redirects_table.admin')),
             ])
-            ->emptyStateHeading('No redirects yet')
-            ->emptyStateDescription('When an article or category URL changes, a redirect from the old URL is added here automatically. Missing URLs from the 404 monitor can be redirected too.')
+            ->emptyStateHeading(__('seo.redirects_table.no_redirects_yet'))
+            ->emptyStateDescription(__('seo.redirects_table.when_article_category_url_changes_redirect'))
             ->recordActions([
                 TableActions::menu([
                     Action::make('test')
-                        ->label('Test')
+                        ->label(__('seo.redirects_table.test'))
                         ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                         ->color('gray')
                         ->url(fn (Redirect $record) => tenant()?->url($record->from_path))

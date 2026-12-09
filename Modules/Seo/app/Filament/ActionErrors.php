@@ -22,7 +22,7 @@ final class ActionErrors
         } catch (ValidationException $e) {
             Notification::make()
                 ->danger()
-                ->title('Not saved')
+                ->title(__('seo.action_errors.not_saved'))
                 ->body((string) collect($e->errors())->flatten()->first())
                 ->send();
 

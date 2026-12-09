@@ -85,7 +85,7 @@ For now there are two languages: **English (default)** and **Arabic**.
     - Integration test results are written in the language of the admin who ran the test.
     - Checked in Arabic in the browser: no English left except names (Groq, Cloudflare, ...) and stored data.
 - [x] 5. Site dashboard, content: Articles, Categories, Tags, Authors, Pages and menus, Media, Comments, Editorial calendar, Write with AI, Story ideas. Done: also Newsletter subscribers and Newsroom settings; calendar month and weekday names follow the admin language; shared action labels (approve, publish, reply, ...) in `actions.php`.
-- [ ] 6. Site dashboard, SEO: settings, health, overview, redirects, 404s, robots, IndexNow, index rules, previews.
+- [x] 6. Site dashboard, SEO: settings, health, overview, redirects, 404s, robots, IndexNow, index rules, previews. Done: the live SEO checklist (SeoAnalyzer) follows the admin language; issues saved with the score stay English (data shown on SEO health).
 - [ ] 7. Site dashboard, analytics: every report page, widget, chart, map and CSV header.
 - [ ] 8. Site dashboard, settings and the rest: site settings tabs, header and footer, newsletter, markets, newsroom settings.
 - [ ] 9. Messages from services that admins see (validation errors, notifications); dates and numbers through Laravel/Filament formatting.

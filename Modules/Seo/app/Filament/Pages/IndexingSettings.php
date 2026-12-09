@@ -58,17 +58,17 @@ class IndexingSettings extends SettingsPage
     {
         return [
             Action::make('submitSitemap')
-                ->label('Submit sitemap URLs now')
+                ->label(__('seo.indexing_settings.submit_sitemap_urls_now'))
                 ->icon(Heroicon::OutlinedPaperAirplane)
                 ->color('gray')
                 ->requiresConfirmation()
-                ->modalDescription('Sends the home page, every category and the newest articles to IndexNow. Use it once after turning IndexNow on, or after big changes.')
+                ->modalDescription(__('seo.indexing_settings.sends_home_page_every_category_newest'))
                 ->action(function (IndexNowService $indexNow): void {
                     $count = $indexNow->submitSitemapUrls();
 
                     $count > 0
-                        ? Notification::make()->success()->title("{$count} URLs sent to IndexNow")->send()
-                        : Notification::make()->warning()->title('Nothing sent')->body('Turn IndexNow on and save first. It never runs when the site is not live or search engines may not index it (SEO settings).')->send();
+                        ? Notification::make()->success()->title(trans_choice('seo.indexing_settings.urls_sent', $count, ['count' => $count]))->send()
+                        : Notification::make()->warning()->title(__('seo.indexing_settings.nothing_sent'))->body(__('seo.indexing_settings.turn_indexnow_save_first_never_runs'))->send();
                 }),
         ];
     }
@@ -80,13 +80,13 @@ class IndexingSettings extends SettingsPage
 
     protected function rulesTab(): Tab
     {
-        return Tab::make('Index rules')->icon(Heroicon::OutlinedFunnel)->schema([
-            Section::make('Keep thin pages out of search results')
-                ->description('These pages get "noindex, follow": Google leaves them out of results but still follows their links to your articles. Search results pages are always "noindex".')
+        return Tab::make('Index rules')->label(__('seo.indexing_settings.index_rules'))->icon(Heroicon::OutlinedFunnel)->schema([
+            Section::make(__('seo.indexing_settings.keep_thin_pages_out_search_results'))
+                ->description(__('seo.indexing_settings.these_pages_get_noindex_follow_google'))
                 ->schema([
                     TextInput::make('indexing.noindex_tags_below')
-                        ->label('Noindex tag pages with fewer articles than')
-                        ->helperText('A tag page with only one or two articles is thin content. 0 indexes every tag page.')
+                        ->label(__('seo.indexing_settings.noindex_tag_pages_fewer_articles_than'))
+                        ->helperText(__('seo.indexing_settings.tag_page_only_one_two_articles'))
                         ->numeric()
                         ->integer()
                         ->minValue(0)
@@ -95,24 +95,24 @@ class IndexingSettings extends SettingsPage
                         ->suffix('articles'),
 
                     Toggle::make('indexing.noindex_authors')
-                        ->label('Noindex author pages')
-                        ->helperText('For sites with one or two authors, whose pages repeat the home page. They also leave the sitemap.'),
+                        ->label(__('seo.indexing_settings.noindex_author_pages'))
+                        ->helperText(__('seo.indexing_settings.sites_one_two_authors_whose_pages')),
 
                     Toggle::make('indexing.noindex_paginated')
-                        ->label('Noindex page 2, 3, … of categories, tags and authors')
-                        ->helperText('Usually best left off: Google uses these pages to find older articles.'),
+                        ->label(__('seo.indexing_settings.noindex_page_2_3_categories_tags'))
+                        ->helperText(__('seo.indexing_settings.usually_best_left_off_google_uses')),
                 ]),
         ]);
     }
 
     protected function indexNowTab(): Tab
     {
-        return Tab::make('IndexNow')->icon(Heroicon::OutlinedBolt)->schema([
-            Section::make('IndexNow')
-                ->description('Tells Bing, Yandex, Seznam, Naver and Yep about new, changed and removed articles within minutes. Google does not use IndexNow (it reads the sitemaps).')
+        return Tab::make('IndexNow')->label(__('seo.indexing_settings.indexnow'))->icon(Heroicon::OutlinedBolt)->schema([
+            Section::make(__('seo.indexing_settings.indexnow'))
+                ->description(__('seo.indexing_settings.tells_bing_yandex_seznam_naver_yep'))
                 ->schema([
                     Toggle::make('indexing.indexnow_enabled')
-                        ->label('Ping IndexNow when an article is published, changed or removed'),
+                        ->label(__('seo.indexing_settings.ping_indexnow_when_article_published_changed')),
 
                     View::make('seo::filament.indexnow-status')
                         ->viewData(function (): array {

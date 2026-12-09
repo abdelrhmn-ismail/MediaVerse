@@ -45,105 +45,105 @@ class SeoSettings extends SettingsPage
 
     protected function defaultsTab(): Tab
     {
-        return Tab::make('SEO defaults')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
-            Section::make('Titles')
-                ->description('Placeholders: %title% (page title), %site% (site name), %separator%, %category%.')
+        return Tab::make('SEO defaults')->label(__('seo.seo_settings.seo_defaults'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+            Section::make(__('seo.seo_settings.titles'))
+                ->description(__('seo.seo_settings.placeholders_title_page_title_site_site'))
                 ->columns(2)
                 ->schema([
                     TextInput::make('seo.title_template')
-                        ->label('Title template')
-                        ->placeholder('%title% %separator% %site%')
+                        ->label(__('seo.seo_settings.title_template'))
+                        ->placeholder(__('seo.seo_settings.title_separator_site'))
                         ->required(),
 
                     Select::make('seo.separator')
-                        ->label('Separator')
+                        ->label(__('seo.seo_settings.separator'))
                         ->options(['|' => '|', '-' => '-', '–' => '–', '—' => '—', '·' => '·', '•' => '•', '»' => '»'])
                         ->required(),
                 ]),
 
-            Section::make('Home page')->schema([
+            Section::make(__('seo.seo_settings.home_page'))->schema([
                 TextInput::make('seo.home_title')
-                    ->label('Meta title')
+                    ->label(__('seo.seo_settings.meta_title'))
                     ->maxLength(70)
-                    ->helperText('Up to about 60 characters are shown in Google.'),
+                    ->helperText(__('seo.seo_settings.up_about_60_characters_shown_google')),
 
                 Textarea::make('seo.home_description')
-                    ->label('Meta description')
+                    ->label(__('seo.seo_settings.meta_description'))
                     ->rows(3)
                     ->maxLength(170)
-                    ->helperText('120–160 characters work best.'),
+                    ->helperText(__('seo.seo_settings.t_120_160_characters_work_best')),
 
-                TagsInput::make('seo.home_keywords')->label('Keywords'),
+                TagsInput::make('seo.home_keywords')->label(__('seo.seo_settings.keywords')),
             ]),
 
-            Section::make('Defaults for every page')->columns(2)->schema([
-                LibraryPicker::on(MediaUpload::image('seo.default_og_image', MediaFolder::Seo, name: fn () => tenant('name').' share image')
-                    ->label('Default share image (1200×630)')
-                    ->helperText('Used on social networks when a page has no image of its own.')
+            Section::make(__('seo.seo_settings.defaults_every_page'))->columns(2)->schema([
+                LibraryPicker::on(MediaUpload::image('seo.default_og_image', MediaFolder::Seo, name: fn () => tenant('name').' '.__('seo.seo_settings.share_image_name'))
+                    ->label(__('seo.seo_settings.default_share_image_1200_630'))
+                    ->helperText(__('seo.seo_settings.used_social_networks_when_page_has'))
                     ->columnSpanFull()),
 
-                TextInput::make('seo.twitter_site')->label('X (Twitter) @handle')->prefix('@'),
+                TextInput::make('seo.twitter_site')->label(__('seo.seo_settings.x_twitter_handle'))->prefix('@'),
 
                 Select::make('seo.max_image_preview')
-                    ->label('Max image preview')
-                    ->helperText('"Large" lets Google show big images in Discover and Top stories.')
-                    ->options(['none' => 'None', 'standard' => 'Standard', 'large' => 'Large']),
+                    ->label(__('seo.seo_settings.max_image_preview'))
+                    ->helperText(__('seo.seo_settings.large_lets_google_show_big_images'))
+                    ->options(['none' => __('seo.options.none'), 'standard' => __('seo.options.standard'), 'large' => __('seo.options.large')]),
 
-                Toggle::make('seo.index')->label('Let search engines index the site')->default(true),
+                Toggle::make('seo.index')->label(__('seo.seo_settings.let_search_engines_index_site'))->default(true),
 
-                Toggle::make('seo.follow')->label('Let search engines follow links')->default(true),
+                Toggle::make('seo.follow')->label(__('seo.seo_settings.let_search_engines_follow_links'))->default(true),
             ]),
 
-            Section::make('Google News')->columns(2)->schema([
+            Section::make(__('seo.seo_settings.google_news'))->columns(2)->schema([
                 TextInput::make('seo.news_publication_name')
-                    ->label('Publication name')
-                    ->helperText('Shown in the news sitemap. Usually the site name.'),
+                    ->label(__('seo.seo_settings.publication_name'))
+                    ->helperText(__('seo.seo_settings.shown_news_sitemap_usually_site_name')),
 
-                Toggle::make('seo.news_sitemap')->label('Publish a Google News sitemap')->default(true),
+                Toggle::make('seo.news_sitemap')->label(__('seo.seo_settings.publish_google_news_sitemap'))->default(true),
             ]),
         ]);
     }
 
     protected function schemaTab(): Tab
     {
-        return Tab::make('Structured data')->icon(Heroicon::OutlinedCodeBracket)->schema([
-            Section::make('Organization')
-                ->description('Printed as JSON-LD on every page so search engines know who publishes the site.')
+        return Tab::make('Structured data')->label(__('seo.seo_settings.structured_data'))->icon(Heroicon::OutlinedCodeBracket)->schema([
+            Section::make(__('seo.seo_settings.organization'))
+                ->description(__('seo.seo_settings.printed_json_ld_every_page_so'))
                 ->columns(2)
                 ->schema([
                     Select::make('schema.organization_type')
-                        ->label('Type')
+                        ->label(__('seo.seo_settings.type'))
                         ->options([
-                            'NewsMediaOrganization' => 'News media organization',
-                            'Organization' => 'Organization',
-                            'Corporation' => 'Corporation',
+                            'NewsMediaOrganization' => __('seo.options.org.news'),
+                            'Organization' => __('seo.options.org.org'),
+                            'Corporation' => __('seo.options.org.corp'),
                         ]),
 
-                    TextInput::make('schema.organization_name')->label('Legal name'),
+                    TextInput::make('schema.organization_name')->label(__('seo.seo_settings.legal_name')),
 
-                    TextInput::make('schema.founding_date')->label('Founding date')->placeholder('2026'),
+                    TextInput::make('schema.founding_date')->label(__('seo.seo_settings.founding_date'))->placeholder('2026'),
 
-                    TextInput::make('schema.publishing_principles')->label('Publishing principles URL')->url(),
+                    TextInput::make('schema.publishing_principles')->label(__('seo.seo_settings.publishing_principles_url'))->url(),
 
-                    TextInput::make('schema.ethics_policy')->label('Ethics policy URL')->url(),
+                    TextInput::make('schema.ethics_policy')->label(__('seo.seo_settings.ethics_policy_url'))->url(),
 
-                    TextInput::make('schema.corrections_policy')->label('Corrections policy URL')->url(),
+                    TextInput::make('schema.corrections_policy')->label(__('seo.seo_settings.corrections_policy_url'))->url(),
                 ]),
         ]);
     }
 
     protected function verificationTab(): Tab
     {
-        return Tab::make('Verification')->icon(Heroicon::OutlinedShieldCheck)->schema([
-            Section::make('Search engine and tool verification')
-                ->description('Paste only the code from the meta tag content="...".')
+        return Tab::make('Verification')->label(__('seo.seo_settings.verification'))->icon(Heroicon::OutlinedShieldCheck)->schema([
+            Section::make(__('seo.seo_settings.search_engine_tool_verification'))
+                ->description(__('seo.seo_settings.paste_only_code_meta_tag_content'))
                 ->columns(2)
                 ->schema([
-                    TextInput::make('verification.google')->label('Google Search Console'),
-                    TextInput::make('verification.bing')->label('Bing Webmaster Tools'),
-                    TextInput::make('verification.yandex')->label('Yandex'),
-                    TextInput::make('verification.pinterest')->label('Pinterest'),
-                    TextInput::make('verification.facebook_domain')->label('Facebook domain verification'),
+                    TextInput::make('verification.google')->label(__('seo.seo_settings.google_search_console')),
+                    TextInput::make('verification.bing')->label(__('seo.seo_settings.bing_webmaster_tools')),
+                    TextInput::make('verification.yandex')->label(__('seo.seo_settings.yandex')),
+                    TextInput::make('verification.pinterest')->label(__('seo.seo_settings.pinterest')),
+                    TextInput::make('verification.facebook_domain')->label(__('seo.seo_settings.facebook_domain_verification')),
                 ]),
         ]);
     }
