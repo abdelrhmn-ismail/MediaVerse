@@ -23,7 +23,8 @@ use Modules\Newsroom\Support\HtmlCleaner;
 use Throwable;
 
 /**
- * Writes one article: research → write → check (→ one revision) → saved by the site's desk author.
+ * Writes one article: research → write → quality gate (→ one revision) → saved by the site's desk
+ * author. An article the revision did not fix is saved as a draft and its story is held for a person.
  * The writer gets the plan's type, angle and keywords, the site's style guide and a few of the
  * site's own articles to link to; it writes from the research notes only. Each step is logged as
  * an AI run; the story keeps the sources, the notes and what the check found.
@@ -45,12 +46,13 @@ class WriterService
         protected CategoryRepositoryInterface $categories,
         protected StoryRepositoryInterface $stories,
         protected ArticleRepositoryInterface $articleRepository,
+        protected QualityGateService $gate,
     ) {
     }
 
     /**
      * @param  list<string>  $links  source links (empty: the newsroom finds recent articles itself)
-     * @return array{story: Story, article: Article|null, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
+     * @return array{story: Story, article: Article|null, held: bool, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
      */
     public function writeFromTopic(string $topic, ArticleType $type, array $links = [], ?int $categoryId = null, string $instructions = '', ?int $adminUserId = null): array
     {
@@ -73,7 +75,7 @@ class WriterService
      * sources, then the feeds and GDELT fill up to the number of sources needed. The plan's
      * angle and keywords guide the writer.
      *
-     * @return array{story: Story, article: Article|null, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
+     * @return array{story: Story, article: Article|null, held: bool, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
      */
     public function writeStory(Story $story, ?ArticleType $type = null, ?int $adminUserId = null): array
     {
@@ -90,12 +92,12 @@ class WriterService
     }
 
     /**
-     * Research → write → check (→ one revision) → draft.
+     * Research → write → quality gate (→ one revision) → saved.
      *
      * @param  list<string>  $links
      * @param  list<string>  $keywords  the plan's keywords
      * @param  bool  $planned  a story of the day's plan: it goes back to the plan when no AI answers, and is filed by the review mode
-     * @return array{story: Story, article: Article|null, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
+     * @return array{story: Story, article: Article|null, held: bool, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
      */
     protected function run(Story $story, string $topic, ArticleType $type, array $links, ?int $categoryId, string $instructions, ?int $adminUserId, bool $searchMore, array $keywords, bool $planned = false): array
     {
@@ -114,29 +116,32 @@ class WriterService
             $tokens += $draft['tokens'];
             $models[] = $draft['model'];
 
-            $check = $this->check($research['notes'], $draft['body'], $draft['model'], $story->id);
-            $tokens += $check['tokens'];
-            $models[] = $check['model'];
-
             $length = $this->newsroom->length($type);
-            $problems = [...$check['problems'], ...$this->lengthProblem($draft['words'], $length)];
+            $except = $story->article_id !== null ? [(int) $story->article_id] : [];
+            $review = $this->gate->review($draft, $research, $length, $story->id, $except);
+            $tokens += $review['tokens'];
+            $models = [...$models, ...$review['models']];
 
-            // One automatic revision: the writer fixes what the check found, then it is checked again.
-            if ($problems !== []) {
-                $draft = $this->revise($draft, $problems, $research['notes'], $length, $story->id, $related);
+            // One automatic revision: the writer fixes everything the gate found, then the gate runs again.
+            if ($review['blocking'] !== [] || $review['warnings'] !== []) {
+                $draft = $this->revise($draft, [...$review['blocking'], ...$review['warnings']], $research['notes'], $length, $story->id, $related);
                 $tokens += $draft['tokens'];
                 $models[] = $draft['model'];
 
-                $check = $this->check($research['notes'], $draft['body'], $draft['model'], $story->id);
-                $tokens += $check['tokens'];
-                $models[] = $check['model'];
-                $problems = [...$check['problems'], ...$this->lengthProblem($draft['words'], $length)];
+                $review = $this->gate->review($draft, $research, $length, $story->id, $except);
+                $tokens += $review['tokens'];
+                $models = [...$models, ...$review['models']];
             }
+
+            // Still blocking after the revision: saved as a draft and held for a person, with the reasons.
+            $held = $review['blocking'] !== [];
+            $problems = [...$review['blocking'], ...$review['warnings']];
 
             $article = $this->save($draft, $research['sources'], $adminUserId);
 
             $this->stories->update($story, [
-                'status' => StoryStatus::Done,
+                'status' => $held ? StoryStatus::Held : StoryStatus::Done,
+                'error' => $held ? Str::limit(implode(' ', $review['blocking']), 1000, '') : null,
                 'article_id' => $article->id,
                 'category_id' => $article->category_id,
                 'summary' => Str::limit((string) ($research['notes']['summary'] ?? ''), 1000, ''),
@@ -145,20 +150,21 @@ class WriterService
                 'sources' => array_map(static fn (array $s): array => ['url' => $s['url'], 'title' => $s['title'], 'site' => $s['site']], $research['sources']),
                 'notes' => [
                     'facts' => $research['notes']['facts'] ?? [],
-                    'problems' => $problems,
+                    'problems' => $review['blocking'],
+                    'warnings' => $review['warnings'],
                     'models' => $models,
                     'tokens' => $tokens,
                     'skipped_links' => $research['skipped'],
                 ],
             ]);
 
-            return ['story' => $story, 'article' => $article, 'words' => $draft['words'], 'tokens' => $tokens, 'models' => $models, 'problems' => $problems, 'error' => null];
+            return ['story' => $story, 'article' => $article, 'held' => $held, 'words' => $draft['words'], 'tokens' => $tokens, 'models' => $models, 'problems' => $problems, 'error' => null];
         } catch (Throwable $e) {
             // No AI answered (allowance used up, every model resting): a planned story waits for the next run.
             $status = $planned && $e instanceof NoAiAvailableException ? StoryStatus::Planned : StoryStatus::Failed;
             $this->stories->update($story, ['status' => $status, 'error' => Str::limit($e->getMessage(), 1000, '')]);
 
-            return ['story' => $story, 'article' => null, 'words' => 0, 'tokens' => $tokens, 'models' => $models, 'problems' => [], 'error' => $e->getMessage()];
+            return ['story' => $story, 'article' => null, 'held' => false, 'words' => 0, 'tokens' => $tokens, 'models' => $models, 'problems' => [], 'error' => $e->getMessage()];
         }
     }
 
@@ -255,7 +261,8 @@ class WriterService
     }
 
     /**
-     * The writer fixes the problems the check found (and a too short text), from the same notes.
+     * The writer fixes what the quality gate found (wrong facts, copied passages, too short, SEO,
+     * readability), from the same notes.
      *
      * @param  array<string, mixed>  $draft
      * @param  list<string>  $problems
@@ -294,17 +301,6 @@ class WriterService
     }
 
     /**
-     * @param  array{min: int, max: int}  $length
-     * @return list<string>
-     */
-    protected function lengthProblem(int $words, array $length): array
-    {
-        return $words < (int) floor($length['min'] * 0.8)
-            ? ["Shorter than planned: {$words} words (target {$length['min']}–{$length['max']})."]
-            : [];
-    }
-
-    /**
      * The article fields from an AI answer.
      *
      * @param  list<array{title: string, path: string}>  $related
@@ -333,33 +329,6 @@ class WriterService
             'model' => $result->modelKey(),
             'tokens' => $result->reply->tokens(),
         ];
-    }
-
-    /**
-     * A second model compares every claim of the article with the notes.
-     *
-     * @param  array<string, mixed>  $notes
-     * @return array{problems: list<string>, model: string, tokens: int}
-     */
-    protected function check(array $notes, string $body, string $writer, int $storyId): array
-    {
-        $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags(str_replace(['</p>', '</li>', '</h2>', '</h3>'], "\n", $body))));
-
-        $result = $this->ai->json(
-            'check',
-            'You are a strict fact checker. You compare an article with the research notes it must be based on.',
-            'Research notes: '.json_encode($notes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n\nArticle:\n{$text}\n\n"
-            .'List every claim, number, date, name or quote in the article that is not supported by the notes, or contradicts them. '
-            .'Ignore general background knowledge that is common and harmless. '
-            .'Return JSON: {"passed": true or false, "problems": ["short description of each problem"]}.',
-            1500,
-            ['story_id' => $storyId],
-            [$writer],
-        );
-
-        $problems = array_values(array_filter(array_map(static fn (mixed $p): string => Str::limit(trim((string) $p), 300, ''), (array) ($result->data['problems'] ?? []))));
-
-        return ['problems' => $problems, 'model' => $result->modelKey(), 'tokens' => $result->reply->tokens()];
     }
 
     /**

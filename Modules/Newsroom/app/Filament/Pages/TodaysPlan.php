@@ -152,10 +152,10 @@ class TodaysPlan extends Page implements HasTable
                         $article = $result['article'];
 
                         Notification::make()
-                            ->status($article ? 'success' : 'danger')
+                            ->status($article ? ($result['held'] ? 'warning' : 'success') : 'danger')
                             ->title($article ? $article->title : __('newsroom.common.not_written'))
                             ->body($article
-                                ? __('newsroom.common.words', ['count' => number_format($result['words'])]).($result['problems'] !== [] ? ' · '.__('newsroom.common.to_check', ['count' => count($result['problems'])]) : '')
+                                ? ($result['held'] ? __('newsroom.common.held').' · ' : '').__('newsroom.common.words', ['count' => number_format($result['words'])]).($result['problems'] !== [] ? ' · '.__('newsroom.common.to_check', ['count' => count($result['problems'])]) : '')
                                 : $result['error'])
                             ->actions($article ? [Action::make('openArticle')->label(__('newsroom.todays_plan.article'))->url(ArticleResource::getUrl('edit', ['record' => $article]))] : [])
                             ->persistent()

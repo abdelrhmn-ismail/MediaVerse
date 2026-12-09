@@ -153,6 +153,7 @@ class WriteWithAi extends Page
 
         $this->result = [
             'ok' => $result['article'] !== null,
+            'held' => $result['held'],
             'error' => $result['error'],
             'title' => $result['article']?->title,
             'edit_url' => $result['article'] ? ArticleResource::getUrl('edit', ['record' => $result['article']]) : null,
@@ -164,8 +165,8 @@ class WriteWithAi extends Page
         ];
 
         Notification::make()
-            ->status($this->result['ok'] ? 'success' : 'danger')
-            ->title($this->result['ok'] ? __('newsroom.common.draft_saved') : __('newsroom.common.not_written'))
+            ->status($this->result['ok'] ? ($this->result['held'] ? 'warning' : 'success') : 'danger')
+            ->title($this->result['ok'] ? __($this->result['held'] ? 'newsroom.common.held' : 'newsroom.common.draft_saved') : __('newsroom.common.not_written'))
             ->body($this->result['ok'] ? $this->result['title'] : $this->result['error'])
             ->send();
     }
@@ -181,7 +182,7 @@ class WriteWithAi extends Page
 
         $problems = $r['problems'] === []
             ? '<p style="color:#16a34a">'.e(__('newsroom.write_with_ai.no_problems')).'</p>'
-            : '<p style="color:#d97706;font-weight:600">'.e(__('newsroom.write_with_ai.check_these')).'</p><ul style="list-style:disc;padding-inline-start:20px">'
+            : '<p style="color:'.(($r['held'] ?? false) ? '#dc2626' : '#d97706').';font-weight:600">'.e(__(($r['held'] ?? false) ? 'newsroom.common.held' : 'newsroom.write_with_ai.check_these')).'</p><ul style="list-style:disc;padding-inline-start:20px">'
                 .implode('', array_map(static fn (string $p): string => '<li>'.e($p).'</li>', $r['problems'])).'</ul>';
 
         return new HtmlString('<p style="font-size:16px;font-weight:600">'.e((string) $r['title']).'</p>'
@@ -201,6 +202,7 @@ class WriteWithAi extends Page
                 : e($story->title);
             $problems = count((array) ($story->notes['problems'] ?? []));
             $detail = match ($story->status) {
+                StoryStatus::Held => '<span style="color:#dc2626">'.e(\Illuminate\Support\Str::limit((string) $story->error, 160)).'</span>',
                 StoryStatus::Done => e(__('newsroom.common.words', ['count' => number_format((int) ($article->word_count ?? 0))])).($problems > 0 ? ' · <span style="color:#d97706">'.e(__('newsroom.common.to_check', ['count' => $problems])).'</span>' : ''),
                 StoryStatus::Failed => '<span style="color:#dc2626">'.e(\Illuminate\Support\Str::limit((string) $story->error, 120)).'</span>',
                 default => '',

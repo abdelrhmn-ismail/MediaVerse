@@ -94,6 +94,7 @@ return [
         'not_written' => 'The article could not be written',
         'words' => ':count words',
         'to_check' => ':count things to check',
+        'held' => 'Held for a person: the check found problems the revision did not fix',
     ],
     'todays_plan' => [
         'title' => 'Today\'s plan',

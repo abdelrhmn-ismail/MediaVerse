@@ -13,10 +13,11 @@ use Modules\Newsroom\Enums\ArticleType;
 use Modules\Newsroom\Enums\StoryStatus;
 use Modules\Newsroom\Services\NewsroomService;
 use Modules\Newsroom\Services\PageReader;
+use Modules\Newsroom\Services\QualityGateService;
 use Modules\Newsroom\Services\WriterService;
 use Modules\Newsroom\Support\HtmlCleaner;
 
-/** Phase 15 step 2: one article from a topic (research → write → check → draft). No real AI or web calls. */
+/** Phase 15 steps 2, 5 and 6: one article (research → write → quality gate → saved). No real AI or web calls. */
 
 /** Every AI call answers with the next item of $answers, whatever the model. */
 function fakeWriterAi(array $answers): void
@@ -46,9 +47,16 @@ function fakeWriterAi(array $answers): void
     });
 }
 
+/** An article that passes the SEO and readability checks for the keyword "fed rates": short sentences, short paragraphs. */
 function articleBody(int $words): string
 {
-    return '<h2>Key points</h2><ul><li>Rates held</li></ul><h2>What happened</h2><p>'.trim(str_repeat('word ', $words)).'</p>';
+    $paragraphs = ['<p>Fed rates were held this week.</p>'];
+
+    for ($count = 6; $count < $words; $count += 70) {
+        $paragraphs[] = '<p>'.trim(str_repeat('The bank kept its policy steady again. ', 10)).'</p>';
+    }
+
+    return '<h2>Key points</h2><ul><li>Rates held</li></ul><h2>What happened</h2>'.implode('', $paragraphs);
 }
 
 beforeEach(function () {
@@ -77,7 +85,7 @@ it('researches, writes, checks and saves a draft by the desk author', function (
 
         fakeWriterAi([
             '{"summary": "The Fed held rates.", "facts": [{"text": "Rate held at 4.25%", "source": 1}], "angle": "mortgages", "keywords": ["fed rates"]}',
-            json_encode(['title' => 'Fed holds rates at 4.25%', 'excerpt' => 'The Fed held.', 'body_html' => articleBody(650).'<script>x</script><h1 onclick="y">Big</h1>', 'meta_title' => 'Fed holds rates', 'meta_description' => 'The Fed held rates.', 'focus_keyword' => 'fed rates', 'tags' => ['Federal Reserve', 'Rates'], 'category_id' => $category->id]),
+            json_encode(['title' => 'Fed rates held at 4.25%', 'slug' => 'Fed rates held', 'excerpt' => 'The Fed held.', 'body_html' => articleBody(650).'<script>x</script><h1 onclick="y">Big</h1>', 'meta_title' => 'Fed rates held', 'meta_description' => 'Fed rates were held at 4.25% this week.', 'focus_keyword' => 'fed rates', 'tags' => ['Federal Reserve', 'Rates'], 'category_id' => $category->id]),
             '{"passed": true, "problems": []}',
         ]);
 
@@ -87,7 +95,8 @@ it('researches, writes, checks and saves a draft by the desk author', function (
 
         expect($result['error'])->toBeNull()
             ->and($article->status)->toBe(ArticleStatus::Draft)
-            ->and($article->title)->toBe('Fed holds rates at 4.25%')
+            ->and($article->title)->toBe('Fed rates held at 4.25%')
+            ->and($article->slug)->toBe('fed-rates-held')
             ->and($article->category_id)->toBe($category->id)
             ->and($article->author_id)->toBe(app(NewsroomService::class)->deskAuthor()->id)
             ->and($article->tags->pluck('name')->all())->toBe(['Federal Reserve', 'Rates'])
@@ -96,11 +105,12 @@ it('researches, writes, checks and saves a draft by the desk author', function (
             ->and($article->body)->toContain('<h2>Sources</h2>')
             ->and($article->body)->toContain('https://example.com/fed')
             ->and($result['problems'])->toBe([])
+            ->and($result['held'])->toBeFalse()
             ->and($result['story']->fresh()->status)->toBe(StoryStatus::Done);
     });
 });
 
-it('revises once when the check finds problems, and keeps what is still wrong', function () {
+it('revises once when the gate finds problems, and holds the article for a person when they stay', function () {
     $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance'])->run(function () {
         Category::create(['name' => 'Economy', 'slug' => 'economy', 'is_active' => true]);
 
@@ -108,15 +118,19 @@ it('revises once when the check finds problems, and keeps what is still wrong', 
             '{"summary": "s", "facts": [{"text": "Rate held at 4.25%", "source": 1}]}',
             json_encode(['title' => 'Fed cuts rates', 'excerpt' => 'e', 'body_html' => articleBody(300), 'tags' => ['Fed']]),
             '{"passed": false, "problems": ["The Fed did not cut rates."]}',
-            json_encode(['title' => 'Fed holds rates', 'excerpt' => 'e', 'body_html' => articleBody(700), 'tags' => []]),
+            json_encode(['title' => 'Fed rates held', 'excerpt' => 'e', 'body_html' => articleBody(700), 'meta_description' => 'Fed rates were held at 4.25% this week.', 'focus_keyword' => 'fed rates', 'tags' => []]),
             '{"passed": false, "problems": ["The date is not in the notes."]}',
         ]);
 
         $result = app(WriterService::class)->writeFromTopic('Fed rates', ArticleType::News, ['https://example.com/fed']);
 
-        expect($result['article']->title)->toBe('Fed holds rates')
+        expect($result['article']->title)->toBe('Fed rates held')
+            ->and($result['article']->status)->toBe(ArticleStatus::Draft)
             ->and($result['article']->tags->pluck('name')->all())->toBe(['Fed'])
-            ->and($result['problems'])->toBe(['The date is not in the notes.']);
+            ->and($result['problems'])->toBe(['The date is not in the notes.'])
+            ->and($result['held'])->toBeTrue()
+            ->and($result['story']->fresh()->status)->toBe(StoryStatus::Held)
+            ->and($result['story']->fresh()->error)->toBe('The date is not in the notes.');
     });
 });
 
@@ -145,4 +159,41 @@ it('never reads private or local addresses', function () {
         ->and($reader->isPublicUrl('http://192.168.1.10/'))->toBeFalse()
         ->and($reader->isPublicUrl('http://finance.mediaverse.localhost/'))->toBeFalse()
         ->and($reader->isPublicUrl('file:///etc/passwd'))->toBeFalse();
+});
+
+it('keeps links to the site\'s own articles given to the writer, and drops other site links', function () {
+    $html = HtmlCleaner::clean('<p>See <a href="/economy/fed-holds">the Fed</a> and <a href="/made-up">this</a>.</p>', ['/economy/fed-holds']);
+
+    expect($html)->toBe('<p>See <a href="/economy/fed-holds">the Fed</a> and this.</p>');
+});
+
+it('finds passages copied from a source', function () {
+    $gate = app(QualityGateService::class);
+    $source = ['url' => 'https://example.com/a', 'title' => 'A', 'site' => 'example.com', 'text' => 'The Federal Reserve held its benchmark rate at 4.25% on Wednesday, the central bank said in a statement after its meeting.'];
+
+    expect($gate->copied('<p>The Federal Reserve held its benchmark rate at 4.25% on Wednesday, the central bank said in a statement.</p>', [$source]))->toHaveCount(1)
+        ->and($gate->copied('<p>Policy makers left borrowing costs unchanged this week, keeping the main rate where it was in the autumn.</p>', [$source]))->toBe([]);
+});
+
+it('flags heavy sentences and walls of text', function () {
+    $gate = app(QualityGateService::class);
+
+    expect($gate->readability('<p>'.trim(str_repeat('word ', 40)).'.</p>'))->toHaveCount(1)
+        ->and($gate->readability('<p>'.trim(str_repeat('Short and clear sentence here. ', 40)).'</p>'))->toHaveCount(1)
+        ->and($gate->readability(articleBody(300)))->toBe([]);
+});
+
+it('holds a story the site already covered', function () {
+    $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance'])->run(function () {
+        $article = app(\Modules\Articles\Services\ArticleService::class)->create([
+            'title' => 'IRS raises 2027 tax brackets for inflation',
+            'body' => '<p>x</p>',
+            'category_id' => Category::create(['name' => 'Taxes', 'slug' => 'taxes', 'is_active' => true])->id,
+        ]);
+        $gate = app(QualityGateService::class);
+
+        expect($gate->duplicate('2027 tax brackets: IRS raises them for inflation'))->toHaveCount(1)
+            ->and($gate->duplicate('2027 tax brackets: IRS raises them for inflation', [$article->id]))->toBe([])
+            ->and($gate->duplicate('Nvidia shares jump on earnings'))->toBe([]);
+    });
 });
