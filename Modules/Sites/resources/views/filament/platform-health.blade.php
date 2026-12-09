@@ -40,7 +40,7 @@
 
     @if ($r2)
         {{-- Cloudflare R2: a tiny file is written, read and deleted under platform/health-check/ on each visit. --}}
-        <x-filament::section compact heading="Media storage (Cloudflare R2)" :description="$r2['active'] ? 'In use (MEDIA_DISK=r2)' : 'Set up but not in use yet (MEDIA_DISK is not r2)'">
+        <x-filament::section compact heading="Media storage (Cloudflare R2)" :description="$r2['active'] ? 'In use' : 'Set up but not in use yet (switch it on in Integrations › Storage)'">
             <p style="font-size:1rem;font-weight:600;color:{{ $r2['ok'] ? '#10b981' : '#ef4444' }}">{{ $r2['ok'] ? 'Working' : 'Not working' }}</p>
             <p style="font-size:.875rem;margin-top:.25rem">{{ $r2['message'] }}</p>
             <div style="display:flex;gap:1rem;margin-top:.5rem;font-size:.85rem">

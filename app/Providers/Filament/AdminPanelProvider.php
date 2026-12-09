@@ -21,7 +21,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('MediaVerse'))
-            ->navigationGroups(['Platform'])
+            ->navigationGroups(['Platform', 'Integrations'])
             // Every module's platform screens (those without RequiresSelectedSite) are registered automatically.
             // The home dashboard is Modules\Analytics\Filament\Pages\Dashboard.
             ->plugin(ModulesPlugin::make()->platform());

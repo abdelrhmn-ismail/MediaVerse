@@ -9,15 +9,12 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\HtmlString;
 use Modules\Newsroom\Enums\ArticleType;
 use Modules\Newsroom\Enums\ReviewMode;
-use Modules\Newsroom\Services\AiService;
 use Modules\Newsroom\Services\NewsroomService;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
@@ -109,42 +106,8 @@ class NewsroomSettings extends SettingsPage
 
             Tab::make('AI providers')->icon(Heroicon::OutlinedCpuChip)->schema([
                 Section::make('Free AI chain')
-                    ->description('Tried in this order; when one is used up or fails, the next one takes over. Keys and models are set in .env on the server (GROQ_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY, ...). Shared by all sites.')
-                    ->schema([
-                        TextEntry::make('ai_status')
-                            ->hiddenLabel()
-                            ->state(fn (): HtmlString => $this->providersTable())
-                            ->html(),
-                    ]),
+                    ->description('Shared by all sites. Keys, models and the order of the providers are set in the platform admin: Integrations › AI providers.'),
             ]),
         ];
-    }
-
-    protected function providersTable(): HtmlString
-    {
-        $rows = '';
-
-        foreach (app(AiService::class)->status() as $i => $row) {
-            $limit = $row['daily_requests'] > 0 ? ' / '.number_format($row['daily_requests']) : '';
-            $state = match (true) {
-                ! $row['configured'] => '<span style="color:#9ca3af">No key or model</span>',
-                $row['resting_until'] !== null => '<span style="color:#d97706">Resting until '.e($row['resting_until']->format('H:i')).'</span>',
-                default => '<span style="color:#16a34a">Ready</span>',
-            };
-
-            $rows .= '<tr style="border-top:1px solid rgba(127,127,127,.2)">'
-                .'<td style="padding:6px 8px">'.($i + 1).'. '.e($row['label']).($row['free'] ? '' : ' <small>(paid)</small>').'</td>'
-                .'<td style="padding:6px 8px"><code>'.e($row['model'] ?? '—').'</code></td>'
-                .'<td style="padding:6px 8px">'.$state.'</td>'
-                .'<td style="padding:6px 8px;text-align:right">'.number_format($row['requests']).$limit.'</td>'
-                .'<td style="padding:6px 8px;text-align:right">'.number_format($row['tokens']).'</td>'
-                .'</tr>'
-                .($row['last_error'] ? '<tr><td></td><td colspan="4" style="padding:0 8px 6px;font-size:12px;color:#9ca3af">Last error: '.e($row['last_error']).'</td></tr>' : '');
-        }
-
-        return new HtmlString('<table style="width:100%;font-size:14px"><thead><tr style="text-align:left">'
-            .'<th style="padding:6px 8px">Provider</th><th style="padding:6px 8px">Model</th><th style="padding:6px 8px">Now</th>'
-            .'<th style="padding:6px 8px;text-align:right">Requests today</th><th style="padding:6px 8px;text-align:right">Tokens today</th>'
-            .'</tr></thead><tbody>'.$rows.'</tbody></table>');
     }
 }

@@ -123,7 +123,7 @@ class PlatformHealthService
 
     /**
      * Cloudflare R2 check: writes, reads and deletes a tiny file under platform/health-check/.
-     * Only when R2 is in use or set up (MEDIA_DISK=r2 or R2 keys in .env); null otherwise.
+     * Only when R2 is in use or set up (switched on or keys entered in Integrations › Storage); null otherwise.
      *
      * @return array{active: bool, bucket: ?string, public_url: ?string, ok: bool, steps: array<string, bool>, message: string, warning: ?string}|null
      */
@@ -143,12 +143,12 @@ class PlatformHealthService
             'ok' => false,
             'steps' => ['write' => false, 'read' => false, 'delete' => false],
             'message' => '',
-            'warning' => blank($config['url'] ?? null) ? 'R2_PUBLIC_URL is empty: site visitors cannot load the images. Give the bucket a custom domain (or the r2.dev URL for testing) and put it there.' : null,
+            'warning' => blank($config['url'] ?? null) ? 'The public address is empty: site visitors cannot load the images. Give the bucket a custom domain (or the r2.dev URL for testing) and enter it in Integrations › Storage.' : null,
         ];
 
-        foreach (['key' => 'R2_ACCESS_KEY_ID', 'secret' => 'R2_SECRET_ACCESS_KEY', 'bucket' => 'R2_BUCKET', 'endpoint' => 'R2_ENDPOINT'] as $key => $env) {
+        foreach (['key' => 'Access key ID', 'secret' => 'Secret access key', 'bucket' => 'Bucket', 'endpoint' => 'S3 endpoint'] as $key => $field) {
             if (blank($config[$key] ?? null)) {
-                $result['message'] = "R2 is not fully set up: {$env} is empty in .env.";
+                $result['message'] = "R2 is not fully set up: {$field} is empty in Integrations › Storage.";
 
                 return $result;
             }
@@ -194,9 +194,9 @@ class PlatformHealthService
 
         return match (true) {
             str_contains($text, 'AccessDenied') || str_contains($text, 'Access Denied') => 'Access denied: the R2 API token needs "Object Read & Write" permission on the bucket (a read-only token cannot upload).',
-            str_contains($text, 'InvalidAccessKeyId') || str_contains($text, 'SignatureDoesNotMatch') || str_contains($text, 'Unauthorized') => 'R2 refused the keys: check R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY.',
-            str_contains($text, 'NoSuchBucket') => 'Bucket not found: check R2_BUCKET.',
-            str_contains($text, 'cURL error') || str_contains($text, 'Could not resolve') => 'Cannot reach R2: check R2_ENDPOINT (https://{account_id}.r2.cloudflarestorage.com).',
+            str_contains($text, 'InvalidAccessKeyId') || str_contains($text, 'SignatureDoesNotMatch') || str_contains($text, 'Unauthorized') => 'R2 refused the keys: check the access key ID and secret in Integrations › Storage.',
+            str_contains($text, 'NoSuchBucket') => 'Bucket not found: check the bucket name in Integrations › Storage.',
+            str_contains($text, 'cURL error') || str_contains($text, 'Could not resolve') => 'Cannot reach R2: check the S3 endpoint in Integrations › Storage (https://{account_id}.r2.cloudflarestorage.com).',
             default => 'R2 error: '.Str::limit(trim($text), 300),
         };
     }

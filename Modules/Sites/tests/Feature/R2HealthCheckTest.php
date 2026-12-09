@@ -25,6 +25,6 @@ it('explains what is missing before it tries R2', function () {
     expect($r2['active'])->toBeTrue()
         ->and($r2['ok'])->toBeFalse()
         ->and($r2['steps'])->toBe(['write' => false, 'read' => false, 'delete' => false])
-        ->and($r2['message'])->toContain('R2_ACCESS_KEY_ID')
-        ->and($r2['warning'])->toContain('R2_PUBLIC_URL');
+        ->and($r2['message'])->toContain('Access key ID')
+        ->and($r2['warning'])->toContain('public address');
 });

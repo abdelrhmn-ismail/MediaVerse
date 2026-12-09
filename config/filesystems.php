@@ -69,17 +69,18 @@ return [
             'report' => false,
         ],
 
-        // Cloudflare R2 (S3 compatible): where site media goes in production (MEDIA_DISK=r2, config/media.php).
+        // Cloudflare R2 (S3 compatible): where site media goes in production. Keys, bucket and addresses are
+        // entered in the platform admin (Integrations › Storage) and set here on every request; never in .env.
         'r2' => [
             'driver' => 's3',
-            'key' => env('R2_ACCESS_KEY_ID'),
-            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'key' => null,
+            'secret' => null,
             'region' => 'auto',
-            'bucket' => env('R2_BUCKET'),
-            'endpoint' => env('R2_ENDPOINT'),           // https://{account_id}.r2.cloudflarestorage.com
-            'url' => env('R2_PUBLIC_URL'),              // public bucket URL or custom domain, e.g. https://media.example.com
+            'bucket' => null,
+            'endpoint' => null,                          // https://{account_id}.r2.cloudflarestorage.com
+            'url' => null,                              // public bucket URL or custom domain, e.g. https://media.example.com
             'use_path_style_endpoint' => true,
-            // Files are public (site visitors load them from R2_PUBLIC_URL). R2 has no per-file ACLs:
+            // Files are public (site visitors load them from the public address). R2 has no per-file ACLs:
             // the bucket's public access (custom domain or r2.dev) is what makes them visible.
             'visibility' => 'public',
             // A failed write returns false; SiteMedia::put() turns that into a clear error, and the

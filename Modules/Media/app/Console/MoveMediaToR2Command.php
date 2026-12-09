@@ -17,7 +17,7 @@ use Throwable;
  * and updates the stored paths in each site database. Safe to run again.
  *
  *   php artisan media:move-to-r2 --dry-run          what would happen, nothing written
- *   php artisan media:move-to-r2                    every site (needs MEDIA_DISK=r2)
+ *   php artisan media:move-to-r2                    every site (needs R2 switched on in Integrations › Storage)
  *   php artisan media:move-to-r2 --site=finance     one site
  */
 class MoveMediaToR2Command extends Command
@@ -34,7 +34,7 @@ class MoveMediaToR2Command extends Command
 
         // Paths are rewritten for R2, so the sites must already read media from R2.
         if (! $dryRun && SiteMedia::diskName() !== MediaMoveService::TO_DISK) {
-            $this->components->error('Set MEDIA_DISK=r2 in .env first (then php artisan config:clear), and run this right after.');
+            $this->components->error('Switch on "Save site media on R2" in the admin (Integrations › Storage) first, and run this right after.');
 
             return self::FAILURE;
         }

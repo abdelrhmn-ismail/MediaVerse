@@ -2,67 +2,92 @@
 
 declare(strict_types=1);
 
-$list = static fn (?string $value): array => array_values(array_filter(array_map('trim', explode(',', (string) $value))));
-
+/*
+| Defaults only. The keys, models, order and limits are entered in the platform admin
+| (Integrations › AI providers / Content sources) and put into this config on every request
+| by Modules\Integrations. Nothing here is read from .env.
+*/
 return [
     'name' => 'Newsroom',
 
     /*
     | AI providers, tried in this order. When one is used up (rate limit, daily allowance, error)
     | the next one takes over. All of them speak the same "chat completions" format.
-    | Free by default: Groq, OpenRouter (":free" models) and Google Gemini (AI Studio free tier).
-    | OpenAI is a paid, optional link: add "openai" to the order and set its key and models.
+    | Free: Groq, OpenRouter (":free" models) and Google Gemini (AI Studio free tier).
+    | Paid, optional: OpenAI and Anthropic Claude.
     */
-    'order' => $list(env('NEWSROOM_AI_ORDER', 'groq,openrouter,gemini')),
+    'order' => ['groq', 'openrouter', 'gemini'],
 
     'providers' => [
         'groq' => [
             'label' => 'Groq',
-            'url' => env('GROQ_URL', 'https://api.groq.com/openai/v1'),
-            'key' => env('GROQ_API_KEY'),
-            'models' => $list(env('GROQ_MODELS', 'openai/gpt-oss-120b,openai/gpt-oss-20b')),
+            'url' => 'https://api.groq.com/openai/v1',
+            'key' => null,
+            'models' => ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
             // Free plan allowance per model and day (0 = not counted). Check console.groq.com › Limits.
-            'daily_requests' => (int) env('GROQ_DAILY_REQUESTS', 1000),
-            'daily_tokens' => (int) env('GROQ_DAILY_TOKENS', 200000),
+            'daily_requests' => 1000,
+            'daily_tokens' => 200000,
             'free' => true,
         ],
         'openrouter' => [
             'label' => 'OpenRouter',
-            'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1'),
-            'key' => env('OPENROUTER_API_KEY'),
-            // Free models end in ":free" (see openrouter.ai/models?max_price=0). Comma separated.
-            'models' => $list(env('OPENROUTER_MODELS', '')),
+            'url' => 'https://openrouter.ai/api/v1',
+            'key' => null,
+            // Free models end in ":free" (see openrouter.ai/models?max_price=0).
+            'models' => [],
             // 50 a day on free models; 1,000 after a one-time $10 credit. Counted per account, not per model.
-            'daily_requests' => (int) env('OPENROUTER_DAILY_REQUESTS', 50),
-            'daily_tokens' => (int) env('OPENROUTER_DAILY_TOKENS', 0),
+            'daily_requests' => 50,
+            'daily_tokens' => 0,
             'per_account' => true,
             'free' => true,
         ],
         'gemini' => [
             'label' => 'Google Gemini',
-            'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/openai'),
-            'key' => env('GEMINI_API_KEY'),
-            'models' => $list(env('GEMINI_MODELS', 'gemini-flash-lite-latest')),
+            'url' => 'https://generativelanguage.googleapis.com/v1beta/openai',
+            'key' => null,
+            'models' => ['gemini-flash-lite-latest'],
             // Free tier limits are shown per project in Google AI Studio.
-            'daily_requests' => (int) env('GEMINI_DAILY_REQUESTS', 400),
-            'daily_tokens' => (int) env('GEMINI_DAILY_TOKENS', 0),
+            'daily_requests' => 400,
+            'daily_tokens' => 0,
             'free' => true,
         ],
         'openai' => [
             'label' => 'OpenAI (ChatGPT)',
-            'url' => env('OPENAI_URL', 'https://api.openai.com/v1'),
-            'key' => env('OPENAI_API_KEY'),
-            'models' => $list(env('OPENAI_MODELS', '')),
-            'daily_requests' => (int) env('OPENAI_DAILY_REQUESTS', 0),
-            'daily_tokens' => (int) env('OPENAI_DAILY_TOKENS', 0),
+            'url' => 'https://api.openai.com/v1',
+            'key' => null,
+            'models' => [],
+            'daily_requests' => 0,
+            'daily_tokens' => 0,
             'max_tokens_field' => 'max_completion_tokens',
+            'free' => false,
+        ],
+        'claude' => [
+            'label' => 'Anthropic Claude',
+            // Anthropic's OpenAI-compatible endpoint.
+            'url' => 'https://api.anthropic.com/v1',
+            'key' => null,
+            'models' => [],
+            'daily_requests' => 0,
+            'daily_tokens' => 0,
             'free' => false,
         ],
     ],
 
     // How long a model rests after a rate limit or an error (a bad key rests a day).
-    'cooldown_minutes' => (int) env('NEWSROOM_AI_COOLDOWN_MINUTES', 15),
+    'cooldown_minutes' => 15,
 
     // Seconds to wait for one AI answer (long articles take a while on free plans).
-    'timeout' => (int) env('NEWSROOM_AI_TIMEOUT', 180),
+    'timeout' => 180,
+
+    // Free photos for articles (Integrations › Content sources).
+    'unsplash' => [
+        'access_key' => null,
+        'app_name' => 'mediaverse',
+    ],
+
+    // Free, keyless sources for the day's stories (Integrations › Content sources).
+    'discovery' => [
+        'google_trends' => true,
+        'gdelt' => true,
+    ],
 ];

@@ -12,5 +12,6 @@
     "Comments": true,
     "Pages": true,
     "Markets": true,
-    "Newsroom": true
+    "Newsroom": true,
+    "Integrations": true
 }

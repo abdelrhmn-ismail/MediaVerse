@@ -46,7 +46,7 @@ class MarketsServiceProvider extends ModuleServiceProvider
     {
         parent::register();
 
-        // Where prices come from: MARKETS_PROVIDER=demo (default) or twelvedata.
+        // Where prices come from: demo (default) or twelvedata, chosen in Integrations › Market data.
         $this->app->singleton(MarketDataProvider::class, fn (): MarketDataProvider => match (config('markets.provider')) {
             'twelvedata' => new TwelveDataMarketData(
                 config('markets.twelvedata.key'),

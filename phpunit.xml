@@ -34,9 +34,6 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <!-- Tests never touch Cloudflare R2: local media disk, no R2 keys (tests fake the r2 disk). -->
-        <env name="MEDIA_DISK" value="public"/>
-        <env name="R2_ACCESS_KEY_ID" value=""/>
-        <env name="R2_SECRET_ACCESS_KEY" value=""/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

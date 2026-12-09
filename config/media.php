@@ -7,10 +7,11 @@ declare(strict_types=1);
 | Every upload goes through Modules\Core\Support\SiteMedia: never call Storage directly for site media.
 */
 return [
-    // "public" while developing; "r2" (Cloudflare R2, config/filesystems.php) in production.
+    // "public" (this server) until Cloudflare R2 is switched on in the platform admin
+    // (Integrations › Storage), which sets "r2" here on every request. Tests always use "public".
     // On R2 files get "Cache-Control: public, max-age=31536000, immutable" and their content type
-    // (SiteMedia::writeOptions()); public URLs start with R2_PUBLIC_URL.
-    'disk' => env('MEDIA_DISK', 'public'),
+    // (SiteMedia::writeOptions()); public URLs start with the bucket's public address.
+    'disk' => 'public',
 
     'images' => [
         // Uploaded images are converted to WebP with Intervention Image (smaller files, faster pages,

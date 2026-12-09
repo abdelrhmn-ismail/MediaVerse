@@ -19,7 +19,7 @@ use RuntimeException;
 /**
  * The one place site media (images, videos, files) is saved, read and deleted.
  * Every upload in the codebase goes through here, so moving storage (local disk → Cloudflare R2)
- * is a config change: MEDIA_DISK (config/media.php).
+ * is one switch in the admin: Integrations › Storage (config/media.php).
  *
  * - Files go to {site_id}/{folder}/ on the media disk (finance/branding/..., finance/articles/2026/12/...);
  *   only the folders of MediaFolder are allowed. Central files (no site selected) go to platform/.
