@@ -22,13 +22,13 @@ class TableDefaults
             ->paginationPageOptions(self::PAGE_OPTIONS)
             ->defaultPaginationPageOption(20)
             ->extremePaginationLinks()
-            ->searchPlaceholder('Search…')
-            ->recordActionsColumnLabel('Actions')
+            ->searchPlaceholder(__('common.table.search'))
+            ->recordActionsColumnLabel(__('common.table.actions'))
             ->recordActionsAlignment('end')
             // Coming back to a list keeps its search, sort and filters.
             ->persistSearchInSession()
             ->persistSortInSession()
             ->persistFiltersInSession()
-            ->emptyStateHeading('Nothing here yet');
+            ->emptyStateHeading(__('common.table.empty'));
     }
 }

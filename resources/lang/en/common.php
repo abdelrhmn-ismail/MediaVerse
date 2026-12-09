@@ -6,4 +6,9 @@ return [
     'errors' => [
         'unknown_language' => 'This language is not available.',
     ],
+    'table' => [
+        'search' => 'Search…',
+        'actions' => 'Actions',
+        'empty' => 'Nothing here yet',
+    ],
 ];
