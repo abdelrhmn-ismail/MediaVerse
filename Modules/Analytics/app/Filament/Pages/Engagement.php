@@ -10,15 +10,17 @@ use Modules\Analytics\Filament\Widgets\ScrollDepthChart;
 use Modules\Analytics\Filament\Widgets\TimeBucketsChart;
 use Modules\Analytics\Filament\Widgets\TimeStatsWidget;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /** Step 3: how long visitors stay: per visit, per page, per category and per author, and time buckets. */
 class Engagement extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.engagement';
 
     protected static ?string $slug = 'analytics/time-on-site';
-
-    protected static ?string $title = 'Time on site';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 

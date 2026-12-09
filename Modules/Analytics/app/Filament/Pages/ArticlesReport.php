@@ -11,6 +11,7 @@ use Modules\Analytics\Filament\Widgets\ReportTableWidget;
 use Modules\Analytics\Services\SiteReportService;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Step 8: every article with views, visitors, engaged time and scroll depth; top and rising
@@ -19,12 +20,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ArticlesReport extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.articles_report';
 
     protected static ?string $slug = 'analytics/articles';
-
-    protected static ?string $title = 'Article report';
-
-    protected static ?string $navigationLabel = 'Articles';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentChartBar;
 

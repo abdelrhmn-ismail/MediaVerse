@@ -18,6 +18,7 @@ use Modules\Newsroom\Enums\ReviewMode;
 use Modules\Newsroom\Services\NewsroomService;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * The AI newsroom of the selected site: on / off, review or automatic publishing, articles a day,
@@ -25,11 +26,11 @@ use UnitEnum;
  */
 class NewsroomSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'newsroom.newsroom_settings';
+
     protected static ?string $slug = 'newsroom-settings';
-
-    protected static ?string $title = 'Newsroom';
-
-    protected static ?string $navigationLabel = 'Newsroom';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 

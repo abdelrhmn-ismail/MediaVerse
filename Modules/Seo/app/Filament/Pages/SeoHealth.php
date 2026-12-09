@@ -25,6 +25,7 @@ use Modules\Core\Filament\Tables\TableActions;
 use Modules\Seo\Filament\Widgets\SeoHealthStats;
 use Modules\Seo\Services\SeoAnalyzer;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Every article of the selected site with its stored SEO score and failing checks, worst first.
@@ -33,10 +34,11 @@ class SeoHealth extends Page implements HasTable
 {
     use InteractsWithTable;
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'seo.seo_health';
 
     protected static ?string $slug = 'seo-health';
-
-    protected static ?string $title = 'SEO health';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
 

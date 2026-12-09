@@ -15,6 +15,7 @@ use Modules\Seo\Filament\Resources\Redirects\Schemas\RedirectForm;
 use Modules\Seo\Filament\Resources\Redirects\Tables\RedirectsTable;
 use Modules\Seo\Models\Redirect;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * Redirects of the selected site: added by hand, from the 404 monitor, or automatically
@@ -23,12 +24,13 @@ use UnitEnum;
 class RedirectResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'seo.redirect';
 
     protected static ?string $model = Redirect::class;
 
     protected static ?string $recordTitleAttribute = 'from_path';
-
-    protected static ?string $navigationLabel = 'Redirects';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUturnRight;
 

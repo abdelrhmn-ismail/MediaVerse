@@ -15,6 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Seo\Services\RobotsService;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * robots.txt of the selected site: block AI crawlers with one switch, add custom rules,
@@ -22,11 +23,11 @@ use UnitEnum;
  */
 class RobotsSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'seo.robots_settings';
+
     protected static ?string $slug = 'robots-txt';
-
-    protected static ?string $title = 'robots.txt & crawlers';
-
-    protected static ?string $navigationLabel = 'robots.txt & crawlers';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBugAnt;
 

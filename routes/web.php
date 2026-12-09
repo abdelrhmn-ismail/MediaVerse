@@ -11,5 +11,11 @@ use Illuminate\Support\Facades\Route;
 foreach (config('tenancy.central_domains') as $domain) {
     Route::domain($domain)->group(function () {
         Route::get('/', fn () => redirect('/admin'));
+
+        // Language of the admin panel (user menu › language).
+        Route::get('/admin/language/{locale}', \App\Http\Controllers\AdminLanguageController::class)
+            ->middleware(['web', 'auth'])
+            ->where('locale', '[a-z]{2}(_[A-Z]{2})?')
+            ->name('admin.language');
     });
 }

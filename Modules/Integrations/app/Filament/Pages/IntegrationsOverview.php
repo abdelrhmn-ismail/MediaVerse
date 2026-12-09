@@ -17,6 +17,7 @@ use Modules\Integrations\Enums\IntegrationGroup;
 use Modules\Integrations\Enums\IntegrationStatus;
 use Modules\Integrations\Services\IntegrationService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Every outside service at a glance: Connected / Not tested / Failing / Not set / Off, grouped
@@ -24,11 +25,11 @@ use UnitEnum;
  */
 class IntegrationsOverview extends Page
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'integrations.integrations_overview';
+
     protected static ?string $slug = 'integrations';
-
-    protected static ?string $title = 'Integrations';
-
-    protected static ?string $navigationLabel = 'Overview';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPuzzlePiece;
 

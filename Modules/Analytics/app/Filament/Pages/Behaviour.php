@@ -7,15 +7,17 @@ namespace Modules\Analytics\Filament\Pages;
 use Filament\Support\Icons\Heroicon;
 use Modules\Analytics\Filament\Widgets\ReportTableWidget;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /** Step 4: what visitors do: entry and exit pages, scroll depth, next page, internal searches. */
 class Behaviour extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.behaviour';
 
     protected static ?string $slug = 'analytics/behaviour';
-
-    protected static ?string $title = 'Behaviour';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCursorArrowRays;
 

@@ -21,6 +21,7 @@ use Modules\Authors\Models\Author;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use Modules\Core\Support\SiteMedia;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Per author: articles published in the period and the views those articles got.
@@ -29,12 +30,11 @@ class AuthorPerformance extends Page implements HasTable
 {
     use InteractsWithTable;
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'articles.author_performance';
 
     protected static ?string $slug = 'analytics/authors';
-
-    protected static ?string $title = 'Author performance';
-
-    protected static ?string $navigationLabel = 'Authors';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 

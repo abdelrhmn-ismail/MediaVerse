@@ -17,10 +17,14 @@ use Modules\Articles\Filament\Resources\Tags\Tables\TagsTable;
 use Modules\Articles\Models\Tag;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 class TagResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'articles.tag';
 
     protected static ?string $model = Tag::class;
 

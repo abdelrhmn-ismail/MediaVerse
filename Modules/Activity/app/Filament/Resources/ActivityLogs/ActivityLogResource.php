@@ -14,6 +14,7 @@ use Modules\Activity\Filament\Resources\ActivityLogs\Tables\ActivityLogsTable;
 use Modules\Activity\Models\ActivityLog;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * Read-only log of admin changes on the selected site.
@@ -21,6 +22,9 @@ use UnitEnum;
 class ActivityLogResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'activity.activity_log';
 
     protected static function editorsOnly(): bool
     {
@@ -28,12 +32,6 @@ class ActivityLogResource extends Resource
     }
 
     protected static ?string $model = ActivityLog::class;
-
-    protected static ?string $modelLabel = 'activity';
-
-    protected static ?string $pluralModelLabel = 'Activity log';
-
-    protected static ?string $navigationLabel = 'Activity log';
 
     protected static ?string $slug = 'activity-log';
 

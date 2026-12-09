@@ -53,9 +53,15 @@ For now there are two languages: **English (default)** and **Arabic**.
     - texts in Filament classes and admin views that are still written directly (not through `__()`).
 - **Rule for new code (added to AGENTS.md):** every admin text goes through `__()`, with the value in `resources/lang/en` and `resources/lang/ar`.
 
+## How a screen is translated (from step 2)
+- **Pages:** `use TranslatedPage;` and `protected static string $lang = 'newsroom.story_ideas';`. The title comes from `{lang}.title` and the sidebar label from `{lang}.nav` (falls back to the title).
+- **Resources:** `use TranslatedResource;` with `{lang}.model`, `.plural` and `.nav`.
+- **Sidebar groups:** pages keep the English group name (`'SEO tools'`). `Modules\Core\Filament\NavGroups` labels it from `nav.groups.seo_tools`.
+- **Language files:** built per step from a table of `key => [English, Arabic]`, merged into `resources/lang/{en,ar}/*.php`.
+
 ## Steps
-- [ ] 0. Inventory: list every admin text per module (Filament classes, admin views, enums, service messages); decide the file per area and the key names.
-- [ ] 1. Base:
+- [x] 0. Inventory: list every admin text per module (Filament classes, admin views, enums, service messages); decide the file per area and the key names.
+- [x] 1. Base:
   - `resources/lang/{en,ar}`;
   - the `admin-locales` config;
   - the `users.locale` column;
@@ -63,7 +69,11 @@ For now there are two languages: **English (default)** and **Arabic**.
   - the `SetAdminLocale` middleware;
   - an Arabic font;
   - an RTL check of the layout and the theme toggle.
-- [ ] 2. Sidebar of both panels: groups, labels and badges (`nav.php`); the site switcher; the user menu.
+- [x] 2. Sidebar of both panels: groups, labels and badges (`nav.php`); the site switcher; the user menu.
+  - Done (Dec 10, 2026):
+    - 44 pages and resources read their title and sidebar label from the language files.
+    - Groups and the post menu items are translated, and the language switch is in the user menu.
+    - Checked in the browser in Arabic: right to left, Arabic sidebar, and Filament's own texts in Arabic.
 - [ ] 3. Enums shown in the admin (statuses, roles, niches, article types, ...): `getLabel()` reads `enums.php`.
 - [ ] 4. Platform admin: Sites, Admins, Platform health, Search all sites, Activity, Integrations.
 - [ ] 5. Site dashboard, content: Articles, Categories, Tags, Authors, Pages and menus, Media, Comments, Editorial calendar, Write with AI, Story ideas.

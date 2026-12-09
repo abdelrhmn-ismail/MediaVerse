@@ -13,6 +13,7 @@ use Modules\Seo\Filament\Resources\NotFoundLogs\Pages\ListNotFoundLogs;
 use Modules\Seo\Filament\Resources\NotFoundLogs\Tables\NotFoundLogsTable;
 use Modules\Seo\Models\NotFoundLog;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * The 404 monitor of the selected site: missing URLs visitors and crawlers asked for,
@@ -21,18 +22,15 @@ use UnitEnum;
 class NotFoundLogResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'seo.not_found_log';
 
     protected static ?string $model = NotFoundLog::class;
 
     protected static ?string $slug = 'not-found-monitor';
 
     protected static ?string $recordTitleAttribute = 'path';
-
-    protected static ?string $navigationLabel = '404 monitor';
-
-    protected static ?string $modelLabel = 'missing URL';
-
-    protected static ?string $pluralModelLabel = '404 monitor';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use Filament\Panel;
+use Modules\Core\Filament\NavGroups;
 use Filament\PanelProvider;
 use Modules\Core\Filament\ModulesPlugin;
 
@@ -21,7 +22,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('MediaVerse'))
-            ->navigationGroups(['Platform', 'Integrations'])
+            ->navigationGroups(NavGroups::make('Platform', 'Integrations'))
             // Every module's platform screens (those without RequiresSelectedSite) are registered automatically.
             // The home dashboard is Modules\Analytics\Filament\Pages\Dashboard.
             ->plugin(ModulesPlugin::make()->platform());

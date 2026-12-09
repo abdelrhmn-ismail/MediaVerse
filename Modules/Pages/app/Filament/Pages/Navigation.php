@@ -26,6 +26,7 @@ use Modules\Pages\Enums\MenuItemType;
 use Modules\Pages\Enums\MenuLocation;
 use Modules\Pages\Services\MenuService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * The site's header and footer menus, each edited as one list of links (drag to reorder).
@@ -34,12 +35,11 @@ use UnitEnum;
 class Navigation extends Page
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'pages.navigation';
 
     protected static ?string $slug = 'navigation';
-
-    protected static ?string $title = 'Navigation';
-
-    protected static ?string $navigationLabel = 'Navigation';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3;
 

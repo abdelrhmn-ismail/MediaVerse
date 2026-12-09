@@ -8,15 +8,17 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Analytics\Filament\Widgets\DevicesChart;
 use Modules\Analytics\Filament\Widgets\ReportTableWidget;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /** Step 6: what visitors use: devices, browsers, operating systems, screens, languages. */
 class Technology extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.technology';
 
     protected static ?string $slug = 'analytics/technology';
-
-    protected static ?string $title = 'Technology';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedDevicePhoneMobile;
 

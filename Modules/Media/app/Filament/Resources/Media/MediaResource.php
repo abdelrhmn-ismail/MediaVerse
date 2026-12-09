@@ -16,6 +16,7 @@ use Modules\Media\Filament\Resources\Media\Schemas\MediaForm;
 use Modules\Media\Filament\Resources\Media\Tables\MediaTable;
 use Modules\Media\Models\Media;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * The site's media library: every image and file of the site in one place. Files are added by
@@ -25,18 +26,15 @@ use UnitEnum;
 class MediaResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'media.media';
 
     protected static ?string $model = Media::class;
 
     protected static ?string $slug = 'media';
 
     protected static ?string $recordTitleAttribute = 'title';
-
-    protected static ?string $navigationLabel = 'Media library';
-
-    protected static ?string $modelLabel = 'media file';
-
-    protected static ?string $pluralModelLabel = 'media library';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 

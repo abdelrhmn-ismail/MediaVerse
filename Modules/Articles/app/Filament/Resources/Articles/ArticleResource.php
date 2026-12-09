@@ -25,10 +25,14 @@ use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
 
 use function Filament\Support\original_request;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 class ArticleResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'articles.article';
 
     protected static ?string $model = Article::class;
 
@@ -39,10 +43,6 @@ class ArticleResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Content';
 
     protected static ?int $navigationSort = 10;
-
-    protected static ?string $navigationLabel = 'Posts';
-
-    protected static ?string $modelLabel = 'post';
 
     /**
      * Sidebar: "Add post", then "Posts" with one entry per status (the list's tabs), like a classic CMS.
@@ -56,7 +56,7 @@ class ArticleResource extends Resource
         $tab = fn (): ?string => original_request()->query('tab');
 
         $items = [
-            NavigationItem::make('Add post')
+            NavigationItem::make(__('nav.items.add_post'))
                 ->key(static::class.'.create')
                 ->group(static::getNavigationGroup())
                 ->icon(Heroicon::OutlinedPlusCircle)
@@ -64,7 +64,7 @@ class ArticleResource extends Resource
                 ->activeWhen(fn (): bool => original_request()->routeIs("{$route}.create"))
                 ->url(fn (): string => static::getUrl('create', panel: 'site')),
 
-            NavigationItem::make('Posts')
+            NavigationItem::make(__('nav.items.posts'))
                 ->key(static::class)
                 ->group(static::getNavigationGroup())
                 ->icon(static::getNavigationIcon())
@@ -75,14 +75,14 @@ class ArticleResource extends Resource
                 ->url(fn (): string => static::getUrl('index', panel: 'site')),
         ];
 
-        $statuses = ['Published' => ArticleStatus::Published, 'Scheduled' => ArticleStatus::Scheduled, 'Pending review' => ArticleStatus::Pending, 'Drafts' => ArticleStatus::Draft, 'Archived' => ArticleStatus::Archived];
+        $statuses = ['published' => ArticleStatus::Published, 'scheduled' => ArticleStatus::Scheduled, 'pending' => ArticleStatus::Pending, 'drafts' => ArticleStatus::Draft, 'archived' => ArticleStatus::Archived];
 
-        foreach (array_keys($statuses) as $i => $label) {
-            $status = $statuses[$label];
-            $items[] = NavigationItem::make($label)
+        foreach (array_keys($statuses) as $i => $key) {
+            $status = $statuses[$key];
+            $items[] = NavigationItem::make(__('nav.items.'.$key))
                 ->key(static::class.'.'.$status->value)
                 ->group(static::getNavigationGroup())
-                ->parentItem('Posts')
+                ->parentItem(__('nav.items.posts'))
                 ->sort($i)
                 ->activeWhen(fn (): bool => $onList() && $tab() === $status->value)
                 ->url(fn (): string => static::getUrl('index', ['tab' => $status->value], panel: 'site'));

@@ -8,15 +8,17 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Analytics\Filament\Widgets\ReportTableWidget;
 use Modules\Analytics\Filament\Widgets\SourcesChart;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /** Step 5: where visitors come from: websites, search, social, AI assistants, campaigns, Google News / Discover. */
 class Sources extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.sources';
 
     protected static ?string $slug = 'analytics/sources';
-
-    protected static ?string $title = 'Sources';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowTrendingUp;
 

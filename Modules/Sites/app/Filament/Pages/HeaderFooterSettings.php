@@ -11,6 +11,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Header & footer of the selected site: footer texts and custom code added to every page
@@ -18,11 +19,11 @@ use UnitEnum;
  */
 class HeaderFooterSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'sites.header_footer_settings';
+
     protected static ?string $slug = 'header-footer';
-
-    protected static ?string $title = 'Header & footer';
-
-    protected static ?string $navigationLabel = 'Header & footer';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleGroup;
 

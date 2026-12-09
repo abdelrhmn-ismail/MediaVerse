@@ -16,6 +16,7 @@ use Modules\Comments\Models\Comment;
 use Modules\Comments\Services\CommentService;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * Reader comments of the site: the moderation queue (Pending / Approved / Spam).
@@ -24,14 +25,13 @@ use UnitEnum;
 class CommentResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'comments.comment';
 
     protected static ?string $model = Comment::class;
 
     protected static ?string $recordTitleAttribute = 'author_name';
-
-    protected static ?string $navigationLabel = 'Comments';
-
-    protected static ?string $modelLabel = 'comment';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
 

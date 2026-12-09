@@ -19,10 +19,14 @@ use Modules\Authors\Models\Author;
 use Modules\Authors\Services\AuthorService;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 class AuthorResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'authors.author';
 
     protected static function editorsOnly(): bool
     {

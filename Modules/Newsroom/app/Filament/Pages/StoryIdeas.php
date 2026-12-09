@@ -28,6 +28,7 @@ use Modules\Newsroom\Models\Story;
 use Modules\Newsroom\Services\DiscoveryService;
 use Modules\Newsroom\Services\WriterService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * The stories the newsroom found for the selected site (news feeds + Google Trends), best first.
@@ -37,10 +38,11 @@ class StoryIdeas extends Page implements HasTable
 {
     use InteractsWithTable;
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'newsroom.story_ideas';
 
     protected static ?string $slug = 'story-ideas';
-
-    protected static ?string $title = 'Story ideas';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLightBulb;
 

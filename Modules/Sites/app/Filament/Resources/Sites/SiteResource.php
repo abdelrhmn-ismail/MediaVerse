@@ -16,14 +16,17 @@ use Modules\Sites\Filament\Resources\Sites\Pages\ListSites;
 use Modules\Sites\Filament\Resources\Sites\Schemas\SiteForm;
 use Modules\Sites\Filament\Resources\Sites\Tables\SitesTable;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 class SiteResource extends Resource
 {
+    use TranslatedResource;
+
+    protected static string $lang = 'sites.site';
+
     protected static ?string $model = Tenant::class;
 
     protected static ?string $slug = 'sites';
-
-    protected static ?string $modelLabel = 'site';
 
     protected static ?string $recordTitleAttribute = 'name';
 

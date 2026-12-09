@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * The weekly analytics email of the selected site (sent by analytics:weekly-report, WeeklyReportService):
@@ -20,11 +21,11 @@ use UnitEnum;
  */
 class AnalyticsSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.analytics_settings';
+
     protected static ?string $slug = 'analytics-settings';
-
-    protected static ?string $title = 'Analytics';
-
-    protected static ?string $navigationLabel = 'Analytics';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;
 

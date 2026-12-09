@@ -8,6 +8,7 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Analytics\Filament\Widgets\GoalStatsWidget;
 use Modules\Analytics\Filament\Widgets\ReportTableWidget;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Step 9: newsletter sign-ups, comments, outbound clicks and share-button clicks,
@@ -16,10 +17,11 @@ use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 class Goals extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.goals';
 
     protected static ?string $slug = 'analytics/goals';
-
-    protected static ?string $title = 'Goals';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
 

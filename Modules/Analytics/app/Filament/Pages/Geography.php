@@ -9,15 +9,17 @@ use Modules\Analytics\Filament\Widgets\CitiesWidget;
 use Modules\Analytics\Filament\Widgets\ReportTableWidget;
 use Modules\Analytics\Filament\Widgets\WorldMapWidget;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /** Step 2: where visitors are: world map, countries, then cities of a country. */
 class Geography extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.geography';
 
     protected static ?string $slug = 'analytics/geography';
-
-    protected static ?string $title = 'Geography';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAlt;
 

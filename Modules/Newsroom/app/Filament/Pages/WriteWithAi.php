@@ -26,6 +26,7 @@ use Modules\Newsroom\Enums\StoryStatus;
 use Modules\Newsroom\Services\AiService;
 use Modules\Newsroom\Services\WriterService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Write one article with AI: the editor gives a topic (and, if they like, source links); the
@@ -34,10 +35,11 @@ use UnitEnum;
 class WriteWithAi extends Page
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'newsroom.write_with_ai';
 
     protected static ?string $slug = 'write-with-ai';
-
-    protected static ?string $title = 'Write with AI';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 

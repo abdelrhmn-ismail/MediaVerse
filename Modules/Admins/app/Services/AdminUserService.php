@@ -42,6 +42,19 @@ class AdminUserService
     }
 
     /**
+     * The admin's language for the admin panel; must be one of config('admin-locales').
+     */
+    public function setLocale(User $user, string $locale): User
+    {
+        if (! array_key_exists($locale, (array) config('admin-locales', []))) {
+            throw ValidationException::withMessages(['locale' => __('common.errors.unknown_language')]);
+        }
+
+        /** @var User */
+        return $this->users->update($user, ['locale' => $locale]);
+    }
+
+    /**
      * An empty password keeps the current one.
      */
     public function update(User $user, array $data): User

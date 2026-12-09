@@ -18,6 +18,7 @@ use Modules\Core\Filament\MediaUpload;
 use Modules\Media\Filament\LibraryPicker;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * SEO settings of the selected site: title templates, home page meta, defaults for every page,
@@ -25,11 +26,11 @@ use UnitEnum;
  */
 class SeoSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'seo.seo_settings';
+
     protected static ?string $slug = 'seo-settings';
-
-    protected static ?string $title = 'SEO settings';
-
-    protected static ?string $navigationLabel = 'SEO settings';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 

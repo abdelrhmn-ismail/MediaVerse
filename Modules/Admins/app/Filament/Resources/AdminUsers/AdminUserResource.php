@@ -18,17 +18,20 @@ use Modules\Admins\Filament\Resources\AdminUsers\Schemas\AdminUserForm;
 use Modules\Admins\Filament\Resources\AdminUsers\Tables\AdminUsersTable;
 use Modules\Admins\Services\AdminUserService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * Admin users. Only Super Admins can see or manage them.
  */
 class AdminUserResource extends Resource
 {
+    use TranslatedResource;
+
+    protected static string $lang = 'admins.admin_user';
+
     protected static ?string $model = User::class;
 
     protected static ?string $slug = 'admin-users';
-
-    protected static ?string $modelLabel = 'admin user';
 
     protected static ?string $recordTitleAttribute = 'name';
 

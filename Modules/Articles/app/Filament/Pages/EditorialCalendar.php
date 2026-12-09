@@ -16,6 +16,7 @@ use Modules\Articles\Models\Article;
 use Modules\Articles\Services\ContentOpsService;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Month view of scheduled and published articles of the selected site.
@@ -23,12 +24,11 @@ use UnitEnum;
 class EditorialCalendar extends Page
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'articles.editorial_calendar';
 
     protected static ?string $slug = 'editorial-calendar';
-
-    protected static ?string $title = 'Editorial calendar';
-
-    protected static ?string $navigationLabel = 'Calendar';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 

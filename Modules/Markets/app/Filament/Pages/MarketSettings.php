@@ -12,6 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Markets\Services\MarketService;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Markets on / off for the selected site, and which parts show: the ticker bar and the /markets page.
@@ -19,11 +20,11 @@ use UnitEnum;
  */
 class MarketSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'markets.market_settings';
+
     protected static ?string $slug = 'market-settings';
-
-    protected static ?string $title = 'Markets';
-
-    protected static ?string $navigationLabel = 'Markets';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 

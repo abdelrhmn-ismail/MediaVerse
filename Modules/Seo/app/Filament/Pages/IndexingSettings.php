@@ -18,6 +18,7 @@ use Modules\Seo\Services\IndexNowService;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use Modules\Sites\Services\SiteSettingsService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Indexing of the selected site: which listing pages search engines may index (index rules),
@@ -25,11 +26,11 @@ use UnitEnum;
  */
 class IndexingSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'seo.indexing_settings';
+
     protected static ?string $slug = 'indexing';
-
-    protected static ?string $title = 'Indexing';
-
-    protected static ?string $navigationLabel = 'Indexing';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSignal;
 

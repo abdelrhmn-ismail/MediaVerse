@@ -17,6 +17,7 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Core\Filament\MediaUpload;
 use Modules\Media\Filament\LibraryPicker;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * General settings of the selected site: branding, contact and social profiles, comments, privacy.
@@ -24,11 +25,11 @@ use UnitEnum;
  */
 class SiteSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'sites.site_settings';
+
     protected static ?string $slug = 'site-settings';
-
-    protected static ?string $title = 'General settings';
-
-    protected static ?string $navigationLabel = 'General';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
