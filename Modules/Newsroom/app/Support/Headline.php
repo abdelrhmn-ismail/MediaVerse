@@ -41,7 +41,8 @@ final class Headline
             $words[$word] = true;
         }
 
-        return array_keys($words);
+        // Number words ("2027") come back from array_keys as integers.
+        return array_map('strval', array_keys($words));
     }
 
     /**

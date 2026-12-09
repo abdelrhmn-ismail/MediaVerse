@@ -29,4 +29,13 @@ interface StoryRepositoryInterface extends RepositoryInterface
 
     /** @return Collection<int, Story> found stories not planned yet, seen since then, fit at least $minFit (or not rated), best score first */
     public function candidates(\Carbon\CarbonInterface $seenSince, int $minFit, int $limit): Collection;
+
+    /** @return Collection<int, Story> planned stories of that day due by then (or without a time), by publish time, with category */
+    public function dueForWriting(\Carbon\CarbonInterface $day, \Carbon\CarbonInterface $until, int $limit): Collection;
+
+    /** Planned stories of earlier days that were never written become skipped; returns how many. */
+    public function skipPlannedBefore(\Carbon\CarbonInterface $day, string $reason): int;
+
+    /** Planned stories stuck in "writing" since before then (a crash) become failed; returns how many. */
+    public function failStuckWriting(\Carbon\CarbonInterface $before, string $reason): int;
 }

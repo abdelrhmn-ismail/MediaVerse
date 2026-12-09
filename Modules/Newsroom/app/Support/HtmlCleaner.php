@@ -6,13 +6,17 @@ namespace Modules\Newsroom\Support;
 
 /**
  * Keeps only the simple article HTML the themes style (sub-headings, paragraphs, lists, tables,
- * quotes, links) and drops every attribute except a link's http(s) address.
+ * quotes, links) and drops every attribute except a link's address: outside http(s) links get
+ * rel="nofollow", links to the site's own articles (only the paths given) stay plain.
  */
 final class HtmlCleaner
 {
     public const TAGS = ['h2', 'h3', 'p', 'ul', 'ol', 'li', 'strong', 'em', 'blockquote', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'br'];
 
-    public static function clean(string $html): string
+    /**
+     * @param  list<string>  $internalPaths  paths of the site's own articles the text may link to ("/markets/fed-holds-rates")
+     */
+    public static function clean(string $html, array $internalPaths = []): string
     {
         // The page title is the only h1; deeper headings become h3.
         $html = (string) preg_replace(['/<(\/?)h1\b/i', '/<(\/?)h[4-6]\b/i', '/<(\/?)b\b/i', '/<(\/?)i\b/i'], ['<$1h2', '<$1h3', '<$1strong', '<$1em'], $html);
@@ -22,9 +26,13 @@ final class HtmlCleaner
         $plain = implode('|', array_diff(self::TAGS, ['a']));
         $html = (string) preg_replace('/<('.$plain.')\b[^>]*>/i', '<$1>', $html);
 
-        $html = (string) preg_replace_callback('/<a\b[^>]*>/i', static function (array $match): string {
+        $html = (string) preg_replace_callback('/<a\b[^>]*>/i', static function (array $match) use ($internalPaths): string {
             preg_match('/href\s*=\s*["\']([^"\']+)["\']/i', $match[0], $href);
             $url = $href[1] ?? '';
+
+            if (str_starts_with($url, '/') && in_array(rtrim($url, '/'), $internalPaths, true)) {
+                return '<a href="'.htmlspecialchars(rtrim($url, '/'), ENT_QUOTES).'">';
+            }
 
             return preg_match('#^https?://#i', $url)
                 ? '<a href="'.htmlspecialchars($url, ENT_QUOTES).'" rel="nofollow noopener" target="_blank">'

@@ -7,25 +7,32 @@ namespace Modules\Newsroom\Services;
 use Illuminate\Support\Str;
 use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Models\Article;
+use Modules\Articles\Repositories\Contracts\ArticleRepositoryInterface;
 use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
 use Modules\Articles\Repositories\Contracts\TagRepositoryInterface;
 use Modules\Articles\Services\ArticleService;
 use Modules\Articles\Services\TagService;
 use Modules\Core\Enums\SiteNiche;
+use Modules\Newsroom\Ai\NoAiAvailableException;
 use Modules\Newsroom\Enums\ArticleType;
 use Modules\Newsroom\Enums\StoryStatus;
 use Modules\Newsroom\Models\Story;
 use Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface;
+use Modules\Newsroom\Support\Headline;
 use Modules\Newsroom\Support\HtmlCleaner;
 use Throwable;
 
 /**
- * Writes one article on a topic the editor gives: research → write → check → saved as a draft by
- * the site's desk author. Each step is logged as an AI run; the story keeps the sources, the notes
- * and what the check found.
+ * Writes one article: research → write → check (→ one revision) → saved by the site's desk author.
+ * The writer gets the plan's type, angle and keywords, the site's style guide and a few of the
+ * site's own articles to link to; it writes from the research notes only. Each step is logged as
+ * an AI run; the story keeps the sources, the notes and what the check found.
  */
 class WriterService
 {
+    /** Most of the site's own articles offered to the writer as links. */
+    public const RELATED_LINKS = 8;
+
     public const DISCLAIMER = 'This article is for information only and is not financial advice. Do your own research before making any investment decision.';
 
     public function __construct(
@@ -37,6 +44,7 @@ class WriterService
         protected TagRepositoryInterface $tags,
         protected CategoryRepositoryInterface $categories,
         protected StoryRepositoryInterface $stories,
+        protected ArticleRepositoryInterface $articleRepository,
     ) {
     }
 
@@ -57,12 +65,13 @@ class WriterService
             'category_id' => $categoryId,
         ]);
 
-        return $this->run($story, $topic, $type, $links, $categoryId, $instructions, $adminUserId, false);
+        return $this->run($story, $topic, $type, $links, $categoryId, $instructions, $adminUserId, false, []);
     }
 
     /**
-     * Writes a story found by discovery: its own items are the first sources, then the feeds and
-     * GDELT fill up to the number of sources needed.
+     * Writes a story found by discovery or planned for the day: its own items are the first
+     * sources, then the feeds and GDELT fill up to the number of sources needed. The plan's
+     * angle and keywords guide the writer.
      *
      * @return array{story: Story, article: Article|null, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
      */
@@ -72,18 +81,23 @@ class WriterService
         $links = array_values(array_unique(array_filter(array_column((array) $story->signals, 'url'), 'is_string')));
         $topic = trim($story->title.($story->angle ? ". Angle: {$story->angle}" : ''));
 
+        $keywords = array_values(array_filter(array_map('strval', (array) ($story->keywords ?? []))));
+        $planned = $story->plan_date !== null;
+
         $this->stories->update($story, ['status' => StoryStatus::Writing, 'type' => $type, 'error' => null]);
 
-        return $this->run($story, $topic, $type, array_slice($links, 0, 8), $story->category_id, '', $adminUserId, true);
+        return $this->run($story, $topic, $type, array_slice($links, 0, 8), $story->category_id, '', $adminUserId, true, $keywords, $planned);
     }
 
     /**
      * Research → write → check (→ one revision) → draft.
      *
      * @param  list<string>  $links
+     * @param  list<string>  $keywords  the plan's keywords
+     * @param  bool  $planned  a story of the day's plan: it goes back to the plan when no AI answers, and is filed by the review mode
      * @return array{story: Story, article: Article|null, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
      */
-    protected function run(Story $story, string $topic, ArticleType $type, array $links, ?int $categoryId, string $instructions, ?int $adminUserId, bool $searchMore): array
+    protected function run(Story $story, string $topic, ArticleType $type, array $links, ?int $categoryId, string $instructions, ?int $adminUserId, bool $searchMore, array $keywords, bool $planned = false): array
     {
         $tokens = 0;
         $models = [];
@@ -93,7 +107,10 @@ class WriterService
             $tokens += $research['tokens'];
             $models = [...$models, ...$research['models']];
 
-            $draft = $this->write($topic, $type, $research, $categoryId, $instructions, $story->id);
+            $keywords = array_values(array_unique([...$keywords, ...array_map('strval', (array) ($research['notes']['keywords'] ?? []))]));
+            $related = $this->relatedArticles($topic, $keywords);
+
+            $draft = $this->write($topic, $type, $research, $categoryId, $instructions, $story->id, $keywords, $related);
             $tokens += $draft['tokens'];
             $models[] = $draft['model'];
 
@@ -106,7 +123,7 @@ class WriterService
 
             // One automatic revision: the writer fixes what the check found, then it is checked again.
             if ($problems !== []) {
-                $draft = $this->revise($draft, $problems, $research['notes'], $length, $story->id);
+                $draft = $this->revise($draft, $problems, $research['notes'], $length, $story->id, $related);
                 $tokens += $draft['tokens'];
                 $models[] = $draft['model'];
 
@@ -123,8 +140,8 @@ class WriterService
                 'article_id' => $article->id,
                 'category_id' => $article->category_id,
                 'summary' => Str::limit((string) ($research['notes']['summary'] ?? ''), 1000, ''),
-                'keywords' => array_values(array_slice((array) ($research['notes']['keywords'] ?? []), 0, 10)),
-                'angle' => Str::limit((string) ($research['notes']['angle'] ?? ''), 250, ''),
+                'keywords' => array_slice($keywords, 0, 10),
+                'angle' => $story->angle ?: Str::limit((string) ($research['notes']['angle'] ?? ''), 250, ''),
                 'sources' => array_map(static fn (array $s): array => ['url' => $s['url'], 'title' => $s['title'], 'site' => $s['site']], $research['sources']),
                 'notes' => [
                     'facts' => $research['notes']['facts'] ?? [],
@@ -137,7 +154,9 @@ class WriterService
 
             return ['story' => $story, 'article' => $article, 'words' => $draft['words'], 'tokens' => $tokens, 'models' => $models, 'problems' => $problems, 'error' => null];
         } catch (Throwable $e) {
-            $this->stories->update($story, ['status' => StoryStatus::Failed, 'error' => Str::limit($e->getMessage(), 1000, '')]);
+            // No AI answered (allowance used up, every model resting): a planned story waits for the next run.
+            $status = $planned && $e instanceof NoAiAvailableException ? StoryStatus::Planned : StoryStatus::Failed;
+            $this->stories->update($story, ['status' => $status, 'error' => Str::limit($e->getMessage(), 1000, '')]);
 
             return ['story' => $story, 'article' => null, 'words' => 0, 'tokens' => $tokens, 'models' => $models, 'problems' => [], 'error' => $e->getMessage()];
         }
@@ -145,9 +164,11 @@ class WriterService
 
     /**
      * @param  array{sources: list<array{url: string, title: string, site: string, text: string}>, notes: array<string, mixed>}  $research
-     * @return array{title: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
+     * @param  list<string>  $keywords
+     * @param  list<array{title: string, path: string}>  $related  the site's own articles the writer may link to
+     * @return array{title: string, slug: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
      */
-    protected function write(string $topic, ArticleType $type, array $research, ?int $categoryId, string $instructions, int $storyId): array
+    protected function write(string $topic, ArticleType $type, array $research, ?int $categoryId, string $instructions, int $storyId, array $keywords, array $related): array
     {
         $length = $this->newsroom->length($type);
         $site = tenant();
@@ -173,9 +194,10 @@ class WriterService
             .'Article type: '.$type->englishLabel().' ('.$type->englishPurpose().").\n"
             ."Length: {$length['min']} to {$length['max']} words.\n"
             .($instructions !== '' ? "Editor's instructions: {$instructions}\n" : '')
+            .($keywords !== [] ? 'Search keywords to cover naturally (the first is the main one): '.implode(', ', array_slice($keywords, 0, 6)).".\n" : '')
             ."\nResearch notes:\n".json_encode($research['notes'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
-            ."\n\nSources:\n{$sources}{$categories}\n\n"
-            .'Return JSON: {"title": "headline, max 90 characters, no clickbait", '
+            ."\n\nSources:\n{$sources}{$categories}".$this->relatedList($related)."\n\n"
+            .'Return JSON: {"title": "headline, max 90 characters, no clickbait", "slug": "3 to 6 lower-case words with hyphens, with the main keyword", '
             .'"excerpt": "1-2 sentence summary, max 200 characters", '
             .'"body_html": "the article in HTML", '
             .'"meta_title": "max 60 characters", "meta_description": "max 155 characters", '
@@ -184,12 +206,52 @@ class WriterService
             .'body_html rules: start with <h2>Key points</h2> and a <ul> of 3-4 short points; then sections with <h2>/<h3> sub-headings and short <p> paragraphs; '
             ."Write at least {$length['min']} words: cover the background, the numbers and what it means for readers. "
             .'Use a <table> when comparing numbers. '.(in_array($type, [ArticleType::Explainer, ArticleType::Guide], true) ? 'end with <h2>FAQ</h2> (3-4 questions as <h3> with a short answer). ' : '')
+            .($related !== [] ? 'Link 2 to 4 of the related site articles where they truly help the reader, as <a href="/their/path">descriptive anchor text</a> inside a sentence; never invent other site links. ' : '')
             .'Mention where facts come from in the text (for example "according to Reuters"). Do not add a sources list, a title or an h1: they are added separately. '
             .'Only these tags: h2, h3, p, ul, ol, li, strong, em, blockquote, table, thead, tbody, tr, th, td, a.';
 
         $result = $this->ai->json('write', $system, $user, $this->maxTokens($length), ['story_id' => $storyId]);
 
-        return $this->draft($result, $categoryId ?? (int) ($result->data['category_id'] ?? 0));
+        return $this->draft($result, $categoryId ?? (int) ($result->data['category_id'] ?? 0), $related);
+    }
+
+    /**
+     * Up to RELATED_LINKS live articles of the site that share the most words with the topic and
+     * keywords, for internal links.
+     *
+     * @param  list<string>  $keywords
+     * @return list<array{title: string, path: string}>
+     */
+    protected function relatedArticles(string $topic, array $keywords): array
+    {
+        $words = Headline::words($topic.' '.implode(' ', $keywords));
+
+        if ($words === []) {
+            return [];
+        }
+
+        return $this->articleRepository->liveWithTitleWords($words, 40)
+            ->map(static fn (Article $article): array => [
+                'title' => $article->title,
+                'path' => $article->url(),
+                'shared' => count(array_intersect($words, Headline::words($article->title))),
+            ])
+            ->filter(static fn (array $row): bool => $row['shared'] >= 2)
+            ->sortByDesc('shared')
+            ->take(self::RELATED_LINKS)
+            ->map(static fn (array $row): array => ['title' => $row['title'], 'path' => $row['path']])
+            ->values()
+            ->all();
+    }
+
+    /** @param  list<array{title: string, path: string}>  $related */
+    protected function relatedList(array $related): string
+    {
+        if ($related === []) {
+            return '';
+        }
+
+        return "\n\nRelated articles on this site (for internal links):\n".implode("\n", array_map(static fn (array $r): string => "- {$r['title']}: {$r['path']}", $related));
     }
 
     /**
@@ -199,9 +261,10 @@ class WriterService
      * @param  list<string>  $problems
      * @param  array<string, mixed>  $notes
      * @param  array{min: int, max: int}  $length
+     * @param  list<array{title: string, path: string}>  $related
      * @return array<string, mixed>
      */
-    protected function revise(array $draft, array $problems, array $notes, array $length, int $storyId): array
+    protected function revise(array $draft, array $problems, array $notes, array $length, int $storyId, array $related = []): array
     {
         $result = $this->ai->json(
             'revise',
@@ -210,14 +273,15 @@ class WriterService
             ."\n\nArticle title: {$draft['title']}\nArticle HTML:\n{$draft['body']}\n\n"
             ."Problems to fix:\n- ".implode("\n- ", $problems)."\n\n"
             ."Rewrite the article to fix every problem. Length: {$length['min']} to {$length['max']} words; if it is too short, add depth from the notes (context, numbers, what it means for readers), never filler. "
-            .'Keep the structure (Key points list, h2/h3 sections) and the same allowed tags. '
+            .'Keep the structure (Key points list, h2/h3 sections), the links to the site\'s own articles and the same allowed tags. '
             .'Return JSON: {"title": "...", "excerpt": "...", "body_html": "...", "meta_title": "...", "meta_description": "...", "focus_keyword": "...", "tags": ["..."]}.',
             $this->maxTokens($length),
             ['story_id' => $storyId],
         );
 
-        $revised = $this->draft($result, (int) ($draft['category_id'] ?? 0));
+        $revised = $this->draft($result, (int) ($draft['category_id'] ?? 0), $related);
         $revised['tags'] = $revised['tags'] ?: $draft['tags'];
+        $revised['slug'] = $draft['slug'];
 
         return $revised;
     }
@@ -243,12 +307,13 @@ class WriterService
     /**
      * The article fields from an AI answer.
      *
-     * @return array{title: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
+     * @param  list<array{title: string, path: string}>  $related
+     * @return array{title: string, slug: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
      */
-    protected function draft(\Modules\Newsroom\Ai\AiResult $result, int $chosen): array
+    protected function draft(\Modules\Newsroom\Ai\AiResult $result, int $chosen, array $related = []): array
     {
         $data = $result->data;
-        $body = HtmlCleaner::clean((string) ($data['body_html'] ?? ''));
+        $body = HtmlCleaner::clean((string) ($data['body_html'] ?? ''), array_column($related, 'path'));
 
         if (HtmlCleaner::words($body) < 150 || trim((string) ($data['title'] ?? '')) === '') {
             throw new \RuntimeException('The AI answer had no usable article ('.$result->modelKey().'). Try again.');
@@ -256,6 +321,7 @@ class WriterService
 
         return [
             'title' => Str::limit(trim(strip_tags((string) $data['title'])), 120, ''),
+            'slug' => Str::limit(Str::slug((string) ($data['slug'] ?? '')), 80, ''),
             'excerpt' => Str::limit(trim(strip_tags((string) ($data['excerpt'] ?? ''))), 300, ''),
             'body' => $body,
             'words' => HtmlCleaner::words($body),
@@ -317,6 +383,7 @@ class WriterService
 
         return $this->articles->create([
             'title' => $draft['title'],
+            'slug' => $draft['slug'] ?? '',
             'excerpt' => $draft['excerpt'],
             'body' => $body,
             'status' => ArticleStatus::Draft,

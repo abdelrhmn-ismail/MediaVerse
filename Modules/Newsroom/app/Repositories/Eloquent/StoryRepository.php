@@ -65,4 +65,35 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
             ->limit($limit)
             ->get();
     }
+
+    public function dueForWriting(\Carbon\CarbonInterface $day, \Carbon\CarbonInterface $until, int $limit): Collection
+    {
+        return $this->query()
+            ->with('category')
+            ->where('status', StoryStatus::Planned)
+            ->whereDate('plan_date', $day->toDateString())
+            ->where(fn ($q) => $q->whereNull('publish_at')->orWhere('publish_at', '<=', $until))
+            ->orderByRaw('publish_at is null')
+            ->orderBy('publish_at')
+            ->orderByDesc('score')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function skipPlannedBefore(\Carbon\CarbonInterface $day, string $reason): int
+    {
+        return $this->query()
+            ->where('status', StoryStatus::Planned)
+            ->whereDate('plan_date', '<', $day->toDateString())
+            ->update(['status' => StoryStatus::Skipped, 'error' => $reason, 'updated_at' => now()]);
+    }
+
+    public function failStuckWriting(\Carbon\CarbonInterface $before, string $reason): int
+    {
+        return $this->query()
+            ->where('status', StoryStatus::Writing)
+            ->whereNotNull('plan_date')
+            ->where('updated_at', '<', $before)
+            ->update(['status' => StoryStatus::Failed, 'error' => $reason, 'updated_at' => now()]);
+    }
 }

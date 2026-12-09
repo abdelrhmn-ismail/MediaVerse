@@ -115,4 +115,11 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     /** @return array<int, string> id => title of articles created or published since then (archived ones left out) */
     public function titlesSince(\Carbon\CarbonInterface $since): array;
+
+    /**
+     * Live articles whose title holds any of these words, newest first (link suggestions for the newsroom).
+     *
+     * @param  list<string>  $words
+     */
+    public function liveWithTitleWords(array $words, int $limit): Collection;
 }

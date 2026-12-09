@@ -30,6 +30,7 @@ use Modules\Newsroom\Enums\ArticleType;
 use Modules\Newsroom\Enums\StoryStatus;
 use Modules\Newsroom\Models\Story;
 use Modules\Newsroom\Services\PlannerService;
+use Modules\Newsroom\Services\WriterService;
 use UnitEnum;
 
 /**
@@ -62,7 +63,8 @@ class TodaysPlan extends Page implements HasTable
         $t = app(PlannerService::class)->today();
 
         return __('newsroom.todays_plan.summary', ['total' => $t['total'], 'max' => $t['max'], 'waiting' => $t['waiting'], 'written' => $t['written'], 'due' => $t['due']])
-            .($t['allowance'] !== null ? ' · '.__('newsroom.todays_plan.allowance', ['count' => $t['allowance']]) : '');
+            .($t['allowance'] !== null ? ' · '.__('newsroom.todays_plan.allowance', ['count' => $t['allowance']]) : '')
+            .' · '.__('newsroom.todays_plan.writing_note');
     }
 
     protected function getHeaderActions(): array
@@ -138,6 +140,27 @@ class TodaysPlan extends Page implements HasTable
                         DateTimePicker::make('publish_at')->label(__('newsroom.todays_plan.publish_at'))->seconds(false),
                     ])
                     ->action(fn (Story $story, array $data, PlannerService $planner) => $planner->update($story, $data)),
+                Action::make('write')
+                    ->label(__('newsroom.todays_plan.write_now'))
+                    ->icon(Heroicon::OutlinedSparkles)
+                    ->visible(fn (Story $story): bool => in_array($story->status, [StoryStatus::Planned, StoryStatus::Failed], true))
+                    ->requiresConfirmation()
+                    ->modalDescription(__('newsroom.todays_plan.write_now_help'))
+                    ->action(function (Story $story, WriterService $writer): void {
+                        set_time_limit(600);
+                        $result = $writer->writeStory($story, null, auth()->id());
+                        $article = $result['article'];
+
+                        Notification::make()
+                            ->status($article ? 'success' : 'danger')
+                            ->title($article ? $article->title : __('newsroom.common.not_written'))
+                            ->body($article
+                                ? __('newsroom.common.words', ['count' => number_format($result['words'])]).($result['problems'] !== [] ? ' · '.__('newsroom.common.to_check', ['count' => count($result['problems'])]) : '')
+                                : $result['error'])
+                            ->actions($article ? [Action::make('openArticle')->label(__('newsroom.todays_plan.article'))->url(ArticleResource::getUrl('edit', ['record' => $article]))] : [])
+                            ->persistent()
+                            ->send();
+                    }),
                 Action::make('open')
                     ->label(__('newsroom.todays_plan.article'))
                     ->icon(Heroicon::OutlinedDocumentText)

@@ -148,6 +148,24 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
             ->all();
     }
 
+    public function liveWithTitleWords(array $words, int $limit): Collection
+    {
+        $words = array_slice(array_values(array_filter($words, static fn (string $word): bool => mb_strlen($word) >= 3)), 0, 8);
+
+        if ($words === []) {
+            return new Collection;
+        }
+
+        return $this->live()
+            ->where(function (Builder $q) use ($words): void {
+                foreach ($words as $word) {
+                    $q->orWhere('title', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%');
+                }
+            })
+            ->limit($limit)
+            ->get();
+    }
+
     protected function live(): Builder
     {
         return $this->query()->live()->with(['category.parent', 'author'])->orderByDesc('published_at');
