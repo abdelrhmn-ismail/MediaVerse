@@ -30,9 +30,22 @@ class NewsroomService
     ) {
     }
 
+    /** On for this site and not paused for all sites (Integrations › AI providers › Pause). */
     public function isEnabled(): bool
     {
-        return (bool) $this->settings->get('newsroom.enabled', false);
+        return ! self::pausedEverywhere() && (bool) $this->settings->get('newsroom.enabled', false);
+    }
+
+    /** The kill switch for every site at once. */
+    public static function pausedEverywhere(): bool
+    {
+        return (bool) config('newsroom.paused', false);
+    }
+
+    /** The kill switch of this site (Control room). */
+    public function setEnabled(bool $enabled): void
+    {
+        $this->settings->save(['newsroom' => array_merge((array) $this->settings->get('newsroom', []), ['enabled' => $enabled])]);
     }
 
     public function mode(): ReviewMode

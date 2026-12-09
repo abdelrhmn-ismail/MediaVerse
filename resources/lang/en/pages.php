@@ -35,6 +35,9 @@ return [
         'view_site' => 'View on site',
     ],
     'list_pages' => [
+        'trust_pages' => 'Add trust pages',
+        'trust_pages_help' => 'Creates an editorial policy and a "How we use AI" page as drafts, to read, adjust and publish.',
+        'trust_pages_created' => '{0} The trust pages already exist|{1} :count page created as a draft|[2,*] :count pages created as drafts',
         'add_page' => 'Add page',
     ],
     'page_form' => [

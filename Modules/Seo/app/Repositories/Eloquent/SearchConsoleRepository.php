@@ -124,4 +124,30 @@ class SearchConsoleRepository extends BaseRepository implements SearchConsoleRep
     {
         return SearchConsoleInspection::query()->where('verdict', '!=', 'PASS')->latest('checked_at')->limit($limit)->get();
     }
+
+    public function competingQueries(int $minImpressions, int $limit): array
+    {
+        $queries = SearchConsoleQuery::query()
+            ->where('impressions', '>=', $minImpressions)
+            ->selectRaw('query, COUNT(DISTINCT path) pages, SUM(impressions) total')
+            ->groupBy('query')
+            ->havingRaw('COUNT(DISTINCT path) >= 2')
+            ->orderByDesc('total')
+            ->limit($limit)
+            ->pluck('query')
+            ->all();
+
+        if ($queries === []) {
+            return [];
+        }
+
+        $rows = SearchConsoleQuery::query()
+            ->whereIn('query', $queries)
+            ->where('impressions', '>=', $minImpressions)
+            ->orderByDesc('impressions')
+            ->get()
+            ->groupBy('query');
+
+        return array_filter(array_map(static fn (string $q) => $rows->get($q), array_combine($queries, $queries)));
+    }
 }

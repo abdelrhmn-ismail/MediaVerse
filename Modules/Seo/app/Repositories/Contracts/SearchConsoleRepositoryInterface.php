@@ -46,4 +46,12 @@ interface SearchConsoleRepositoryInterface extends RepositoryInterface
 
     /** @return Collection<int, \Modules\Seo\Models\SearchConsoleInspection> pages Google has not indexed, newest check first */
     public function notIndexed(int $limit): Collection;
+
+    /**
+     * Searches for which two or more of the site's pages each had at least $minImpressions
+     * impressions (28 days), most impressions first: the pages compete with each other.
+     *
+     * @return array<string, Collection<int, \Modules\Seo\Models\SearchConsoleQuery>> query => its rows
+     */
+    public function competingQueries(int $minImpressions, int $limit): array;
 }

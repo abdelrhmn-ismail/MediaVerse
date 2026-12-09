@@ -240,7 +240,14 @@ The goal is to find the story early, while search interest is rising, not after 
     - **Numbers checked against live data:** in the quality gate, each instrument the text names is checked: the first price-sized number after the name may be at most 5% from the live price, or it is a problem for the revision (and a warning that keeps the article out of "publish on its own"). Trial: "Bitcoin at $91,000" against a live 100,401 was flagged; Gold and the S&P 500 within range were not.
     - **Learning loop:** the planner now gets how the newsroom's articles of the last 28 days did per category and type (views and engaged seconds per view from Analytics, groups of 3+ articles): the best 3 and weakest 2.
     - Tests written, not run (`WriterUpgradesTest`).
-- [ ] 10. Control room, daily report, cannibalization and content cleanup, trust pages
+- [x] 10. Control room, daily report, cannibalization and content cleanup, trust pages
+    - **Control room** (site dashboard › Content › Control room): today's pipeline (found in 24 h, planned, writing, held, failed, waiting for review, published today), AI use today (calls, tokens, failures), AI vs human articles over 28 days (count, views each, engaged seconds per view), and every story of today with lane, stage, article, confidence and a **timeline** of its AI calls (step, model, tokens, time, result).
+    - **Kill switch:** Pause / Resume per site in the control room, and "Pause the newsroom on all sites" in Integrations › AI providers (`newsroom.paused`); `NewsroomService::isEnabled()` respects both, so every command stops.
+    - **Daily report** (Telegram) now adds the most read article of the day and what the radar found.
+    - **Content cleanup** (SEO tools): articles competing for the same Google search (two or more pages with 20+ impressions each, 28 days) with **Merge** (archive + 301 to the stronger one), and old articles nobody reads (live 120+ days, no views and no Google clicks in 60 days) with **Retire** (archive + 301 to the category) or Update. Thin tag pages were already noindex by the index rules.
+    - **Trust pages:** Pages › "Add trust pages" creates "Editorial policy" and "How we use AI" as drafts to read and publish.
+    - **Corrections:** Articles › "Add correction" puts a dated note at the top of the article and lists it on the public `/corrections` page.
+    - Tests written, not run (`ControlRoomTest`).
 - [ ] 11. Tests (fake AI and fake outside APIs), docs, merge into `main`
 
 ## Done when

@@ -28,4 +28,9 @@ class RunRepository extends BaseRepository implements RunRepositoryInterface
             'failed' => (int) ($row->failed ?? 0),
         ];
     }
+
+    public function forStory(int $storyId): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->query()->where('story_id', $storyId)->orderBy('id')->get();
+    }
 }

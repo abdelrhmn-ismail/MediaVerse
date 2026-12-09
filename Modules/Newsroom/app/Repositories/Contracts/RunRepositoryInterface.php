@@ -14,4 +14,7 @@ interface RunRepositoryInterface extends RepositoryInterface
 {
     /** @return array{requests: int, tokens: int, failed: int} AI calls of this site today */
     public function todayTotals(): array;
+
+    /** Every AI call of a story, in order. @return \Illuminate\Database\Eloquent\Collection<int, \Modules\Newsroom\Models\Run> */
+    public function forStory(int $storyId): \Illuminate\Database\Eloquent\Collection;
 }

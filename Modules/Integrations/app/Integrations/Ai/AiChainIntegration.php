@@ -6,6 +6,7 @@ namespace Modules\Integrations\Integrations\Ai;
 
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Modules\Integrations\Enums\IntegrationGroup;
 use Modules\Integrations\Support\Integration;
@@ -44,6 +45,7 @@ class AiChainIntegration extends Integration
     {
         return [
             'order' => ['groq', 'openrouter', 'gemini'],
+            'paused' => false,
             'cooldown_minutes' => 15,
             'timeout' => 180,
         ];
@@ -52,6 +54,9 @@ class AiChainIntegration extends Integration
     public function fields(array $saved): array
     {
         return [
+            Toggle::make('paused')
+                ->label(__('integrations.ai_chain_integration.paused'))
+                ->helperText(__('integrations.ai_chain_integration.paused_help')),
             TagsInput::make('order')
                 ->label(__('integrations.ai_chain_integration.order'))
                 ->reorderable()
@@ -78,6 +83,7 @@ class AiChainIntegration extends Integration
             'newsroom.order' => array_values(array_intersect(self::list($values['order'] ?? []), self::PROVIDERS)),
             'newsroom.cooldown_minutes' => (int) ($values['cooldown_minutes'] ?? 15),
             'newsroom.timeout' => (int) ($values['timeout'] ?? 180),
+            'newsroom.paused' => (bool) ($values['paused'] ?? false),
         ];
     }
 

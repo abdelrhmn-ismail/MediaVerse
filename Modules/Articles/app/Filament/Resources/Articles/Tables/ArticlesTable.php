@@ -11,6 +11,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -25,6 +26,7 @@ use Illuminate\Support\Collection;
 use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Models\Article;
 use Modules\Articles\Services\ArticleService;
+use Modules\Articles\Services\CorrectionService;
 use Modules\Core\Filament\Tables\TableActions;
 use Modules\Core\Support\SiteMedia;
 
@@ -80,6 +82,23 @@ class ArticlesTable
                         ->url(fn (Article $record) => tenant()?->url($record->path()))
                         ->openUrlInNewTab()
                         ->visible(fn (Article $record) => $record->isLive() && ! $record->trashed()),
+
+                    Action::make('correction')
+                        ->label(__('articles.articles_table.add_correction'))
+                        ->icon(Heroicon::OutlinedExclamationTriangle)
+                        ->color('warning')
+                        ->visible(fn (Article $record) => $record->isLive() && ! $record->trashed() && auth()->user()?->canPublish())
+                        ->modalDescription(__('articles.articles_table.add_correction_help'))
+                        ->schema([
+                            Textarea::make('text')
+                                ->label(__('articles.articles_table.correction'))
+                                ->placeholder(__('articles.articles_table.correction_example'))
+                                ->required()->rows(3)->maxLength(1000),
+                        ])
+                        ->action(function (Article $record, array $data, Action $action): void {
+                            \Modules\Seo\Filament\ActionErrors::run($action, fn () => app(CorrectionService::class)->add($record, (string) $data['text'], auth()->id()));
+                            Notification::make()->success()->title(__('articles.articles_table.correction_added'))->send();
+                        }),
 
                     Action::make('submit')
                         ->label(__('articles.articles_table.submit_review'))

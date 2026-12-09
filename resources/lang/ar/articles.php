@@ -98,6 +98,11 @@ return [
         'publish_date_help' => 'فارغ = الآن. التاريخ المستقبلي يجدول المقال.',
     ],
     'articles_table' => [
+        'add_correction' => 'إضافة تصحيح',
+        'add_correction_help' => 'تُضاف ملاحظة تصحيح مؤرخة أعلى المقال وفي صفحة التصحيحات على الموقع.',
+        'correction' => 'ما الخطأ، وما الصحيح',
+        'correction_example' => 'An earlier version said the rate rose to 5%. It rose to 4.5%.',
+        'correction_added' => 'تمت إضافة التصحيح',
         'author' => 'الكاتب',
         'published' => 'منشور',
         'views' => 'المشاهدات',
@@ -157,6 +162,7 @@ return [
         'views' => ':count مشاهدة',
     ],
     'errors' => [
+        'correction_too_short' => 'اكتب ما الخطأ وما الصحيح.',
         'move_delete_sub_categories_articles_first' => 'انقل أو احذف التصنيفات الفرعية والمقالات أولًا.',
         'pick_main_category_parent_only_two' => 'اختر تصنيفًا رئيسيًا كأب (مسموح بمستويين فقط).',
         'category_has_sub_categories_cannot_become' => 'التصنيف الذي له تصنيفات فرعية لا يمكن أن يصبح تصنيفًا فرعيًا.',

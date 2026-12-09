@@ -98,6 +98,11 @@ return [
         'publish_date_help' => 'Empty = now. A future date schedules the article.',
     ],
     'articles_table' => [
+        'add_correction' => 'Add correction',
+        'add_correction_help' => 'A dated correction note goes at the top of the article and on the site\'s Corrections page.',
+        'correction' => 'What was wrong, and what is right',
+        'correction_example' => 'An earlier version said the rate rose to 5%. It rose to 4.5%.',
+        'correction_added' => 'Correction added',
         'author' => 'Author',
         'published' => 'Published',
         'views' => 'Views',
@@ -157,6 +162,7 @@ return [
         'views' => ':count views',
     ],
     'errors' => [
+        'correction_too_short' => 'Write what was wrong and what is right.',
         'move_delete_sub_categories_articles_first' => 'Move or delete its sub-categories and articles first.',
         'pick_main_category_parent_only_two' => 'Pick a main category as the parent (only two levels are allowed).',
         'category_has_sub_categories_cannot_become' => 'A category that has sub-categories cannot become a sub-category.',

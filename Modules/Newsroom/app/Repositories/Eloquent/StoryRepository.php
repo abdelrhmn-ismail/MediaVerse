@@ -216,4 +216,14 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
             ->whereHas('article', fn ($q) => $q->live()->whereBetween('published_at', [$from, $to]))
             ->get();
     }
+
+    public function countFoundSince(\Carbon\CarbonInterface $since): int
+    {
+        return $this->query()->where('status', StoryStatus::New)->where('last_seen_at', '>=', $since)->count();
+    }
+
+    public function topFoundSince(\Carbon\CarbonInterface $since, int $limit): Collection
+    {
+        return $this->query()->where('status', StoryStatus::New)->where('last_seen_at', '>=', $since)->orderByDesc('score')->limit($limit)->get();
+    }
 }

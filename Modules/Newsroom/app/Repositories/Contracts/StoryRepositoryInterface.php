@@ -82,4 +82,10 @@ interface StoryRepositoryInterface extends RepositoryInterface
      * @return Collection<int, Story>
      */
     public function publishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): Collection;
+
+    /** Stories found (new) since a time that are still waiting. */
+    public function countFoundSince(\Carbon\CarbonInterface $since): int;
+
+    /** The best scored new stories since a time (the radar's top, for the daily report). @return Collection<int, Story> */
+    public function topFoundSince(\Carbon\CarbonInterface $since, int $limit): Collection;
 }

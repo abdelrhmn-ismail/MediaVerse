@@ -79,6 +79,8 @@ return [
         'save' => 'Save',
     ],
     'ai_chain_integration' => [
+        'paused' => 'Pause the newsroom on all sites',
+        'paused_help' => 'The kill switch: no site finds, plans or writes while this is on. Each site also has its own pause in its Control room.',
         'order' => 'Order',
         'rest_after_error_minutes' => 'Rest after an error (minutes)',
         'wrong_key_rests_full_day' => 'A wrong key rests a full day.',

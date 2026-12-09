@@ -34,6 +34,7 @@ class ArticlesServiceProvider extends ModuleServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        \Modules\Articles\Repositories\Contracts\CorrectionRepositoryInterface::class => \Modules\Articles\Repositories\Eloquent\CorrectionRepository::class,
         \Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface::class => \Modules\Articles\Repositories\Eloquent\CategoryRepository::class,
         \Modules\Articles\Repositories\Contracts\TagRepositoryInterface::class => \Modules\Articles\Repositories\Eloquent\TagRepository::class,
         \Modules\Articles\Repositories\Contracts\ArticleRepositoryInterface::class => \Modules\Articles\Repositories\Eloquent\ArticleRepository::class,

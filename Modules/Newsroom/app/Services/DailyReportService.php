@@ -20,7 +20,7 @@ class DailyReportService
     }
 
     /**
-     * @return array{planned: int, written: int, auto: int, held: int, failed: int, waiting_review: int, published: int}
+     * @return array{planned: int, written: int, auto: int, held: int, failed: int, waiting_review: int, published: int, top: list<string>, radar: list<string>}
      */
     public function forSite(CarbonImmutable $day): array
     {
@@ -35,11 +35,14 @@ class DailyReportService
             'failed' => $of(StoryStatus::Failed),
             'waiting_review' => $this->articles->countWithStatus(ArticleStatus::Pending),
             'published' => $this->articles->countPublishedBetween($day->startOfDay(), $day->endOfDay()),
+            // The day's most read articles and the radar's best stories for tomorrow.
+            'top' => $this->articles->mostReadLive(3, 1)->pluck('title')->all(),
+            'radar' => $this->stories->topFoundSince($day->subHours(12), 3)->pluck('title')->all(),
         ];
     }
 
     /**
-     * @param  array<string, array<string, int>>  $sites  site name => forSite()
+     * @param  array<string, array<string, mixed>>  $sites  site name => forSite()
      */
     public static function message(CarbonImmutable $day, array $sites): string
     {
@@ -48,7 +51,9 @@ class DailyReportService
         foreach ($sites as $name => $r) {
             $lines[] = "\n<b>".e($name)."</b>\n"
                 ."Published {$r['published']} · written {$r['written']} of {$r['planned']} planned ({$r['auto']} on their own)\n"
-                ."Waiting for review {$r['waiting_review']} · held {$r['held']} · failed {$r['failed']}";
+                ."Waiting for review {$r['waiting_review']} · held {$r['held']} · failed {$r['failed']}"
+                .(($r['top'] ?? []) !== [] ? "\nMost read: ".e(implode(' | ', $r['top'])) : '')
+                .(($r['radar'] ?? []) !== [] ? "\nOn the radar for tomorrow: ".e(implode(' | ', $r['radar'])) : '');
         }
 
         return implode("\n", $lines);
