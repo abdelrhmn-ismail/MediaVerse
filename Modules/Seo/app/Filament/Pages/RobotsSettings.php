@@ -46,7 +46,7 @@ class RobotsSettings extends SettingsPage
                     ->schema([
                         Toggle::make('robots.block_ai_crawlers')
                             ->label(__('seo.robots_settings.block_ai_crawlers'))
-                            ->helperText('Blocks: '.implode(', ', $robots->aiCrawlers()).'.')
+                            ->helperText(__('seo.robots_settings.blocks', ['bots' => implode(', ', $robots->aiCrawlers())]))
                             ->live(),
                     ]),
 

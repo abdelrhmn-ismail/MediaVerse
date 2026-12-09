@@ -100,6 +100,7 @@ return [
         'ai_crawlers' => 'زواحف الذكاء الاصطناعي',
         'custom_rules' => 'قواعد مخصصة',
         'preview' => 'معاينة',
+        'blocks' => 'يحظر: :bots.',
     ],
     'redirect' => [
         'model' => 'تحويل',

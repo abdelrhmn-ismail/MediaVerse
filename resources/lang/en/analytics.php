@@ -124,8 +124,8 @@ return [
         'no_data' => 'No data for this period yet.',
     ],
     'format' => [
-        'duration' => ':mm :ss',
-        'seconds' => ':ss',
+        'duration' => ':m min :s s',
+        'seconds' => ':s s',
     ],
     'builds_stats' => [
         'no_data_previous_period' => 'No data for the previous period',

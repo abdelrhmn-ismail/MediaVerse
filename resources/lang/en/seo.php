@@ -100,6 +100,7 @@ return [
         'ai_crawlers' => 'AI crawlers',
         'custom_rules' => 'Custom rules',
         'preview' => 'Preview',
+        'blocks' => 'Blocks: :bots.',
     ],
     'redirect' => [
         'model' => 'redirect',

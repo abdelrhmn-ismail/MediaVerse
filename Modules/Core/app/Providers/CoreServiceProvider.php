@@ -24,7 +24,9 @@ class CoreServiceProvider extends ModuleServiceProvider
      *
      * @var string[]
      */
-    // protected array $commands = [];
+    protected array $commands = [
+        \Modules\Core\Console\LangCheckCommand::class,
+    ];
 
     /**
      * Provider classes to register.

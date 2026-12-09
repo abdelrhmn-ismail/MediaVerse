@@ -14,7 +14,7 @@ final class Format
         return $value >= 10000 ? (string) Number::abbreviate($value, maxPrecision: 1) : Number::format($value);
     }
 
-    /** 125 → "2m 05s" */
+    /** 125 → "2 min 05 s" (admin language) */
     public static function duration(int $seconds): string
     {
         if ($seconds < 60) {

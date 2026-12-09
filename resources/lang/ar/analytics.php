@@ -124,8 +124,8 @@ return [
         'no_data' => 'لا توجد بيانات لهذه الفترة بعد.',
     ],
     'format' => [
-        'duration' => ':mد :sث',
-        'seconds' => ':sث',
+        'duration' => ':m د :s ث',
+        'seconds' => ':s ث',
     ],
     'builds_stats' => [
         'no_data_previous_period' => 'لا توجد بيانات للفترة السابقة',
