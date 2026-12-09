@@ -15,6 +15,7 @@ use Modules\Articles\Services\TagService;
 use Modules\Core\Enums\SiteNiche;
 use Modules\Newsroom\Ai\NoAiAvailableException;
 use Modules\Newsroom\Enums\ArticleType;
+use Modules\Newsroom\Enums\ReviewMode;
 use Modules\Newsroom\Enums\StoryStatus;
 use Modules\Newsroom\Models\Story;
 use Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface;
@@ -143,7 +144,7 @@ class WriterService
             $warnings = [...$review['warnings'], ...array_filter([$image['reason']])];
             $problems = [...$review['blocking'], ...$warnings];
 
-            $article = $this->save($draft, $research['sources'], $adminUserId, $image['image']);
+            $article = $this->save($draft, $research['sources'], $adminUserId, $image['image'], $this->filing($story, $planned && ! $held));
 
             $this->stories->update($story, [
                 'status' => $held ? StoryStatus::Held : StoryStatus::Done,
@@ -341,8 +342,9 @@ class WriterService
      * @param  array<string, mixed>  $draft
      * @param  list<array{url: string, title: string, site: string, text: string}>  $sources
      * @param  array{url: string, alt: string, caption: string, credit: string, credit_url: string}|null  $image  the Unsplash photo (hot-linked)
+     * @param  array{status: ArticleStatus, published_at: \Carbon\CarbonInterface|null}|null  $filing  status and time (default: a draft)
      */
-    protected function save(array $draft, array $sources, ?int $adminUserId, ?array $image = null): Article
+    protected function save(array $draft, array $sources, ?int $adminUserId, ?array $image = null, ?array $filing = null): Article
     {
         $body = $draft['body'];
 
@@ -362,7 +364,8 @@ class WriterService
             'slug' => $draft['slug'] ?? '',
             'excerpt' => $draft['excerpt'],
             'body' => $body,
-            'status' => ArticleStatus::Draft,
+            'status' => $filing['status'] ?? ArticleStatus::Draft,
+            'published_at' => $filing['published_at'] ?? null,
             'category_id' => $draft['category_id'] ?? $this->categories->allActive()->first()?->id,
             'author_id' => $this->newsroom->deskAuthor()->id,
             'allow_comments' => true,
@@ -378,6 +381,28 @@ class WriterService
                 'focus_keyword' => $draft['focus_keyword'],
             ],
         ], $adminUserId);
+    }
+
+    /**
+     * Where a written article goes. A planned story that passed the gate follows the site's review
+     * mode: "Pending review" for an editor, or (full auto) published at its planned time (scheduled
+     * when that is still ahead). Everything else (held, Story ideas, Write with AI) is a draft.
+     *
+     * @return array{status: ArticleStatus, published_at: \Carbon\CarbonInterface|null}
+     */
+    protected function filing(Story $story, bool $followsMode): array
+    {
+        if (! $followsMode) {
+            return ['status' => ArticleStatus::Draft, 'published_at' => null];
+        }
+
+        if ($this->newsroom->mode() === ReviewMode::Review) {
+            return ['status' => ArticleStatus::Pending, 'published_at' => null];
+        }
+
+        $at = $story->publish_at;
+
+        return ['status' => ArticleStatus::Published, 'published_at' => $at !== null && $at->isFuture() ? $at : now()];
     }
 
     /**

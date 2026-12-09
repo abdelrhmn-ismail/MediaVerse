@@ -28,6 +28,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\DiscoverCommand::class,
         \Modules\Newsroom\Console\PlanCommand::class,
         \Modules\Newsroom\Console\WriteCommand::class,
+        \Modules\Newsroom\Console\FollowUpCommand::class,
     ];
 
     /**
@@ -50,5 +51,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         $schedule->command('newsroom:plan')->hourlyAt(45)->withoutOverlapping(30)->runInBackground();
         // Writes the planned stories about an hour before their publish time.
         $schedule->command('newsroom:write')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground();
+        // Proposes updates to articles of the last two days whose story has new reporting.
+        $schedule->command('newsroom:follow-up')->hourlyAt(15)->withoutOverlapping(30)->runInBackground();
     }
 }

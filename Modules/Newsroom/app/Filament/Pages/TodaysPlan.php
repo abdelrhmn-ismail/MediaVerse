@@ -23,12 +23,14 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Modules\Articles\Filament\Resources\Articles\ArticleResource;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use Modules\Core\Filament\Concerns\TranslatedPage;
 use Modules\Newsroom\Enums\ArticleType;
 use Modules\Newsroom\Enums\StoryStatus;
 use Modules\Newsroom\Models\Story;
+use Modules\Newsroom\Services\FollowUpService;
 use Modules\Newsroom\Services\PlannerService;
 use Modules\Newsroom\Services\WriterService;
 use UnitEnum;
@@ -99,7 +101,9 @@ class TodaysPlan extends Page implements HasTable
                     ->label(__('newsroom.todays_plan.story'))
                     ->wrap()
                     ->searchable()
-                    ->description(fn (Story $story): ?string => $story->angle),
+                    ->description(fn (Story $story): ?string => isset($story->notes['update'])
+                        ? __('newsroom.todays_plan.update_waiting', ['summary' => $story->notes['update']['summary'] ?? ''])
+                        : $story->angle),
                 TextColumn::make('type')->label(__('newsroom.todays_plan.type'))->badge(),
                 TextColumn::make('category_id')
                     ->label(__('newsroom.todays_plan.category'))
@@ -113,7 +117,10 @@ class TodaysPlan extends Page implements HasTable
             ->filters([
                 Filter::make('day')
                     ->schema([DatePicker::make('day')->label(__('newsroom.todays_plan.day'))->default(now()->toDateString())->native(false)])
-                    ->query(fn (Builder $query, array $data): Builder => $query->whereDate('plan_date', $data['day'] ?? now()->toDateString()))
+                    // Stories with an update proposal stay in view whatever the day, until an editor handles them.
+                    ->query(fn (Builder $query, array $data): Builder => $query->where(fn (Builder $q) => $q
+                        ->whereDate('plan_date', $data['day'] ?? now()->toDateString())
+                        ->orWhere(fn (Builder $q) => $q->where('status', StoryStatus::Done)->whereNotNull('notes->update'))))
                     ->indicateUsing(fn (array $data): ?string => filled($data['day'] ?? null) ? CarbonImmutable::parse($data['day'])->translatedFormat('j M Y') : null),
             ])
             ->recordActions([
@@ -166,6 +173,30 @@ class TodaysPlan extends Page implements HasTable
                     ->icon(Heroicon::OutlinedDocumentText)
                     ->visible(fn (Story $story): bool => $story->article !== null)
                     ->url(fn (Story $story): string => ArticleResource::getUrl('edit', ['record' => $story->article])),
+                Action::make('update')
+                    ->label(__('newsroom.todays_plan.review_update'))
+                    ->icon(Heroicon::OutlinedArrowPath)
+                    ->color('warning')
+                    ->visible(fn (Story $story): bool => isset($story->notes['update']) && $story->article !== null)
+                    ->modalHeading(fn (Story $story): string => $story->article?->title ?? $story->title)
+                    ->modalContent(fn (Story $story): HtmlString => $this->updateHtml((array) $story->notes['update']))
+                    ->modalSubmitActionLabel(__('newsroom.todays_plan.apply_update'))
+                    ->extraModalFooterActions(fn (Action $action): array => [
+                        $action->makeModalSubmitAction('dismissUpdate', ['dismiss' => true])
+                            ->label(__('newsroom.todays_plan.dismiss_update'))
+                            ->color('gray'),
+                    ])
+                    ->action(function (Story $story, array $arguments, FollowUpService $followUps): void {
+                        if ($arguments['dismiss'] ?? false) {
+                            $followUps->dismiss($story);
+                            Notification::make()->title(__('newsroom.todays_plan.update_dismissed'))->send();
+
+                            return;
+                        }
+
+                        $followUps->apply($story, auth()->id());
+                        Notification::make()->success()->title(__('newsroom.todays_plan.update_applied'))->send();
+                    }),
                 Action::make('remove')
                     ->label(__('newsroom.todays_plan.remove'))
                     ->icon(Heroicon::OutlinedXMark)
@@ -179,6 +210,21 @@ class TodaysPlan extends Page implements HasTable
             ->emptyStateHeading(__('newsroom.todays_plan.empty'))
             ->emptyStateDescription(__('newsroom.todays_plan.empty_help'))
             ->paginated([25, 50]);
+    }
+
+    /** @param  array<string, mixed>  $update */
+    protected function updateHtml(array $update): HtmlString
+    {
+        $outdated = (array) ($update['outdated'] ?? []);
+        $sources = (array) ($update['sources'] ?? []);
+
+        return new HtmlString(
+            '<p style="font-weight:600">'.e((string) ($update['summary'] ?? '')).'</p>'
+            .'<div class="prose dark:prose-invert" style="margin-top:8px;max-width:none">'.(string) ($update['html'] ?? '').'</div>'
+            .($outdated !== [] ? '<p style="margin-top:12px;color:#d97706;font-weight:600">'.e(__('newsroom.todays_plan.outdated')).'</p><ul style="list-style:disc;padding-inline-start:20px">'
+                .implode('', array_map(static fn (string $o): string => '<li>'.e($o).'</li>', $outdated)).'</ul>' : '')
+            .($sources !== [] ? '<p style="margin-top:12px;color:#6b7280">'.e(__('newsroom.todays_plan.update_sources', ['sites' => implode(', ', array_unique(array_column($sources, 'site')))])).'</p>' : '')
+        );
     }
 
     protected function notify(PlannerService $planner, bool $wholeDay): void

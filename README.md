@@ -100,6 +100,8 @@ The demo command refuses to run in production.
 | `php artisan seo:rescore` | Recalculate the SEO score of every article |
 | `php artisan tenants:migrate` | Run new site migrations on every site database |
 | `php artisan newsroom:plan --site=finance` | Plan the next round of today's articles from the found stories (hourly; `--whole-day` fills the day) |
+| `php artisan newsroom:write --site=finance` | Write the planned stories whose time is near (every 5 minutes; checked, then filed by the review mode) |
+| `php artisan newsroom:follow-up --site=finance` | Propose updates to articles of the last 48 hours whose story has new reporting (hourly) |
 | `php artisan lang:check` | Check the admin translations (same keys in English and Arabic, no direct text in admin code) |
 
 ## Tests

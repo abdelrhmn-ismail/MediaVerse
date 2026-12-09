@@ -38,4 +38,10 @@ interface StoryRepositoryInterface extends RepositoryInterface
 
     /** Planned stories stuck in "writing" since before then (a crash) become failed; returns how many. */
     public function failStuckWriting(\Carbon\CarbonInterface $before, string $reason): int;
+
+    /** @return Collection<int, Story> written stories whose article went live since then, with the article, newest first */
+    public function publishedSince(\Carbon\CarbonInterface $since, int $limit): Collection;
+
+    /** @return Collection<int, Story> stories with an update proposal waiting for an editor, with the article */
+    public function withUpdateProposals(): Collection;
 }

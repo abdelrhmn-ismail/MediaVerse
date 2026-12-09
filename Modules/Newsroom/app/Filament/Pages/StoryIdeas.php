@@ -147,7 +147,7 @@ class StoryIdeas extends Page implements HasTable
 
                         Notification::make()
                             ->status($article ? ($result['held'] ? 'warning' : 'success') : 'danger')
-                            ->title($article ? __($result['held'] ? 'newsroom.common.held' : 'newsroom.common.draft_saved') : __('newsroom.common.not_written'))
+                            ->title($article ? ($result['held'] ? __('newsroom.common.held') : __('newsroom.common.saved_as', ['status' => $article->status->getLabel()])) : __('newsroom.common.not_written'))
                             ->body($article
                                 ? $article->title.' · '.__('newsroom.common.words', ['count' => number_format($result['words'])]).($result['problems'] !== [] ? ' · '.__('newsroom.common.to_check', ['count' => count($result['problems'])]) : '')
                                 : $result['error'])

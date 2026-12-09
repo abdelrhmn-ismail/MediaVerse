@@ -313,7 +313,8 @@ class DiscoveryService
             }
         }
 
-        $signals = array_slice($signals, 0, self::MAX_SIGNALS);
+        // The newest items stay when there are too many (follow-ups of published articles read them).
+        $signals = array_slice($signals, -self::MAX_SIGNALS);
         $sites = array_unique(array_map(static fn (array $s): string => mb_strtolower((string) $s['site']), $signals));
         $merged = [
             'sites' => array_fill_keys($sites, true),

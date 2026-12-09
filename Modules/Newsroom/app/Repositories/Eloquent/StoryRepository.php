@@ -96,4 +96,25 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
             ->where('updated_at', '<', $before)
             ->update(['status' => StoryStatus::Failed, 'error' => $reason, 'updated_at' => now()]);
     }
+
+    public function publishedSince(\Carbon\CarbonInterface $since, int $limit): Collection
+    {
+        return $this->query()
+            ->with('article.category.parent')
+            ->where('status', StoryStatus::Done)
+            ->whereHas('article', fn ($q) => $q->live()->where('published_at', '>=', $since))
+            ->orderByDesc('last_seen_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function withUpdateProposals(): Collection
+    {
+        return $this->query()
+            ->with('article')
+            ->where('status', StoryStatus::Done)
+            ->whereNotNull('notes->update')
+            ->latest('updated_at')
+            ->get();
+    }
 }
