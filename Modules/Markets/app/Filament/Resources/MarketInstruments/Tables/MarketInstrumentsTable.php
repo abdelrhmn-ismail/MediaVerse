@@ -27,10 +27,10 @@ class MarketInstrumentsTable
                 TextColumn::make('group')->badge(),
                 TextColumn::make('price')
                     ->numeric(fn (MarketInstrument $record): int => $record->decimals)
-                    ->placeholder('No price yet')
+                    ->placeholder(__('markets.market_instruments_table.no_price_yet'))
                     ->alignEnd(),
                 TextColumn::make('change_percent')
-                    ->label('Change')
+                    ->label(__('markets.market_instruments_table.change'))
                     ->formatStateUsing(fn (?float $state): string => ($state > 0 ? '+' : '').number_format((float) $state, 2).'%')
                     ->color(fn (?float $state): string => match (true) {
                         $state > 0 => 'success',
@@ -39,9 +39,9 @@ class MarketInstrumentsTable
                     })
                     ->placeholder('—')
                     ->alignEnd(),
-                TextColumn::make('quoted_at')->label('Quoted')->since()->placeholder('—'),
-                IconColumn::make('is_active')->label('Active')->boolean(),
-                IconColumn::make('show_in_ticker')->label('Ticker')->boolean(),
+                TextColumn::make('quoted_at')->label(__('markets.market_instruments_table.quoted'))->since()->placeholder('—'),
+                IconColumn::make('is_active')->label(__('markets.market_instruments_table.active'))->boolean(),
+                IconColumn::make('show_in_ticker')->label(__('markets.market_instruments_table.ticker'))->boolean(),
             ])
             ->filters([
                 SelectFilter::make('group')->options(MarketGroup::class),
@@ -50,8 +50,8 @@ class MarketInstrumentsTable
             ->reorderable('position')
             ->defaultSort('position')
             ->paginated(false)
-            ->emptyStateHeading('No instruments yet')
-            ->emptyStateDescription('Click "Add default instruments" for indices, stocks, currencies, commodities and crypto, or add your own.')
+            ->emptyStateHeading(__('markets.market_instruments_table.no_instruments_yet'))
+            ->emptyStateDescription(__('markets.market_instruments_table.click_add_default_instruments_indices_stocks'))
             ->recordActions([
                 TableActions::menu([
                     EditAction::make()

@@ -12,6 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Markets\Services\MarketService;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Markets on / off for the selected site, and which parts show: the ticker bar and the /markets page.
@@ -19,11 +20,11 @@ use UnitEnum;
  */
 class MarketSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'markets.market_settings';
+
     protected static ?string $slug = 'market-settings';
-
-    protected static ?string $title = 'Markets';
-
-    protected static ?string $navigationLabel = 'Markets';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
@@ -36,18 +37,18 @@ class MarketSettings extends SettingsPage
         $markets = app(MarketService::class);
 
         return [
-            Tab::make('Markets')->icon(Heroicon::OutlinedChartBar)->schema([
-                Section::make('Market prices')
-                    ->description('Prices come from '.$markets->providerName().($markets->isDemo() ? ' (made-up prices, labelled "Demo prices" on the site)' : '').' and are refreshed every '.(int) config('markets.refresh_minutes', 15).' minutes.')
+            Tab::make('Markets')->label(__('markets.market_settings.markets'))->icon(Heroicon::OutlinedChartBar)->schema([
+                Section::make(__('markets.market_settings.market_prices'))
+                    ->description(__($markets->isDemo() ? 'markets.market_settings.source_demo' : 'markets.market_settings.source', ['provider' => $markets->providerName(), 'minutes' => (int) config('markets.refresh_minutes', 15)]))
                     ->schema([
                         Toggle::make('markets.enabled')
-                            ->label('Show market prices on this site')
-                            ->helperText('Off: no ticker, no markets section and no /markets page.'),
+                            ->label(__('markets.market_settings.show_market_prices_site'))
+                            ->helperText(__('markets.market_settings.off_no_ticker_no_markets_section')),
                         Toggle::make('markets.ticker')
-                            ->label('Ticker bar on every page'),
+                            ->label(__('markets.market_settings.ticker_bar_every_page')),
                         Toggle::make('markets.page')
-                            ->label('Markets page (/markets)')
-                            ->helperText('The home page markets section links to it.'),
+                            ->label(__('markets.market_settings.markets_page_markets'))
+                            ->helperText(__('markets.market_settings.home_page_markets_section_links')),
                     ]),
             ]),
         ];

@@ -7,6 +7,7 @@ namespace Modules\Analytics\Filament\Widgets;
 use Filament\Widgets\Widget;
 use Modules\Analytics\Filament\Widgets\Concerns\ReadsPeriod;
 use Modules\Analytics\Services\SiteReportService;
+use Modules\Analytics\Support\Label;
 
 /** When: average visits per weekday and hour as a heat map, and the best hours to publish. */
 class HeatmapWidget extends Widget
@@ -30,14 +31,14 @@ class HeatmapWidget extends Widget
 
         foreach ($heatmap['grid'] as $weekday => $hours) {
             $rows[] = [
-                'day' => SiteReportService::WEEKDAYS[$weekday],
+                'day' => Label::of(SiteReportService::WEEKDAYS[$weekday]),
                 'cells' => array_map(fn (float $visits) => ['visits' => $visits, 'alpha' => round($visits / $max, 2)], $hours),
             ];
         }
 
         return [
             'rows' => $rows,
-            'best' => $heatmap['best'],
+            'best' => array_map(fn (array $cell): array => array_merge($cell, ['weekday' => Label::of((string) $cell['weekday'])]), $heatmap['best']),
             'bestHours' => $heatmap['bestHours'],
             'timezone' => (string) config('app.timezone'),
             'empty' => $heatmap['max'] <= 0,

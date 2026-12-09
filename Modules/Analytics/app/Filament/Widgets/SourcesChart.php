@@ -10,7 +10,10 @@ class SourcesChart extends BreakdownChart
 {
     protected static ?int $sort = 4;
 
-    protected ?string $heading = 'Traffic sources';
+    public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return __('analytics.sources_chart.traffic_sources');
+    }
 
     protected function dimension(): string
     {

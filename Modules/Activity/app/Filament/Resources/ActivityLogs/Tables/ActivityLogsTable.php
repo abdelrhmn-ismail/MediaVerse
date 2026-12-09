@@ -21,16 +21,16 @@ class ActivityLogsTable
     {
         return $table
             ->columns([
-                TextColumn::make('created_at')->label('When')->since()->dateTimeTooltip()->sortable(),
-                TextColumn::make('admin_name')->label('Admin')->placeholder('—')->searchable(),
+                TextColumn::make('created_at')->label(__('activity.activity_logs_table.when'))->since()->dateTimeTooltip()->sortable(),
+                TextColumn::make('admin_name')->label(__('activity.activity_logs_table.admin'))->placeholder('—')->searchable(),
                 TextColumn::make('action')->badge(),
                 TextColumn::make('subject_label')
-                    ->label('Item')
+                    ->label(__('activity.activity_logs_table.item'))
                     ->description(fn (ActivityLog $record) => $record->subjectName())
                     ->limit(60)
                     ->searchable(),
                 TextColumn::make('changes')
-                    ->label('Changes')
+                    ->label(__('activity.activity_logs_table.changes'))
                     ->state(fn (ActivityLog $record) => self::summary($record))
                     ->placeholder('—')
                     ->limit(70)
@@ -39,8 +39,8 @@ class ActivityLogsTable
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('action')->options(ActivityAction::class),
-                SelectFilter::make('subject_type')->label('Item type')->options(fn () => app(ActivityService::class)->subjectTypeOptions()),
-                SelectFilter::make('admin_name')->label('Admin')->options(fn () => app(ActivityService::class)->adminOptions()),
+                SelectFilter::make('subject_type')->label(__('activity.activity_logs_table.item_type'))->options(fn () => app(ActivityService::class)->subjectTypeOptions()),
+                SelectFilter::make('admin_name')->label(__('activity.activity_logs_table.admin'))->options(fn () => app(ActivityService::class)->adminOptions()),
             ])
             ->recordActions([
                 TableActions::menu([
@@ -50,7 +50,7 @@ class ActivityLogsTable
                         ->modalHeading(fn (ActivityLog $record) => $record->action->getLabel().': '.$record->subject_label)
                         ->modalContent(fn (ActivityLog $record) => view('activity::filament.changes', ['record' => $record]))
                         ->modalSubmitAction(false)
-                        ->modalCancelActionLabel('Close'),
+                        ->modalCancelActionLabel(__('activity.activity_logs_table.close')),
                 ]),
             ])
             ->poll('60s');

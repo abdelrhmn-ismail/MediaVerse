@@ -9,6 +9,7 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Modules\Seo\Services\SeoOverviewService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Platform admin: the SEO state of every site side by side (score, missing meta, 404s,
@@ -16,9 +17,11 @@ use UnitEnum;
  */
 class SeoOverview extends Page
 {
-    protected static ?string $slug = 'seo-overview';
+    use TranslatedPage;
 
-    protected static ?string $title = 'SEO overview';
+    protected static string $lang = 'seo.seo_overview';
+
+    protected static ?string $slug = 'seo-overview';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMagnifyingGlassCircle;
 

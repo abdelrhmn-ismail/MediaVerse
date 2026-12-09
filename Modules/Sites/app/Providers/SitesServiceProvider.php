@@ -65,6 +65,12 @@ class SitesServiceProvider extends ModuleServiceProvider
 
         // Draft sites are hidden, sites in maintenance show their maintenance page.
         $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->appendMiddlewareToGroup('site', \Modules\Sites\Http\Middleware\EnsureSiteIsAvailable::class);
+
+        // Full-page cache: added once every module has booted, so it is the innermost middleware of the
+        // group and analytics, redirects and the maintenance page still run around a cached page.
+        $this->app->booted(function (): void {
+            $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->appendMiddlewareToGroup('site', \Modules\Sites\Http\Middleware\ServeCachedPage::class);
+        });
     }
 
     /**

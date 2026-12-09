@@ -15,4 +15,11 @@ interface TagRepositoryInterface extends RepositoryInterface
     public function slugExists(string $slug, ?int $exceptId = null): bool;
 
     public function findBySlug(string $slug): ?Tag;
+
+    /**
+     * Tags on at least $min live articles, most used first.
+     *
+     * @return list<array{name: string, slug: string, articles: int}>
+     */
+    public function mostUsedLive(int $min, int $limit): array;
 }

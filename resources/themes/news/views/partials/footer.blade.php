@@ -17,6 +17,7 @@
         @endif
 
         <x-theme::newsletter-box tone="dark" id="footer-newsletter-email" title="The morning briefing" text="The day's essential stories, in your inbox before breakfast." class="mx-auto mt-8 max-w-md text-center ui [&_form]:mx-auto" />
+        <div class="mt-4 text-center ui"><x-theme::push-button tone="dark" /></div>
 
         <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 ui text-sm">
             <p>{{ $copyright ?? '' }}</p>

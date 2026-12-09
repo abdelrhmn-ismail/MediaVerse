@@ -139,6 +139,42 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
     }
 
     /** Live articles, newest first, with what cards need. */
+    public function titlesSince(\Carbon\CarbonInterface $since): array
+    {
+        return $this->query()
+            ->where('status', '!=', ArticleStatus::Archived)
+            ->where(fn (Builder $q) => $q->where('created_at', '>=', $since)->orWhere('published_at', '>=', $since))
+            ->pluck('title', 'id')
+            ->all();
+    }
+
+    public function liveWithTitleWords(array $words, int $limit): Collection
+    {
+        $words = array_slice(array_values(array_filter($words, static fn (string $word): bool => mb_strlen($word) >= 3)), 0, 8);
+
+        if ($words === []) {
+            return new Collection;
+        }
+
+        return $this->live()
+            ->where(function (Builder $q) use ($words): void {
+                foreach ($words as $word) {
+                    $q->orWhere('title', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%');
+                }
+            })
+            ->limit($limit)
+            ->get();
+    }
+
+    public function livePublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to, int $limit): Collection
+    {
+        return $this->query()->live()->with('category.parent')
+            ->whereBetween('published_at', [$from, $to])
+            ->orderBy('published_at')
+            ->limit($limit)
+            ->get();
+    }
+
     protected function live(): Builder
     {
         return $this->query()->live()->with(['category.parent', 'author'])->orderByDesc('published_at');
@@ -237,5 +273,58 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
         return $this->query()->live()->whereDoesntHave('seo', fn (Builder $q) => $q
             ->where('sitemap_exclude', true)
             ->orWhere('robots_index', false));
+    }
+
+    public function countWithStatus(\Modules\Articles\Enums\ArticleStatus $status): int
+    {
+        return $this->query()->where('status', $status)->count();
+    }
+
+    public function idsBySlugs(array $slugs): array
+    {
+        if ($slugs === []) {
+            return [];
+        }
+
+        return $this->query()->whereIn('slug', array_values(array_unique($slugs)))->pluck('id', 'slug')->map(static fn ($id): int => (int) $id)->all();
+    }
+
+    public function saveBodyQuietly(Article $article, string $body): void
+    {
+        $article->timestamps = false;
+        $article->body = $body;
+        $article->save();
+        $article->timestamps = true;
+    }
+
+    public function paginateLiveForTopic(array $terms, int $perPage): LengthAwarePaginator
+    {
+        return $this->forTopic($this->live(), $terms)->paginate($perPage);
+    }
+
+    public function countLiveForTopic(array $terms): int
+    {
+        return $this->forTopic($this->query()->live(), $terms)->count();
+    }
+
+    /**
+     * @param  list<string>  $terms
+     */
+    protected function forTopic(Builder $query, array $terms): Builder
+    {
+        $terms = array_values(array_filter(array_map('trim', $terms), static fn (string $t): bool => mb_strlen($t) >= 2));
+
+        if ($terms === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $q) use ($terms): void {
+            foreach ($terms as $term) {
+                // Whole words only ("Fed" is not "Federer"); MySQL's ICU regular expressions, case-insensitive.
+                $q->orWhereRaw('title REGEXP ?', ['\\b'.preg_quote($term).'\\b']);
+            }
+
+            $q->orWhereHas('tags', fn (Builder $t) => $t->whereIn('name', $terms));
+        });
     }
 }

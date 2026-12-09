@@ -18,7 +18,10 @@ class SiteTrafficChart extends ChartWidget
 
     protected static ?int $sort = 3;
 
-    protected ?string $heading = 'Traffic';
+    public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return __('analytics.site_traffic_chart.traffic');
+    }
 
     protected int|string|array $columnSpan = 'full';
 
@@ -35,8 +38,8 @@ class SiteTrafficChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Page views', 'data' => $series->pluck('page_views')->values()->all(), 'borderColor' => '#6366f1', 'backgroundColor' => 'rgba(99,102,241,0.1)', 'fill' => true, 'tension' => 0.3],
-                ['label' => 'Visitors', 'data' => $series->pluck('visitors')->values()->all(), 'borderColor' => '#10b981', 'backgroundColor' => 'transparent', 'tension' => 0.3],
+                ['label' => __('analytics.site_traffic_chart.page_views'), 'data' => $series->pluck('page_views')->values()->all(), 'borderColor' => '#6366f1', 'backgroundColor' => 'rgba(99,102,241,0.1)', 'fill' => true, 'tension' => 0.3],
+                ['label' => __('analytics.site_traffic_chart.visitors'), 'data' => $series->pluck('visitors')->values()->all(), 'borderColor' => '#10b981', 'backgroundColor' => 'transparent', 'tension' => 0.3],
             ],
             'labels' => $series->keys()->map(fn (string $day) => CarbonImmutable::parse($day)->format('M j'))->all(),
         ];

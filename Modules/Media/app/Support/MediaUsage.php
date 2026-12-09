@@ -39,20 +39,14 @@ final readonly class MediaUsage
     /** "Article", "Category", ... */
     public function typeLabel(): string
     {
-        return $this->type === self::SETTING ? 'Site setting' : ucfirst($this->type);
+        return (string) __('media.usage.types.'.$this->type);
     }
 
     /** "featured image", "article text", "share image", ... */
     public function fieldLabel(): string
     {
         return match ($this->field) {
-            'featured_image' => 'featured image',
-            'body' => 'article text',
-            'page_body' => 'page text',
-            'image' => 'image',
-            'avatar' => 'photo',
-            'og_image' => 'share image',
-            'twitter_image' => 'X (Twitter) image',
+            'featured_image', 'body', 'page_body', 'image', 'avatar', 'og_image', 'twitter_image' => (string) __('media.usage.fields.'.$this->field),
             default => str_replace(['.', '_'], [' › ', ' '], $this->field),
         };
     }

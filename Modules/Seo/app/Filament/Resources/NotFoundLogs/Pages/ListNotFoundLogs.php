@@ -16,6 +16,6 @@ class ListNotFoundLogs extends ListRecords
     {
         $days = (int) config('seo.not_found.retention_days', 90);
 
-        return "Missing URLs of this site, most requested first. Redirect the ones that had a page before; bot probes (/wp-admin, /.env, *.php) and asset files are not recorded. URLs not requested for {$days} days are removed.";
+        return __('seo.list_not_found_logs.subheading', ['days' => $days]);
     }
 }

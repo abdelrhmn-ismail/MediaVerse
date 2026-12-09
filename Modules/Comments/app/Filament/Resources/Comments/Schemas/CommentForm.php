@@ -14,10 +14,10 @@ class CommentForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('author_name')->label('Name')->required()->maxLength(80),
-            TextInput::make('author_email')->label('Email')->email()->maxLength(254),
+            TextInput::make('author_name')->label(__('comments.comment_form.name'))->required()->maxLength(80),
+            TextInput::make('author_email')->label(__('comments.comment_form.email'))->email()->maxLength(254),
             Textarea::make('body')
-                ->label('Comment')
+                ->label(__('comments.comment_form.comment'))
                 ->required()
                 ->rows(6)
                 ->maxLength((int) config('comments.max_length', 5000))

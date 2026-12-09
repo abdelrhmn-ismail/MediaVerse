@@ -34,11 +34,11 @@ trait BuildsStats
             $good = $lowerIsBetter ? ! $up : $up;
 
             $stat = $stat
-                ->description(($up ? '+' : '').$change.'% vs previous period')
+                ->description(__('analytics.stats.vs_previous', ['change' => ($up ? '+' : '').$change]))
                 ->descriptionIcon($up ? 'heroicon-m-arrow-trending-up' : 'heroicon-m-arrow-trending-down')
                 ->color($change == 0 ? 'gray' : ($good ? 'success' : 'danger'));
         } else {
-            $stat = $stat->description('No data for the previous period');
+            $stat = $stat->description(__('analytics.builds_stats.no_data_previous_period'));
         }
 
         return $chart !== [] ? $stat->chart($chart) : $stat;

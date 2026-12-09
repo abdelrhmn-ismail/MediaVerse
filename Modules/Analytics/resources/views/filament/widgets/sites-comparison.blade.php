@@ -1,18 +1,18 @@
 <x-filament-widgets::widget>
-    <x-filament::section heading="Sites side by side" description="The same main numbers for every site. Open a site for its full analytics." compact>
+    <x-filament::section :heading="__('analytics.widgets.side_by_side')" :description="__('analytics.widgets.side_by_side_help')" compact>
         <div style="overflow-x:auto">
             <table style="width:100%;font-size:.85rem;border-collapse:collapse;min-width:56rem">
                 <thead>
                     <tr style="opacity:.6;font-size:.7rem;text-transform:uppercase;letter-spacing:.03em">
-                        <th style="text-align:left;padding:.4rem 0;font-weight:500">Site</th>
-                        <th style="text-align:left;padding:.4rem .5rem;font-weight:500;width:22%">Page views</th>
-                        <th style="text-align:right;padding:.4rem .5rem;font-weight:500">Visitors</th>
-                        <th style="text-align:right;padding:.4rem .5rem;font-weight:500">Sessions</th>
-                        <th style="text-align:right;padding:.4rem .5rem;font-weight:500">New</th>
-                        <th style="text-align:right;padding:.4rem .5rem;font-weight:500">Pages / session</th>
-                        <th style="text-align:right;padding:.4rem .5rem;font-weight:500">Engaged</th>
-                        <th style="text-align:right;padding:.4rem .5rem;font-weight:500">Bounce</th>
-                        <th style="text-align:right;padding:.4rem 0;font-weight:500">Published</th>
+                        <th style="text-align:start;padding:.4rem 0;font-weight:500">{{ __('analytics.widgets.col_site') }}</th>
+                        <th style="text-align:start;padding:.4rem .5rem;font-weight:500;width:22%">{{ __('analytics.widgets.col_page_views') }}</th>
+                        <th style="text-align:end;padding:.4rem .5rem;font-weight:500">{{ __('analytics.widgets.col_visitors') }}</th>
+                        <th style="text-align:end;padding:.4rem .5rem;font-weight:500">{{ __('analytics.widgets.col_sessions') }}</th>
+                        <th style="text-align:end;padding:.4rem .5rem;font-weight:500">{{ __('analytics.widgets.col_new') }}</th>
+                        <th style="text-align:end;padding:.4rem .5rem;font-weight:500">{{ __('analytics.widgets.col_pages_session') }}</th>
+                        <th style="text-align:end;padding:.4rem .5rem;font-weight:500">{{ __('analytics.widgets.col_engaged') }}</th>
+                        <th style="text-align:end;padding:.4rem .5rem;font-weight:500">{{ __('analytics.widgets.col_bounce') }}</th>
+                        <th style="text-align:end;padding:.4rem 0;font-weight:500">{{ __('analytics.widgets.col_published') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,22 +45,22 @@
                                     <div style="flex:1;height:.45rem;border-radius:9999px;background:rgba(127,127,127,.15)">
                                         <div style="height:100%;width:{{ $row['share'] }}%;border-radius:9999px;background:#6366f1"></div>
                                     </div>
-                                    <span style="font-weight:600;font-variant-numeric:tabular-nums;min-width:3.5rem;text-align:right">
+                                    <span style="font-weight:600;font-variant-numeric:tabular-nums;min-width:3.5rem;text-align:end">
                                         {{ \Modules\Analytics\Support\Format::count($row['page_views']) }}
                                         {!! $change($row['page_views_change']) !!}
                                     </span>
                                 </div>
                             </td>
-                            <td style="text-align:right;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ \Modules\Analytics\Support\Format::count($row['visitors']) }}{!! $change($row['visitors_change']) !!}</td>
-                            <td style="text-align:right;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ \Modules\Analytics\Support\Format::count($row['visits']) }}{!! $change($row['visits_change']) !!}</td>
-                            <td style="text-align:right;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ $row['new_visitors_share'] }}%</td>
-                            <td style="text-align:right;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ \Modules\Analytics\Support\Format::number((float) $row['pages_per_visit'], 2) }}</td>
-                            <td style="text-align:right;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ \Modules\Analytics\Support\Format::duration((int) $row['avg_engaged_seconds']) }}{!! $change($row['engaged_change']) !!}</td>
-                            <td style="text-align:right;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ $row['bounce_rate'] }}%{!! $change($row['bounce_change'], true) !!}</td>
-                            <td style="text-align:right;padding:.55rem 0;font-variant-numeric:tabular-nums">{{ $row['articles_published'] }}</td>
+                            <td style="text-align:end;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ \Modules\Analytics\Support\Format::count($row['visitors']) }}{!! $change($row['visitors_change']) !!}</td>
+                            <td style="text-align:end;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ \Modules\Analytics\Support\Format::count($row['visits']) }}{!! $change($row['visits_change']) !!}</td>
+                            <td style="text-align:end;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ $row['new_visitors_share'] }}%</td>
+                            <td style="text-align:end;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ \Modules\Analytics\Support\Format::number((float) $row['pages_per_visit'], 2) }}</td>
+                            <td style="text-align:end;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ \Modules\Analytics\Support\Format::duration((int) $row['avg_engaged_seconds']) }}{!! $change($row['engaged_change']) !!}</td>
+                            <td style="text-align:end;padding:.55rem .5rem;font-variant-numeric:tabular-nums">{{ $row['bounce_rate'] }}%{!! $change($row['bounce_change'], true) !!}</td>
+                            <td style="text-align:end;padding:.55rem 0;font-variant-numeric:tabular-nums">{{ $row['articles_published'] }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" style="padding:1rem 0;text-align:center;opacity:.6">No sites yet.</td></tr>
+                        <tr><td colspan="9" style="padding:1rem 0;text-align:center;opacity:.6">{{ __('analytics.widgets.no_sites') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

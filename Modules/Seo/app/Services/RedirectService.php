@@ -172,26 +172,26 @@ class RedirectService
         $type = $type instanceof RedirectType ? $type : RedirectType::tryFrom((int) $type);
 
         if ($type === null) {
-            throw ValidationException::withMessages(['status_code' => 'Pick 301, 302 or 410.']);
+            throw ValidationException::withMessages(['status_code' => __('seo.errors.pick_301_302_410')]);
         }
 
         $from = self::normalizePath((string) ($data['from_path'] ?? ''));
         $to = $type->hasTarget() ? self::normalizeTarget($data['to_path'] ?? null) : null;
 
         if ($from === '/') {
-            throw ValidationException::withMessages(['from_path' => 'Enter the old path, e.g. /old-article. The home page cannot be redirected.']);
+            throw ValidationException::withMessages(['from_path' => __('seo.errors.enter_old_path_e_g_old')]);
         }
 
         if (mb_strlen($from) > 255 || mb_strlen((string) $to) > 255) {
-            throw ValidationException::withMessages(['from_path' => 'Paths can be up to 255 characters long.']);
+            throw ValidationException::withMessages(['from_path' => __('seo.errors.paths_can_up_255_characters_long')]);
         }
 
         if ($this->redirects->findByPath($from, $existing?->id) !== null) {
-            throw ValidationException::withMessages(['from_path' => "{$from} already has a redirect. Edit that one instead."]);
+            throw ValidationException::withMessages(['from_path' => __('seo.errors.exists', ['path' => $from])]);
         }
 
         if ($type->hasTarget() && $to === null) {
-            throw ValidationException::withMessages(['to_path' => 'Enter where the old path should go.']);
+            throw ValidationException::withMessages(['to_path' => __('seo.errors.enter_where_old_path_should_go')]);
         }
 
         if ($to !== null && str_starts_with($to, '/')) {
@@ -214,8 +214,8 @@ class RedirectService
 
             if (self::same($path, $from)) {
                 throw ValidationException::withMessages(['to_path' => $hop === 0
-                    ? 'A redirect cannot point to its own path.'
-                    : 'This would create a redirect loop: the target already redirects back to '.$from.'.']);
+                    ? __('seo.errors.redirect_cannot_point_own_path')
+                    : __('seo.errors.loop', ['path' => $from])]);
             }
 
             $next = $this->redirects->targetOf($path);
@@ -227,7 +227,7 @@ class RedirectService
             $current = $next;
         }
 
-        throw ValidationException::withMessages(['to_path' => 'The target redirects too many times. Point to the final page.']);
+        throw ValidationException::withMessages(['to_path' => __('seo.errors.target_redirects_too_many_times_point')]);
     }
 
     protected function afterSave(Redirect $redirect): void

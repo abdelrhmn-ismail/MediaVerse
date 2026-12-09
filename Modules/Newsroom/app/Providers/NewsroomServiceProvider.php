@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Newsroom\Providers;
+
+use Illuminate\Console\Scheduling\Schedule;
+use Nwidart\Modules\Support\ModuleServiceProvider;
+
+class NewsroomServiceProvider extends ModuleServiceProvider
+{
+    /**
+     * The name of the module.
+     */
+    protected string $name = 'Newsroom';
+
+    /**
+     * The lowercase version of the module name.
+     */
+    protected string $nameLower = 'newsroom';
+
+    /**
+     * Command classes to register.
+     *
+     * @var string[]
+     */
+    protected array $commands = [
+        \Modules\Newsroom\Console\DiscoverCommand::class,
+        \Modules\Newsroom\Console\PlanCommand::class,
+        \Modules\Newsroom\Console\WriteCommand::class,
+        \Modules\Newsroom\Console\FollowUpCommand::class,
+        \Modules\Newsroom\Console\FastLaneCommand::class,
+        \Modules\Newsroom\Console\TelegramCommand::class,
+        \Modules\Newsroom\Console\DailyReportCommand::class,
+        \Modules\Newsroom\Console\DataArticlesCommand::class,
+        \Modules\Newsroom\Console\EventsCommand::class,
+        \Modules\Newsroom\Console\LearnStyleCommand::class,
+        \Modules\Newsroom\Console\EvalCommand::class,
+    ];
+
+    /**
+     * Repository bindings: interface => implementation.
+     *
+     * @var array<class-string, class-string>
+     */
+    public array $bindings = [
+        \Modules\Newsroom\Repositories\Contracts\AiUsageRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\AiUsageRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\RunRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RunRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\StoryRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\SourceRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\SourceRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\EventRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\EventRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\EvalRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\EvalRepository::class,
+    ];
+
+    protected function configureSchedules(Schedule $schedule): void
+    {
+        // Sites with the newsroom off are passed over inside the command.
+        // Every 15 minutes, so the radar sees a story rise early (feeds and trends are light to read).
+        $schedule->command('newsroom:discover')->everyFifteenMinutes()->withoutOverlapping(20)->runInBackground();
+        // Fills the next round of today's plan; the first round runs before the publishing hours.
+        $schedule->command('newsroom:plan')->hourlyAt(45)->withoutOverlapping(30)->runInBackground();
+        // Writes the planned stories about an hour before their publish time.
+        $schedule->command('newsroom:write')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground();
+        // Proposes updates to articles of the last two days whose story has new reporting.
+        $schedule->command('newsroom:follow-up')->hourlyAt(15)->withoutOverlapping(30)->runInBackground();
+        // Rising stories are written at once and "Developing" articles keep growing; never waits behind the plan.
+        $schedule->command('newsroom:fast-lane')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
+        // Approve / Reject pressed on Telegram (does nothing until the bot is set up).
+        $schedule->command('newsroom:telegram')->everyMinute()->withoutOverlapping(5)->runInBackground();
+        $schedule->command('newsroom:daily-report')->dailyAt('21:00')->withoutOverlapping(30);
+        // Market close (weekdays after 21:20 UTC) and crypto daily, built from the site's prices.
+        $schedule->command('newsroom:data-articles')->cron('*/20 * * * *')->withoutOverlapping(30)->runInBackground();
+        // The event calendar: read the free calendars once a day, plan previews and news pieces every 15 minutes.
+        $schedule->command('newsroom:events --import')->dailyAt('05:20')->withoutOverlapping(30)->runInBackground();
+        $schedule->command('newsroom:events')->everyFifteenMinutes()->withoutOverlapping(20)->runInBackground();
+        // What editors keep changing in AI drafts becomes suggested style rules (Settings › Newsroom).
+        $schedule->command('newsroom:learn-style')->weeklyOn(1, '05:40')->withoutOverlapping(30)->runInBackground();
+    }
+}

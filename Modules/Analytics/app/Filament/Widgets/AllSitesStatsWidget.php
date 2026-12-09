@@ -46,12 +46,12 @@ class AllSitesStatsWidget extends StatsOverviewWidget
         $active = $sites->filter(fn ($site) => $site->isActive())->count();
 
         return [
-            $this->stat('Page views, all sites', Format::count($now['page_views']), $now['page_views'], $before['page_views'] ?? null, chart: array_values($daily)),
-            $this->stat('Unique visitors', Format::count($now['visitors']), $now['visitors'], $before['visitors'] ?? null),
-            $this->stat('Visits', Format::count($now['visits']), $now['visits'], $before['visits'] ?? null),
-            $this->stat('Bounce rate', $now['bounce_rate'].'%', $now['bounce_rate'], $before['bounce_rate'] ?? null, lowerIsBetter: true),
-            $this->stat('Articles published', Format::count($now['articles_published']), $now['articles_published'], $before['articles_published'] ?? null),
-            Stat::make('Sites', "{$active} active")->description($sites->count().' sites in total')->color('gray'),
+            $this->stat(__('analytics.all_sites_stats_widget.page_views_all_sites'), Format::count($now['page_views']), $now['page_views'], $before['page_views'] ?? null, chart: array_values($daily)),
+            $this->stat(__('analytics.all_sites_stats_widget.unique_visitors'), Format::count($now['visitors']), $now['visitors'], $before['visitors'] ?? null),
+            $this->stat(__('analytics.all_sites_stats_widget.visits'), Format::count($now['visits']), $now['visits'], $before['visits'] ?? null),
+            $this->stat(__('analytics.all_sites_stats_widget.bounce_rate'), $now['bounce_rate'].'%', $now['bounce_rate'], $before['bounce_rate'] ?? null, lowerIsBetter: true),
+            $this->stat(__('analytics.all_sites_stats_widget.articles_published'), Format::count($now['articles_published']), $now['articles_published'], $before['articles_published'] ?? null),
+            Stat::make(__('analytics.all_sites_stats_widget.sites'), __('analytics.all_sites_stats_widget.active', ['count' => $active]))->description(trans_choice('analytics.all_sites_stats_widget.total', $sites->count(), ['count' => $sites->count()]))->color('gray'),
         ];
     }
 }

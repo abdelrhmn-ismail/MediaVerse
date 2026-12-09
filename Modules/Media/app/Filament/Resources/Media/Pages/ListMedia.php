@@ -22,10 +22,10 @@ class ListMedia extends ListRecords
     {
         return [
             Action::make('upload')
-                ->label('Upload')
+                ->label(__('media.list_media.upload'))
                 ->icon(Heroicon::OutlinedArrowUpTray)
-                ->modalHeading('Upload to the media library')
-                ->modalSubmitActionLabel('Upload')
+                ->modalHeading(__('media.list_media.upload_media_library'))
+                ->modalSubmitActionLabel(__('media.list_media.upload'))
                 ->schema([
                     // Each file is saved by the service through SiteMedia (WebP for photos, SEO name).
                     FileUpload::make('files')
@@ -37,13 +37,13 @@ class ListMedia extends ListRecords
                         ->visibility('public')
                         ->acceptedFileTypes([...config('media.images.accepted'), ...config('media.videos.accepted')])
                         ->maxSize(max((int) config('media.images.max_kb'), (int) config('media.videos.max_kb')))
-                        ->helperText('Images (JPEG, PNG, WebP, GIF, AVIF) and videos (MP4, WebM). Photos are saved as WebP.')
+                        ->helperText(__('media.list_media.images_jpeg_png_webp_gif_avif'))
                         ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => app(MediaLibraryService::class)->upload($file)->path),
                 ])
                 ->action(function (array $data): void {
                     $count = count((array) ($data['files'] ?? []));
 
-                    Notification::make()->success()->title($count === 1 ? '1 file uploaded' : "{$count} files uploaded")->send();
+                    Notification::make()->success()->title(trans_choice('media.uploaded', $count, ['count' => $count]))->send();
                 }),
         ];
     }

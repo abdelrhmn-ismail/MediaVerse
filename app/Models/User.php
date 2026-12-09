@@ -24,7 +24,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  *
  * @property AdminRole $role
  */
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password', 'role', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasTenants
 {

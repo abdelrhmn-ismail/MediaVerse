@@ -18,6 +18,12 @@ class EventServiceProvider extends ServiceProvider
     protected $listen = [
         // "Leave out of sitemaps" / noindex live in the SEO data: rebuild the sitemaps.
         'eloquent.saved: '.\Modules\Seo\Models\SeoMeta::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        // Topic pages (and the cached pages that show them).
+        'eloquent.saved: '.\Modules\Seo\Models\Topic::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        'eloquent.deleted: '.\Modules\Seo\Models\Topic::class => [\Modules\Core\Listeners\FlushContentCache::class],
+        // Internal links: recorded on every save; related articles link to a new one when it goes live.
+        'eloquent.saved: '.\Modules\Articles\Models\Article::class => [\Modules\Seo\Listeners\LinkArticle::class],
+        'eloquent.forceDeleted: '.\Modules\Articles\Models\Article::class => [\Modules\Seo\Listeners\ForgetArticleLinks::class],
     ];
 
     /**

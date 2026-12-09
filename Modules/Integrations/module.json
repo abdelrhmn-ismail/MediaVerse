@@ -1,0 +1,11 @@
+{
+    "name": "Integrations",
+    "alias": "integrations",
+    "description": "Outside services (AI providers, Cloudflare R2, email, Unsplash, trend sources, market data): keys entered, tested and changed from the platform admin, stored encrypted in the central database",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Integrations\\Providers\\IntegrationsServiceProvider"
+    ],
+    "files": []
+}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Markets\MarketData;
 
 /**
- * Where prices come from. Chosen with MARKETS_PROVIDER (config/markets.php).
+ * Where prices come from. Chosen in the admin: Integrations › Market data (config/markets.php).
  */
 interface MarketDataProvider
 {

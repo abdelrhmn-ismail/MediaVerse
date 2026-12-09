@@ -13,6 +13,7 @@ use Modules\Newsletter\Filament\Resources\Subscribers\Pages\ListSubscribers;
 use Modules\Newsletter\Filament\Resources\Subscribers\Tables\SubscribersTable;
 use Modules\Newsletter\Models\Subscriber;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * Newsletter sign-ups of the selected site. People sign up on the site; the admin can
@@ -21,14 +22,13 @@ use UnitEnum;
 class SubscriberResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'newsletter.subscriber';
 
     protected static ?string $model = Subscriber::class;
 
     protected static ?string $recordTitleAttribute = 'email';
-
-    protected static ?string $navigationLabel = 'Newsletter';
-
-    protected static ?string $modelLabel = 'subscriber';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 

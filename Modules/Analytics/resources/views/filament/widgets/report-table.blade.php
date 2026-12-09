@@ -6,8 +6,8 @@
                 color="gray"
                 size="sm"
                 wire:click="download"
-                label="Download CSV"
-                tooltip="Download CSV"
+                :label="__('analytics.common.download_csv')"
+                :tooltip="__('analytics.common.download_csv')"
             />
         </x-slot>
 
@@ -16,14 +16,14 @@
         @endif
 
         @if (empty($rows))
-            <p style="opacity:.6;font-size:.875rem;padding:1rem 0;text-align:center">No data for this period yet.</p>
+            <p style="opacity:.6;font-size:.875rem;padding:1rem 0;text-align:center">{{ __('analytics.common.no_data') }}</p>
         @else
             <div style="overflow-x:auto">
                 <table style="width:100%;font-size:.85rem;border-collapse:collapse">
                     <thead>
                         <tr style="opacity:.6;font-size:.7rem;text-transform:uppercase;letter-spacing:.03em">
                             @foreach ($columns as $key => $column)
-                                <th style="padding:.3rem .4rem;font-weight:500;white-space:nowrap;text-align:{{ $loop->first || in_array($column['type'], ['text', 'path', 'country'], true) ? 'left' : 'right' }}" @if (! empty($column['help'])) title="{{ $column['help'] }}" @endif>{{ $column['label'] }}</th>
+                                <th style="padding:.3rem .4rem;font-weight:500;white-space:nowrap;text-align:{{ $loop->first || in_array($column['type'], ['text', 'path', 'country'], true) ? 'start' : 'end' }}" @if (! empty($column['help'])) title="{{ $column['help'] }}" @endif>{{ $column['label'] }}</th>
                             @endforeach
                         </tr>
                     </thead>
@@ -48,11 +48,11 @@
                                             </div>
                                         </td>
                                     @elseif ($column['type'] === 'change')
-                                        <td style="padding:.35rem .4rem;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:{{ $value === null ? 'inherit' : ((float) $value >= 0 ? '#16a34a' : '#dc2626') }};{{ $value === null ? 'opacity:.45' : '' }}">{{ \Modules\Analytics\Support\Format::cell($value, 'change') }}</td>
+                                        <td style="padding:.35rem .4rem;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;color:{{ $value === null ? 'inherit' : ((float) $value >= 0 ? '#16a34a' : '#dc2626') }};{{ $value === null ? 'opacity:.45' : '' }}">{{ \Modules\Analytics\Support\Format::cell($value, 'change') }}</td>
                                     @elseif (in_array($column['type'], ['text', 'path', 'country'], true))
                                         <td style="padding:.35rem .4rem;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;{{ $column['type'] === 'path' ? 'font-family:ui-monospace,monospace;font-size:.78rem' : '' }}" title="{{ $value }}">{{ \Modules\Analytics\Support\Format::cell($value, $column['type']) }}</td>
                                     @else
-                                        <td style="padding:.35rem .4rem;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;{{ ! empty($column['bar']) ? 'font-weight:600' : '' }}">{{ \Modules\Analytics\Support\Format::cell($value, $column['type']) }}</td>
+                                        <td style="padding:.35rem .4rem;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;{{ ! empty($column['bar']) ? 'font-weight:600' : '' }}">{{ \Modules\Analytics\Support\Format::cell($value, $column['type']) }}</td>
                                     @endif
                                 @endforeach
                             </tr>

@@ -22,6 +22,7 @@ use Modules\Articles\Filament\Widgets\ContentQueueWidget;
 use Modules\Seo\Filament\Widgets\SeoHealthStats;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Admin home. "All sites": platform totals and sites compared.
@@ -29,6 +30,10 @@ use UnitEnum;
  */
 class Dashboard extends AnalyticsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.dashboard';
+
     protected static string|UnitEnum|null $navigationGroup = null;
 
     protected static ?int $navigationSort = -2;
@@ -52,7 +57,7 @@ class Dashboard extends AnalyticsPage
 
     public function getTitle(): string|Htmlable
     {
-        return tenancy()->initialized ? tenant('name').' — overview' : 'All sites';
+        return tenancy()->initialized ? __('analytics.dashboard.site_overview', ['site' => tenant('name')]) : __('analytics.dashboard.all_sites');
     }
 
     public function getWidgets(): array
@@ -68,8 +73,8 @@ class Dashboard extends AnalyticsPage
             SiteTrafficChart::class,
             SourcesChart::class,
             DevicesChart::class,
-            TopListWidget::make(['heading' => 'Top pages', 'dimension' => 'page', 'metric' => 'page_views']),
-            TopListWidget::make(['heading' => 'Top referrers', 'dimension' => 'referrer_host']),
+            TopListWidget::make(['heading' => __('analytics.dashboard.top_pages'), 'dimension' => 'page', 'metric' => 'page_views']),
+            TopListWidget::make(['heading' => __('analytics.dashboard.top_referrers'), 'dimension' => 'referrer_host']),
             SeoHealthStats::class,
         ];
     }

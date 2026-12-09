@@ -54,11 +54,18 @@ Then run:
 
 ```bash
 php artisan migrate --force
-php artisan storage:link              # only needed while site media is on the local public disk (MEDIA_DISK=public)
+php artisan storage:link              # only needed while site media is on this server (R2 not switched on)
 php artisan mediaverse:admin          # first Super Admin
 php artisan optimize                  # config, route, view and event caches
 sudo chown -R www-data:www-data storage bootstrap/cache
 ```
+
+Keys of outside services are **not** in `.env`: after signing in, open **Integrations** in the admin
+(AI providers, Storage, Email, Content sources, Market data), enter each key, press **Save and test**,
+and check **Integrations → Overview** shows them Connected. They are stored encrypted with `APP_KEY`:
+keep `APP_KEY` safe and never change it on a live server (if it changes, enter the keys again).
+A server that still has the old keys in `.env` can copy them once with
+`php artisan integrations:import-env`, then delete those lines.
 
 Create the sites in the admin panel (**Sites → New site**) and add each site's domain there.
 
@@ -133,7 +140,25 @@ If many custom domains are expected, consider Caddy instead of Nginx. Its "on-de
 
 The admin's **Platform health** page shows a warning when the scheduler has not run recently.
 
-**Market prices.** The scheduler also runs `markets:refresh` every `MARKETS_REFRESH_MINUTES` (15) on each site that has markets on (site dashboard → Settings → Markets). The default provider (`MARKETS_PROVIDER=demo`) shows made-up prices labelled "Demo prices". For real prices set `MARKETS_PROVIDER=twelvedata` and `TWELVEDATA_API_KEY`, on a Twelve Data plan whose licence allows showing prices to the public (the free plan does not) and whose per-minute limit covers the number of instruments (one credit per instrument per refresh). If the provider fails, the old prices stay and the error is logged.
+**Market prices.** The scheduler also runs `markets:refresh` every few minutes (15 by default) on each site that has markets on (site dashboard → Settings → Markets). The provider, key and refresh time are set in the admin: **Integrations → Market data**. The default (Demo) shows made-up prices labelled "Demo prices". For real prices choose Twelve Data and enter its API key, on a Twelve Data plan whose licence allows showing prices to the public (the free plan does not) and whose per-minute limit covers the number of instruments (one credit per instrument per refresh). If the provider fails, the old prices stay and the error is logged.
+
+**AI newsroom and distribution (phases 15 and 17).** The same cron line also runs the newsroom: finding stories (`newsroom:discover`, every 15 minutes), planning and writing (`newsroom:plan`, `newsroom:write`, `newsroom:fast-lane`), updates (`newsroom:follow-up`), data articles and the event calendar (`newsroom:data-articles`, `newsroom:events`), Telegram buttons and the daily report, Search Console (`seo:search-console`, daily), internal links (weekly) and social posts (`distribution:send`, every 5 minutes). `php artisan schedule:list` shows them all. Nothing is written for a site until its newsroom is switched on (site dashboard → Settings → Newsroom), and **Integrations → AI providers → Pause the newsroom on all sites** stops every site at once. Social posts are queued, so keep the queue worker below running.
+
+**Keys are never in `.env` or in git.** Every outside service's key is entered once in the admin (**Integrations**, stored encrypted in the central `integration_settings` table; per-site channel passwords in each site's Settings → Distribution, also encrypted). On a new server, enter them there after the first deploy:
+
+| Service | Where in the admin | How to get it |
+|---|---|---|
+| AI providers (Groq, OpenRouter, Gemini) | Integrations → AI providers | Each provider's console → API keys (free tiers) |
+| Unsplash (article photos) | Integrations → Content sources | unsplash.com/developers → New application → Access key |
+| Telegram bot (alerts, review buttons, channel posts) | Integrations → Channels | Message @BotFather `/newbot`; add the bot as admin of each site's channel |
+| Web push | Integrations → Channels → Web push | Press **Generate keys** once and set the contact address (new keys cancel existing browser subscriptions) |
+| Bluesky, Facebook page | Site dashboard → Settings → Distribution | Bluesky: Settings → App passwords. Facebook: page access token with `pages_manage_posts` + Meta app review |
+| FRED, Finnhub (event calendar) | Integrations → Market data | fred.stlouisfed.org → API keys; finnhub.io → free key |
+| Twelve Data (live prices) | Integrations → Market data | twelvedata.com → API keys (a plan licensed for public display) |
+| Search Console | Integrations → SEO | Google Cloud service account (JSON), added as a user of each site's Search Console property |
+| Core Web Vitals | Integrations → SEO | Google Cloud → API key with Chrome UX Report API and PageSpeed Insights API on |
+
+**Page cache.** Visitors get cached pages (5 minutes by default, per site in Settings → General → Speed; every content change clears it). `PAGE_CACHE=false` in `.env` switches it off for the whole platform.
 
 **Queue worker.** With `ANALYTICS_DISPATCH=queue`, page views are recorded by a worker, so pages respond faster. Keep it running with Supervisor:
 
@@ -161,8 +186,8 @@ Without a worker, set `ANALYTICS_DISPATCH=after_response`. Page views are then r
 ## 7. Site media on Cloudflare R2
 
 Every uploaded file (logos, favicons, article images, author photos, media library) is saved by
-`Modules\Core\Support\SiteMedia` on the media disk: `MEDIA_DISK=public` (local, `storage/app/public`)
-or `MEDIA_DISK=r2` (Cloudflare R2). In the bucket each site has its own folder:
+`Modules\Core\Support\SiteMedia` on the media disk: this server (`storage/app/public`) or Cloudflare R2,
+switched in the admin (**Integrations → Storage**). In the bucket each site has its own folder:
 
 ```
 media-verse/
@@ -181,21 +206,13 @@ fails with "Access Denied".
 
 **2. Public access.** R2 → the bucket → Settings → Public access: connect a **custom domain**
 (e.g. `media.example.com`: best for SEO and caching, served through Cloudflare's CDN). The `r2.dev`
-development URL works for testing only (rate limited). That address is `R2_PUBLIC_URL`.
+development URL works for testing only (rate limited). That address is the "Public address".
 CORS is not needed: the sites only show the images with `<img>` tags.
 
-**3. `.env`** (never commit it):
-
-```dotenv
-MEDIA_DISK=r2
-R2_ACCESS_KEY_ID=<token access key id>
-R2_SECRET_ACCESS_KEY=<token secret>
-R2_BUCKET=media-verse
-R2_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
-R2_PUBLIC_URL=https://media.example.com
-```
-
-Then `php artisan config:clear` (or `php artisan optimize`). Files are uploaded with
+**3. Admin → Integrations → Storage** (not `.env`): access key ID, secret, bucket (`media-verse`),
+S3 endpoint (`https://<account_id>.r2.cloudflarestorage.com`) and public address, then
+**Save and test**: it writes, reads and deletes a small file and loads it from the public address.
+Switch on "Save site media on R2" when the test passes. The keys are stored encrypted with `APP_KEY`. Files are uploaded with
 `Cache-Control: public, max-age=31536000, immutable` and their content type; file names never
 change, so the long cache is safe.
 
@@ -209,7 +226,7 @@ Read & Write").
 php artisan media:move-to-r2 --dry-run            # all sites; --site=finance for one
 ```
 
-Then, right after setting `MEDIA_DISK=r2` (a quiet hour is best: until the command finishes, older
+Then, right after switching R2 on (a quiet hour is best: until the command finishes, older
 images point to paths R2 does not have yet):
 
 ```bash
@@ -242,6 +259,8 @@ php artisan migrate --force           # central database
 php artisan tenants:migrate --force   # every site database (same migrations on all sites)
 php artisan optimize
 php artisan queue:restart
+# once, after the deploy that brought phase 17: responsive copies of older images
+# php artisan media:sizes
 php artisan up
 ```
 
@@ -260,7 +279,7 @@ for db in $(mysql -N -e "SHOW DATABASES" | grep -E '^(mediaverse_central|mv_tena
     mysqldump --single-transaction --routines --triggers "$db" | gzip > "$DIR/$db.sql.gz"
 done
 
-tar -czf "$DIR/files.tar.gz" -C /var/www/mediaverse/storage/app public   # logos and images (only while MEDIA_DISK=public)
+tar -czf "$DIR/files.tar.gz" -C /var/www/mediaverse/storage/app public   # logos and images (only while media is on this server)
 find /var/backups/mediaverse -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +   # keep 14 days
 ```
 
@@ -274,9 +293,11 @@ To restore one site, run `gunzip < mv_tenant_finance.sql.gz | mysql mv_tenant_fi
 - [ ] `CENTRAL_DOMAINS` is the admin domain; every site's domain is added to its site in the admin
 - [ ] DNS for every domain points at the server; certificates issued; HTTP redirects to HTTPS
 - [ ] `storage/` and `bootstrap/cache` writable by `www-data`; `storage:link` done while media is local
-- [ ] Media on R2: token with Object Read & Write, custom domain in `R2_PUBLIC_URL`, `MEDIA_DISK=r2`, Platform health shows R2 "Working", `media:move-to-r2` run
+- [ ] Media on R2 (Integrations → Storage): token with Object Read & Write, custom domain as public address, R2 switched on, Platform health shows R2 "Working", `media:move-to-r2` run
 - [ ] Cron line for the scheduler; queue worker running (or `ANALYTICS_DISPATCH=after_response`)
-- [ ] Markets on a live site: `MARKETS_PROVIDER=twelvedata`, `TWELVEDATA_API_KEY` and a plan licensed for public display (or keep the demo prices off)
+- [ ] Markets on a live site (Integrations → Market data): Twelve Data with its key and a plan licensed for public display (or keep the demo prices off)
 - [ ] GeoIP database downloaded
+- [ ] Outside service keys entered in Integrations (table in section 6); newsroom switched on per site only when ready
+- [ ] `php artisan media:sizes` run once (responsive copies of images uploaded before phase 17)
 - [ ] Nightly backups of every database, copied off the server
 - [ ] Each site: branding, SEO settings and verification codes set; robots.txt and sitemap.xml checked

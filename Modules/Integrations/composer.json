@@ -1,0 +1,20 @@
+{
+    "name": "mediaverse/integrations",
+    "description": "MediaVerse Integrations module",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Integrations\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Integrations\\Tests\\": "tests/"
+        }
+    }
+}

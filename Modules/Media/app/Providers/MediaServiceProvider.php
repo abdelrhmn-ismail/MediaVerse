@@ -26,6 +26,7 @@ class MediaServiceProvider extends ModuleServiceProvider
     protected array $commands = [
         \Modules\Media\Console\SyncMediaCommand::class,
         \Modules\Media\Console\MoveMediaToR2Command::class,
+        \Modules\Media\Console\MakeImageSizesCommand::class,
     ];
 
     /**

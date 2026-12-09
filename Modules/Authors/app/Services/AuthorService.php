@@ -57,7 +57,7 @@ class AuthorService
     public function delete(Author $author): void
     {
         if ($this->authors->hasArticles($author)) {
-            throw ValidationException::withMessages(['author' => 'This author has articles. Deactivate the author instead, or move the articles first.']);
+            throw ValidationException::withMessages(['author' => __('authors.errors.author_has_articles_deactivate_author_instead')]);
         }
 
         $media = [$author->avatar, ...$this->seo->imagesFor($author)];

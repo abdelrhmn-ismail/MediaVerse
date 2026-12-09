@@ -33,7 +33,7 @@ class SiteForm
     protected static function sections(): array
     {
         return [
-            Section::make('Site')
+            Section::make(__('sites.site_form.site'))
                 ->columns(2)
                 ->schema([
                     TextInput::make('name')
@@ -41,8 +41,8 @@ class SiteForm
                         ->maxLength(100),
 
                     TextInput::make('id')
-                        ->label('Site ID')
-                        ->helperText('Lowercase letters, numbers and underscores. Used in the database name; cannot be changed later.')
+                        ->label(__('sites.site_form.site_id'))
+                        ->helperText(__('sites.site_form.lowercase_letters_numbers_underscores_used_datab'))
                         ->required()
                         ->maxLength(30)
                         ->regex('/^[a-z][a-z0-9_]*$/')
@@ -63,11 +63,11 @@ class SiteForm
                         ->options(SiteStatus::class)
                         ->default(SiteStatus::Draft)
                         ->required()
-                        ->helperText('Draft sites are hidden from the public. Maintenance shows a maintenance page.'),
+                        ->helperText(__('sites.site_form.draft_sites_hidden_public_maintenance_shows')),
                 ]),
 
-            Section::make('Domains')
-                ->description('Every domain listed here opens this site. The first one is used for links.')
+            Section::make(__('sites.site_form.domains'))
+                ->description(__('sites.site_form.every_domain_listed_here_opens_site'))
                 ->schema([
                     // Saved by SiteService (not a Filament relationship), see CreateSite / EditSite.
                     Repeater::make('domains')
@@ -81,15 +81,15 @@ class SiteForm
                                 ->distinct()
                                 ->rule(fn ($livewire) => function (string $attribute, mixed $value, Closure $fail) use ($livewire): void {
                                     if (app(SiteService::class)->domainIsTaken((string) $value, data_get($livewire, 'record.id'))) {
-                                        $fail('This domain is already used by another site.');
+                                        $fail(__('sites.site_form.domain_taken'));
                                     }
                                 })
-                                ->placeholder('finance.mediaverse.localhost'),
+                                ->placeholder(__('sites.site_form.finance_mediaverse_localhost')),
                         )
                         ->minItems(1)
                         ->defaultItems(1)
                         ->reorderable(false)
-                        ->addActionLabel('Add domain'),
+                        ->addActionLabel(__('sites.site_form.add_domain')),
                 ]),
         ];
     }

@@ -32,7 +32,7 @@ class CitiesWidget extends ReportTableWidget
             ->all();
 
         return array_merge($this->viewData($reports->table($this->report, $range, $this->limit, $this->country)), [
-            'title' => $this->country !== null && isset($countries[$this->country]) ? 'Cities in '.$countries[$this->country] : 'Cities',
+            'title' => $this->country !== null && isset($countries[$this->country]) ? __('analytics.cities.in', ['country' => $countries[$this->country]]) : __('analytics.cities.heading'),
             'controlsView' => 'analytics::filament.widgets.partials.country-picker',
             'countries' => $countries,
         ]);

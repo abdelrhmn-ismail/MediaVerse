@@ -15,6 +15,7 @@ use Modules\Articles\Models\Tag;
 use Modules\Authors\Models\Author;
 use Modules\Core\Enums\MediaFolder;
 use Modules\Core\Media\StoredFile;
+use Modules\Core\Media\ImageSizes;
 use Modules\Core\Support\SiteMedia;
 use Modules\Media\Models\Media;
 use Modules\Media\Repositories\Contracts\MediaRepositoryInterface;
@@ -93,7 +94,7 @@ class MediaLibraryService
 
         if ($usages !== []) {
             throw ValidationException::withMessages([
-                'media' => 'This file is still used by '.$this->describeUsages($usages).'. Replace it there first.',
+                'media' => __('media.delete.still_used', ['usages' => $this->describeUsages($usages)]),
             ]);
         }
 
@@ -186,7 +187,8 @@ class MediaLibraryService
         $added = 0;
 
         foreach (SiteMedia::allFiles() as $path) {
-            if (isset($known[$path])) {
+            // srcset copies (x.w480.webp) belong to their original, not to the library.
+            if (isset($known[$path]) || ImageSizes::isVariant($path)) {
                 continue;
             }
 
@@ -200,10 +202,10 @@ class MediaLibraryService
     /** @param  list<MediaUsage>  $usages */
     public function describeUsages(array $usages): string
     {
-        $names = array_map(fn (MediaUsage $usage): string => strtolower($usage->typeLabel()).' "'.$usage->label.'"', $usages);
+        $names = array_map(fn (MediaUsage $usage): string => \Illuminate\Support\Str::lower($usage->typeLabel()).' "'.$usage->label.'"', $usages);
 
         return count($names) > 3
-            ? implode(', ', array_slice($names, 0, 3)).' and '.(count($names) - 3).' more'
+            ? implode(', ', array_slice($names, 0, 3)).' '.__('media.delete.and_more', ['count' => count($names) - 3])
             : implode(', ', $names);
     }
 

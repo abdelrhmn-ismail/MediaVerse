@@ -7,6 +7,7 @@ namespace Modules\Analytics\Filament\Widgets;
 use Filament\Widgets\Widget;
 use Modules\Analytics\Filament\Widgets\Concerns\ReadsPeriod;
 use Modules\Analytics\Services\SiteReportService;
+use Modules\Analytics\Support\Label;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -74,8 +75,11 @@ class ReportTableWidget extends Widget
         $max = $barColumn !== false ? max(1, (int) collect($table['rows'])->max($barColumn)) : 1;
 
         return [
-            'title' => $this->heading ?? SiteReportService::title($this->report),
-            'columns' => array_filter($table['columns'], fn (array $column) => empty($column['hidden'])),
+            'title' => $this->heading ?? Label::of(SiteReportService::title($this->report)),
+            'columns' => array_map(fn (array $column): array => array_merge($column, [
+                'label' => Label::of((string) $column['label']),
+                'help' => isset($column['help']) ? Label::of((string) $column['help']) : null,
+            ]), array_filter($table['columns'], fn (array $column) => empty($column['hidden']))),
             'rows' => $table['rows'],
             'barColumn' => $barColumn,
             'max' => $max,

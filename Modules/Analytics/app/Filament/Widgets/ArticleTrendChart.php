@@ -32,7 +32,7 @@ class ArticleTrendChart extends ChartWidget
     {
         $article = $this->selectedArticle();
 
-        return $article === null ? 'Article over time' : (app(SiteReportService::class)->articleOptions($this->range())[$article] ?? 'Article #'.$article);
+        return $article === null ? __('analytics.article_trend.heading') : (app(SiteReportService::class)->articleOptions($this->range())[$article] ?? __('analytics.article_trend.article_number', ['id' => $article]));
     }
 
     public function getDescription(): string|Htmlable|null
@@ -40,18 +40,18 @@ class ArticleTrendChart extends ChartWidget
         $article = $this->selectedArticle();
 
         if ($article === null) {
-            return 'No article was read in this period.';
+            return __('analytics.article_trend.none');
         }
 
         $report = app(SiteReportService::class)->article($article, $this->range());
         $now = $report['totals'];
         $change = $report['previous'] !== null ? Format::change($now['page_views'], $report['previous']['page_views']) : null;
 
-        return Format::count($now['page_views']).' views'
+        return __('analytics.article_trend.views', ['count' => Format::count($now['page_views'])])
             .($change !== null ? ' ('.Format::cell($change, 'change').')' : '')
-            .' · '.Format::count($now['visitors']).' visitors'
-            .' · '.Format::duration($now['avg_engaged_seconds']).' engaged per view'
-            .' · '.$now['read_75'].'% read to 75%';
+            .' · '.__('analytics.article_trend.visitors', ['count' => Format::count($now['visitors'])])
+            .' · '.__('analytics.article_trend.engaged', ['time' => Format::duration($now['avg_engaged_seconds'])])
+            .' · '.__('analytics.article_trend.read_75', ['percent' => $now['read_75']]);
     }
 
     protected function getData(): array
@@ -66,8 +66,8 @@ class ArticleTrendChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Views', 'data' => $report['views'], 'borderColor' => '#6366f1', 'backgroundColor' => 'rgba(99,102,241,0.1)', 'fill' => true, 'tension' => 0.3],
-                ['label' => 'Visitors', 'data' => $report['visitors'], 'borderColor' => '#10b981', 'backgroundColor' => 'transparent', 'tension' => 0.3],
+                ['label' => __('analytics.article_trend_chart.views'), 'data' => $report['views'], 'borderColor' => '#6366f1', 'backgroundColor' => 'rgba(99,102,241,0.1)', 'fill' => true, 'tension' => 0.3],
+                ['label' => __('analytics.article_trend_chart.visitors'), 'data' => $report['visitors'], 'borderColor' => '#10b981', 'backgroundColor' => 'transparent', 'tension' => 0.3],
             ],
             'labels' => $report['labels'],
         ];

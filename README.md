@@ -98,7 +98,22 @@ The demo command refuses to run in production.
 | `php artisan analytics:rollup` | Build the daily analytics totals (hourly; `--days=400` rebuilds the past from the raw visits) |
 | `php artisan analytics:weekly-report` | Email each site's weekly analytics summary to its editors (Mondays 07:00) |
 | `php artisan seo:rescore` | Recalculate the SEO score of every article |
+| `php artisan seo:search-console --site=finance` | Copy clicks, searches and index status from Google Search Console (daily at 06:10) |
 | `php artisan tenants:migrate` | Run new site migrations on every site database |
+| `php artisan newsroom:plan --site=finance` | Plan the next round of today's articles from the found stories (hourly; `--whole-day` fills the day) |
+| `php artisan newsroom:write --site=finance` | Write the planned stories whose time is near (every 5 minutes; checked, then filed by the review mode) |
+| `php artisan newsroom:follow-up --site=finance` | Propose updates to articles of the last 48 hours whose story has new reporting (hourly) |
+| `php artisan newsroom:fast-lane --site=finance` | Write rising stories now as short "Developing" pieces and keep them updated (every 5 minutes) |
+| `php artisan newsroom:telegram` | Carry out the Approve / Reject buttons pressed in the Telegram bot (every minute) |
+| `php artisan newsroom:daily-report` | Send the day's newsroom numbers to Telegram (21:00) |
+| `php artisan newsroom:data-articles [--report=market_close] [--force]` | Write the data articles that are due (market close on weekdays after 21:20 UTC, crypto daily after 13:00) |
+| `php artisan newsroom:events [--import]` | Plan event previews and news pieces (every 15 minutes); `--import` reads FRED and Finnhub first (05:20) |
+| `php artisan seo:internal-links` | Re-read the links between articles (weekly); shows how many live articles nothing links to |
+| `php artisan newsroom:learn-style` | Suggest style rules from what editors change in AI drafts (weekly) |
+| `php artisan newsroom:eval --site=finance [--limit=5]` | Score the AI writer on the eval set (by hand after a prompt change; real AI calls) |
+| `php artisan media:sizes {site?} [--force]` | Make the responsive image sizes (WebP copies for `srcset`) of images saved before step 7 of phase 17; new uploads get them at once |
+| `php artisan distribution:send [--site=finance]` | Send social posts and web push alerts still waiting after their article went live (every 5 minutes; normally the queue sends them at once) |
+| `php artisan lang:check` | Check the admin translations (same keys in English and Arabic, no direct text in admin code) |
 
 ## Tests
 
@@ -129,6 +144,10 @@ CREATE DATABASE mediaverse_testing;
   - What the home page shows, "most read", sitemaps and RSS feeds are cached per site (`Modules\Core\Support\ContentCache`).
   - The cache is rebuilt as soon as an article, category, tag, author or SEO setting is saved.
 
+- **Admin languages.**
+  - The admin is in English by default. Each admin can switch to Arabic (right to left) from the user menu; the choice is saved on the admin.
+  - Texts live in `resources/lang/{en,ar}`. To add a language, add a folder there and one line in `config/admin-locales.php`. Public sites stay English.
+
 - **Newsletter.**
   - Readers sign up with the box in every theme's footer, or on `/newsletter`. Each site has its own list.
   - In the admin, **Audience → Newsletter** lists the subscribers. You can add one by hand, unsubscribe or delete, and export a CSV.
@@ -141,7 +160,7 @@ CREATE DATABASE mediaverse_testing;
   - **Media library**: every image of the site with alt text, caption and credit (`php artisan media:sync` indexes files already on disk, old and new layout).
   - **Comments** under articles: held for moderation by default (Pending / Approved / Spam), on/off and auto-approve per site.
   - **SEO tools**: redirects (made automatically when an article, category or page URL changes), 404 monitor, robots.txt editor, IndexNow, index rules.
-  - Uploads all go through `Modules\Core\Support\SiteMedia` (WebP, max 2000 px), on the `public` disk locally or Cloudflare R2 (`MEDIA_DISK=r2`).
+  - Uploads all go through `Modules\Core\Support\SiteMedia` (WebP, max 2000 px), on the `public` disk locally or Cloudflare R2 (switched on in Integrations → Storage).
   - Media layout: `{site}/{folder}/...` (e.g. `finance/branding/finance-logo-d4e5f6.webp`, `finance/articles/2026/12/...`). Allowed folders: articles, branding, authors, pages, library, categories, seo, platform (`Modules\Core\Enums\MediaFolder`); articles and library are split by year/month; central files go to `platform/`. A replaced or removed file is deleted when nothing else uses it. Files saved before phase 13 (`sites/{site}/...`) keep working.
   - Moving local files to R2: `php artisan media:move-to-r2 --dry-run`, then `php artisan media:move-to-r2` (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#7-site-media-on-cloudflare-r2)).
 

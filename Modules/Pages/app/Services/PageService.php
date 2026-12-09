@@ -115,15 +115,15 @@ class PageService
         $slug = Str::limit(Str::slug($text), 120, '');
 
         if ($slug === '') {
-            throw ValidationException::withMessages(['slug' => 'Enter a title or a slug.']);
+            throw ValidationException::withMessages(['slug' => __('pages.errors.enter_title_slug')]);
         }
 
         if ($this->isReserved($slug)) {
-            throw ValidationException::withMessages(['slug' => "\"{$slug}\" is used by the site itself. Pick another slug."]);
+            throw ValidationException::withMessages(['slug' => __('pages.errors.reserved', ['slug' => $slug])]);
         }
 
         if ($this->categories->slugExists($slug)) {
-            throw ValidationException::withMessages(['slug' => "A category already uses \"{$slug}\". Pick another slug."]);
+            throw ValidationException::withMessages(['slug' => __('pages.errors.category_slug', ['slug' => $slug])]);
         }
 
         return Slugger::unique($slug, fn (string $candidate): bool => $this->pages->slugExists($candidate, $exceptId)

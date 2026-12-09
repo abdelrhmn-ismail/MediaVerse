@@ -30,7 +30,7 @@ class SitesTable
                     ->sortable(),
 
                 TextColumn::make('domains.domain')
-                    ->label('Domains')
+                    ->label(__('sites.sites_table.domains'))
                     ->badge()
                     ->color('gray'),
 
@@ -59,12 +59,12 @@ class SitesTable
             ->recordActions([
                 TableActions::menu([
                     Action::make('dashboard')
-                        ->label('Open dashboard')
+                        ->label(__('sites.sites_table.open_dashboard'))
                         ->icon(Heroicon::OutlinedSquares2x2)
                         ->url(fn (Tenant $record) => SiteContext::dashboardUrl($record)),
 
                     Action::make('open')
-                        ->label('Open site')
+                        ->label(__('sites.sites_table.open_site'))
                         ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                         ->color('gray')
                         ->url(fn (Tenant $record) => $record->url())
@@ -75,8 +75,8 @@ class SitesTable
 
                     DeleteAction::make()
                         ->using(fn (Tenant $record) => app(SiteService::class)->delete($record))
-                        ->modalHeading(fn (Tenant $record) => "Delete {$record->name}?")
-                        ->modalDescription('This permanently deletes the site, its domains and its whole database (all articles, pages and stats). This cannot be undone.'),
+                        ->modalHeading(fn (Tenant $record) => __('sites.sites_table.delete_heading', ['name' => $record->name]))
+                        ->modalDescription(__('sites.sites_table.permanently_deletes_site_domains_whole_database')),
                 ]),
             ]);
     }

@@ -37,7 +37,7 @@ class TwelveDataMarketData implements MarketDataProvider
     public function quotes(array $symbols): array
     {
         if (blank($this->key)) {
-            throw new MarketDataException('Set TWELVEDATA_API_KEY to use Twelve Data.');
+            throw new MarketDataException('Enter the Twelve Data API key in the admin (Integrations › Market data) to use Twelve Data.');
         }
 
         $quotes = [];

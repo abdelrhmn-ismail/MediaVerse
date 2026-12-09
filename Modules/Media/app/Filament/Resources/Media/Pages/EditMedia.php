@@ -25,7 +25,7 @@ class EditMedia extends EditRecord
     {
         return [
             Action::make('open')
-                ->label('Open file')
+                ->label(__('media.edit_media.open_file'))
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->color('gray')
                 ->url(fn (): ?string => $this->record->url())

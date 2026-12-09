@@ -166,3 +166,13 @@
 .fi-sidebar .fi-tenant-menu-trigger:hover {
     background: rgb(255 255 255 / 0.05);
 }
+
+/* ---- Arabic: Arabic font first (loaded in PanelDefaults when the admin's language is Arabic) ---- */
+html[lang='ar'] {
+    --font-family: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang='ar'] body {
+    font-family: var(--font-sans);
+}

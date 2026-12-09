@@ -31,7 +31,7 @@ class PageForm
             Group::make()->columnSpan(['lg' => 2])->schema([
                 Tabs::make()->persistTabInQueryString()->tabs([
                     self::contentTab(),
-                    Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+                    Tab::make('SEO')->label(__('pages.page_form.seo'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
                         SeoFields::make(
                             path: fn (Get $get): string => (string) $get('slug'),
                             titleField: 'title',
@@ -50,7 +50,7 @@ class PageForm
 
     protected static function contentTab(): Tab
     {
-        return Tab::make('Content')->icon(Heroicon::OutlinedDocumentText)->schema([
+        return Tab::make('Content')->label(__('pages.page_form.content'))->icon(Heroicon::OutlinedDocumentText)->schema([
             TextInput::make('title')
                 ->required()
                 ->maxLength(255)
@@ -63,13 +63,13 @@ class PageForm
 
             TextInput::make('slug')
                 ->prefix('/')
-                ->helperText('The page URL, e.g. "about". It cannot be the slug of a category or a site path such as "search" or "newsletter".')
+                ->helperText(__('pages.page_form.page_url_e_g_about_cannot'))
                 ->maxLength(120)
                 ->alphaDash()
                 ->live(onBlur: true),
 
             MediaUpload::attachments(RichEditor::make('body'), MediaFolder::Pages)
-                ->label('Text')
+                ->label(__('pages.page_form.text'))
                 ->live(onBlur: true)
                 ->toolbarButtons([
                     ['bold', 'italic', 'underline', 'strike', 'link'],
@@ -84,18 +84,18 @@ class PageForm
 
     protected static function publishSection(): Section
     {
-        return Section::make('Publish')->schema([
+        return Section::make(__('pages.page_form.publish'))->schema([
             Select::make('status')
                 ->options(PageStatus::class)
                 ->default(PageStatus::Draft)
                 ->required()
-                ->helperText('Draft pages are not on the site.'),
+                ->helperText(__('pages.page_form.draft_pages_not_site')),
 
             DateTimePicker::make('published_at')
-                ->label('Publish date')
+                ->label(__('pages.page_form.publish_date'))
                 ->seconds(false)
                 ->native(false)
-                ->helperText('Empty = now, when published.'),
+                ->helperText(__('pages.page_form.empty_now_when_published')),
 
             Select::make('template')
                 ->options(PageTemplate::class)

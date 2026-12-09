@@ -19,10 +19,14 @@ use Modules\Articles\Models\Category;
 use Modules\Articles\Services\CategoryService;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 class CategoryResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'articles.category';
 
     protected static function editorsOnly(): bool
     {

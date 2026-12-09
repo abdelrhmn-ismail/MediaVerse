@@ -21,7 +21,7 @@ use Modules\Sites\Services\SiteSettingsService;
 /** Phase 10: market prices per site (ticker bar, home overview, /markets page) from a swappable provider. */
 beforeEach(function () {
     $this->withoutVite();
-    app()->instance(MarketDataProvider::class, new DemoMarketData); // whatever MARKETS_PROVIDER says
+    app()->instance(MarketDataProvider::class, new DemoMarketData); // whatever provider is set in the admin
     $this->finance = $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance']);
     $this->gaming = $this->createSite('gaming', ['niche' => SiteNiche::Gaming, 'theme' => 'gaming']);
 });

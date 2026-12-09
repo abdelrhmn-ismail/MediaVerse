@@ -1,4 +1,5 @@
 import '../../base/js/analytics.js';
+import '../../base/js/push.js';
 
 // Mobile menu: a button with [data-menu-toggle] shows/hides the [data-menu] nav.
 document.querySelectorAll('[data-menu-toggle]').forEach((button) => {

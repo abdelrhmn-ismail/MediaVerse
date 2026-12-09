@@ -24,7 +24,7 @@ class EditSite extends EditRecord
     {
         return [
             Action::make('open')
-                ->label('Open site')
+                ->label(__('sites.edit_site.open_site'))
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->color('gray')
                 ->url(fn () => $this->record->url())
@@ -33,7 +33,7 @@ class EditSite extends EditRecord
 
             DeleteAction::make()
                 ->using(fn (Tenant $record) => app(SiteService::class)->delete($record))
-                ->modalDescription('This permanently deletes the site, its domains and its whole database. This cannot be undone.'),
+                ->modalDescription(__('sites.edit_site.permanently_deletes_site_domains_whole_database')),
         ];
     }
 

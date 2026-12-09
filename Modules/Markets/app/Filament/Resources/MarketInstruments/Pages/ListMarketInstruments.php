@@ -21,47 +21,45 @@ class ListMarketInstruments extends ListRecords
     public function getSubheading(): ?string
     {
         $markets = app(MarketService::class);
-        $state = $markets->isEnabled() ? 'shown on the site' : 'not shown on the site (turn them on in Settings › Markets)';
-
-        return 'Prices from '.$markets->providerName().', '.$state.'.';
+        return __($markets->isEnabled() ? 'markets.list_market_instruments.subheading_on' : 'markets.list_market_instruments.subheading_off', ['provider' => $markets->providerName()]);
     }
 
     protected function getHeaderActions(): array
     {
         return [
             Action::make('refresh')
-                ->label('Refresh prices now')
+                ->label(__('markets.list_market_instruments.refresh_prices_now'))
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
                 ->action(function (MarketService $markets): void {
                     $count = $markets->refresh();
 
                     $count > 0
-                        ? Notification::make()->success()->title("{$count} prices updated")->send()
-                        : Notification::make()->warning()->title('No prices updated')->body('Check the provider settings and the log; the old prices are kept.')->send();
+                        ? Notification::make()->success()->title(trans_choice('markets.list_market_instruments.updated', $count, ['count' => $count]))->send()
+                        : Notification::make()->warning()->title(__('markets.list_market_instruments.no_prices_updated'))->body(__('markets.list_market_instruments.check_provider_settings_log_old_prices'))->send();
                 }),
 
             Action::make('installDefaults')
-                ->label('Add default instruments')
+                ->label(__('markets.list_market_instruments.add_default_instruments'))
                 ->icon(Heroicon::OutlinedSparkles)
                 ->color('gray')
                 ->requiresConfirmation()
-                ->modalDescription('Adds the main indices, stocks, currencies, commodities and crypto this site does not have yet, then fetches their prices.')
+                ->modalDescription(__('markets.list_market_instruments.adds_main_indices_stocks_currencies_commodities'))
                 ->action(function (MarketService $markets): void {
                     $added = $markets->installDefaults();
                     $markets->refresh();
 
-                    Notification::make()->success()->title($added > 0 ? "{$added} instruments added" : 'Every default instrument is already here')->send();
+                    Notification::make()->success()->title($added > 0 ? trans_choice('markets.list_market_instruments.added', $added, ['count' => $added]) : __('markets.list_market_instruments.all_there'))->send();
                 }),
 
             Action::make('settings')
-                ->label('Settings')
+                ->label(__('markets.list_market_instruments.settings'))
                 ->icon(Heroicon::OutlinedCog6Tooth)
                 ->color('gray')
                 ->url(fn (): string => MarketSettings::getUrl()),
 
             CreateAction::make()
-                ->label('Add instrument')
+                ->label(__('markets.list_market_instruments.add_instrument'))
                 ->using(fn (array $data, CreateAction $action) => ActionErrors::run($action, fn () => app(MarketService::class)->create($data))),
         ];
     }

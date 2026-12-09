@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Newsroom\Services;
+
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+use Modules\Core\Enums\SiteNiche;
+use Modules\Newsroom\Enums\SourceType;
+use Modules\Newsroom\Models\Source;
+use Modules\Newsroom\Repositories\Contracts\SourceRepositoryInterface;
+use SimpleXMLElement;
+use Throwable;
+
+/**
+ * The site's news feeds (RSS) from trusted outlets: read together, and searched for articles about
+ * a topic. A site starts with a few well-known feeds for its niche; the list is the site's own.
+ */
+class FeedService
+{
+    /** Starting feeds per niche (public RSS feeds of well-known outlets). */
+    public const DEFAULTS = [
+        // Checked on Dec 9, 2026: the feed answers and its articles can be read without a browser.
+        'business' => [
+            'CNBC Top News' => 'https://www.cnbc.com/id/100003114/device/rss/rss.html',
+            'CNBC Economy' => 'https://www.cnbc.com/id/20910258/device/rss/rss.html',
+            'CNBC Finance' => 'https://www.cnbc.com/id/10000664/device/rss/rss.html',
+            'CNBC Investing' => 'https://www.cnbc.com/id/15839069/device/rss/rss.html',
+            'Fortune' => 'https://fortune.com/feed/fortune-feeds/?id=3230629',
+            'Kiplinger' => 'https://www.kiplinger.com/feeds/all',
+            'NerdWallet' => 'https://www.nerdwallet.com/blog/feed/',
+        ],
+        'gaming' => [
+            'PC Gamer' => 'https://www.pcgamer.com/rss/',
+            'Eurogamer' => 'https://www.eurogamer.net/feed',
+            'Polygon' => 'https://www.polygon.com/rss/index.xml',
+            'Rock Paper Shotgun' => 'https://www.rockpapershotgun.com/feed',
+            'VG247' => 'https://www.vg247.com/feed',
+        ],
+        'news' => [
+            'BBC News World' => 'https://feeds.bbci.co.uk/news/world/rss.xml',
+            'BBC News Top Stories' => 'https://feeds.bbci.co.uk/news/rss.xml',
+            'NPR News' => 'https://feeds.npr.org/1001/rss.xml',
+            'CBS News' => 'https://www.cbsnews.com/latest/rss/main',
+            'ABC News' => 'https://abcnews.go.com/abcnews/topstories',
+        ],
+    ];
+
+    public function __construct(protected SourceRepositoryInterface $sources)
+    {
+    }
+
+    /** @return iterable<Source> the site's active feeds; the niche's starting feeds on first use */
+    public function feeds(): iterable
+    {
+        if (! $this->sources->hasAny(SourceType::Rss)) {
+            $niche = tenant()?->niche instanceof SiteNiche ? tenant()->niche->value : 'news';
+
+            foreach (self::DEFAULTS[$niche] ?? self::DEFAULTS['news'] as $name => $url) {
+                $this->sources->create(['name' => $name, 'type' => SourceType::Rss, 'url' => $url, 'is_active' => true]);
+            }
+        }
+
+        return $this->sources->active(SourceType::Rss);
+    }
+
+    /**
+     * Links of feed articles about the topic, best match first (most topic words in the title and
+     * summary, then newest).
+     *
+     * @return list<string>
+     */
+    public function search(string $topic, int $limit = 10): array
+    {
+        $words = array_values(array_unique(array_filter(
+            preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($topic)) ?: [],
+            static fn (string $word): bool => mb_strlen($word) >= 3 && ! in_array($word, ['the', 'and', 'for', 'this', 'that', 'with', 'what', 'week', 'today', 'from', 'about', 'news', 'latest'], true),
+        )));
+
+        if ($words === []) {
+            return [];
+        }
+
+        $matches = [];
+
+        foreach ($this->items() as $item) {
+            $text = mb_strtolower($item['title'].' '.$item['summary']);
+            $score = count(array_filter($words, static fn (string $word): bool => str_contains($text, $word)));
+
+            // At least half of the topic's words (and at least one) must appear.
+            if ($score >= max(1, (int) ceil(count($words) / 2))) {
+                $matches[] = $item + ['score' => $score];
+            }
+        }
+
+        usort($matches, static fn (array $a, array $b): int => [$b['score'], $b['time']] <=> [$a['score'], $a['time']]);
+
+        return array_values(array_unique(array_slice(array_column($matches, 'link'), 0, $limit)));
+    }
+
+    /**
+     * Every item of every active feed, fetched together; "site" is the feed's name.
+     *
+     * @return list<array{title: string, summary: string, link: string, time: int, site: string}>
+     */
+    public function items(): array
+    {
+        $feeds = collect($this->feeds())->values();
+
+        if ($feeds->isEmpty()) {
+            return [];
+        }
+
+        $responses = Http::pool(fn (Pool $pool) => $feeds->map(
+            fn (Source $feed) => $pool->withHeaders(['User-Agent' => PageReader::USER_AGENT])->connectTimeout(10)->timeout(15)->get($feed->url)
+        )->all());
+
+        $items = [];
+
+        foreach ($feeds as $i => $feed) {
+            $response = $responses[$i] ?? null;
+            $ok = $response instanceof Response && $response->successful();
+            $parsed = $ok ? $this->parse($response->body()) : [];
+
+            $this->sources->update($feed, [
+                'last_fetched_at' => now(),
+                'last_error' => $ok ? ($parsed === [] ? 'No items' : null) : ($response instanceof Response ? 'HTTP '.$response->status() : 'No answer'),
+            ]);
+
+            foreach ($parsed as $item) {
+                $items[] = $item + ['site' => $feed->name];
+            }
+        }
+
+        return $items;
+    }
+
+    /** @return list<array{title: string, summary: string, link: string, time: int}> */
+    protected function parse(string $xml): array
+    {
+        try {
+            $previous = libxml_use_internal_errors(true);
+            $feed = new SimpleXMLElement($xml, LIBXML_NOCDATA);
+            libxml_use_internal_errors($previous);
+        } catch (Throwable) {
+            return [];
+        }
+
+        $items = [];
+        $nodes = isset($feed->channel->item) ? $feed->channel->item : ($feed->entry ?? []);
+
+        foreach ($nodes as $node) {
+            $link = (string) ($node->link['href'] ?? '') ?: trim((string) $node->link);
+            $title = trim(strip_tags((string) $node->title));
+
+            if ($link === '' || $title === '') {
+                continue;
+            }
+
+            $date = (string) ($node->pubDate ?? $node->published ?? $node->updated ?? '');
+
+            $items[] = [
+                'title' => $title,
+                'summary' => mb_substr(trim(strip_tags((string) ($node->description ?? $node->summary ?? ''))), 0, 500),
+                'link' => $link,
+                'time' => $date !== '' ? (int) strtotime($date) : 0,
+            ];
+        }
+
+        return $items;
+    }
+}

@@ -7,6 +7,7 @@ namespace App\Providers\Filament;
 use App\Models\Tenant;
 use Filament\Navigation\NavigationItem;
 use Filament\Panel;
+use Modules\Core\Filament\NavGroups;
 use Filament\PanelProvider;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -30,9 +31,10 @@ class SitePanelProvider extends PanelProvider
             ->tenant(Tenant::class, slugAttribute: 'id')
             ->searchableTenantMenu()
             ->tenantMiddleware([InitializeSiteFromPanel::class], isPersistent: true)
-            ->navigationGroups(['Content', 'Media', 'Community', 'SEO tools', 'Analytics', 'Settings'])
+            ->navigationGroups(NavGroups::make('Content', 'Media', 'Community', 'SEO tools', 'Analytics', 'Settings'))
             ->navigationItems([
-                NavigationItem::make('All sites')
+                NavigationItem::make('all-sites')
+                    ->label(fn (): string => __('nav.items.all_sites'))
                     ->url(fn (): string => filament()->getPanel('admin')->getUrl())
                     ->icon(Heroicon::OutlinedSquares2x2)
                     ->sort(-100),

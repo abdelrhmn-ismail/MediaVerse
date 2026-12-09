@@ -16,6 +16,7 @@ use Modules\Articles\Models\Article;
 use Modules\Articles\Services\ContentOpsService;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Month view of scheduled and published articles of the selected site.
@@ -23,12 +24,11 @@ use UnitEnum;
 class EditorialCalendar extends Page
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'articles.editorial_calendar';
 
     protected static ?string $slug = 'editorial-calendar';
-
-    protected static ?string $title = 'Editorial calendar';
-
-    protected static ?string $navigationLabel = 'Calendar';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
@@ -49,7 +49,7 @@ class EditorialCalendar extends Page
 
     public function getHeading(): string|Htmlable
     {
-        return $this->validMonth($this->month)->format('F Y');
+        return $this->validMonth($this->month)->translatedFormat('F Y');
     }
 
     public function previousMonth(): void
@@ -65,10 +65,10 @@ class EditorialCalendar extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('previous')->label('Previous')->icon(Heroicon::OutlinedChevronLeft)->color('gray')->action(fn () => $this->previousMonth()),
-            Action::make('today')->label('This month')->color('gray')->action(fn () => $this->month = now()->format('Y-m')),
-            Action::make('next')->label('Next')->icon(Heroicon::OutlinedChevronRight)->iconPosition('after')->color('gray')->action(fn () => $this->nextMonth()),
-            Action::make('new')->label('Add post')->icon(Heroicon::OutlinedPlus)->url(ArticleResource::getUrl('create')),
+            Action::make('previous')->label(__('articles.editorial_calendar.previous'))->icon(Heroicon::OutlinedChevronLeft)->color('gray')->action(fn () => $this->previousMonth()),
+            Action::make('today')->label(__('articles.editorial_calendar.month'))->color('gray')->action(fn () => $this->month = now()->format('Y-m')),
+            Action::make('next')->label(__('articles.editorial_calendar.next'))->icon(Heroicon::OutlinedChevronRight)->iconPosition('after')->color('gray')->action(fn () => $this->nextMonth()),
+            Action::make('new')->label(__('articles.editorial_calendar.add_post'))->icon(Heroicon::OutlinedPlus)->url(ArticleResource::getUrl('create')),
         ];
     }
 
@@ -83,7 +83,7 @@ class EditorialCalendar extends Page
         ];
 
         return [
-            'weekdays' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            'weekdays' => array_map(fn (int $i): string => CarbonImmutable::now()->startOfWeek(CarbonImmutable::MONDAY)->addDays($i)->translatedFormat('D'), range(0, 6)),
             'weeks' => array_map(fn (array $week) => array_map(fn (array $day) => [
                 'day' => $day['date']->day,
                 'inMonth' => $day['inMonth'],

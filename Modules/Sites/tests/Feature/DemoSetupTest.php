@@ -21,7 +21,7 @@ beforeEach(function () {
 });
 
 it('sets up the three demo sites with content and a super admin', function () {
-    app()->instance(MarketDataProvider::class, new DemoMarketData); // whatever MARKETS_PROVIDER says
+    app()->instance(MarketDataProvider::class, new DemoMarketData); // whatever provider is set in the admin
 
     $this->artisan('mediaverse:demo', ['--articles' => 3, '--password' => 'demo-pass-123'])
         ->expectsOutputToContain('Super Admin created: admin@mediaverse.localhost / demo-pass-123')

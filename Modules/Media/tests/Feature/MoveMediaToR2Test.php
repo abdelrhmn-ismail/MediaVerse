@@ -65,9 +65,9 @@ it('shows what would move in a dry run and changes nothing', function () {
             ->and(Article::value('featured_image'))->toBe('sites/finance/articles/2026/11/gold-bars-bb22cc.webp');
     });
 
-    // The command's dry run works without MEDIA_DISK=r2; a real run needs it.
+    // The command's dry run works while media stays on this server; a real run needs R2 switched on.
     $this->artisan('media:move-to-r2', ['--dry-run' => true])->expectsOutputToContain('Dry run')->assertSuccessful(); // a missing file is only reported
-    $this->artisan('media:move-to-r2')->expectsOutputToContain('MEDIA_DISK=r2')->assertFailed();
+    $this->artisan('media:move-to-r2')->expectsOutputToContain('Save site media on R2')->assertFailed();
     expect(Storage::disk('r2')->allFiles())->toBe([]);
 });
 

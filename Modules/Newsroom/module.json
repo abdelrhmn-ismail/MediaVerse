@@ -1,0 +1,11 @@
+{
+    "name": "Newsroom",
+    "alias": "newsroom",
+    "description": "AI newsroom: finds the day's stories, plans, writes and publishes articles on free AI providers with fallback",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Newsroom\\Providers\\NewsroomServiceProvider"
+    ],
+    "files": []
+}

@@ -22,17 +22,17 @@ class ListArticles extends ListRecords
     {
         return [
             Action::make('exportCsv')
-                ->label('Export CSV')
+                ->label(__('articles.list_articles.export_csv'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 ->action(fn (ArticleExportService $export) => $export->csv()),
-            CreateAction::make()->label('Add post'),
+            CreateAction::make()->label(__('articles.list_articles.add_post')),
         ];
     }
 
     public function getTabs(): array
     {
-        $tabs = ['all' => Tab::make('All')];
+        $tabs = ['all' => Tab::make('All')->label(__('articles.list_articles.all'))];
 
         foreach (ArticleStatus::cases() as $status) {
             $tabs[$status->value] = Tab::make($status->getLabel())

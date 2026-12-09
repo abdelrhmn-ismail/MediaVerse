@@ -11,17 +11,17 @@ use Modules\Analytics\Filament\Widgets\ReportTableWidget;
 use Modules\Analytics\Filament\Widgets\SourcesChart;
 use Modules\Analytics\Filament\Widgets\TrafficCompareChart;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /** Step 1: the site's headline numbers for any date range, compared with the previous period. */
 class Overview extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.overview';
 
     protected static ?string $slug = 'analytics/overview';
-
-    protected static ?string $title = 'Analytics overview';
-
-    protected static ?string $navigationLabel = 'Overview';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;
 
@@ -39,7 +39,7 @@ class Overview extends AnalyticsPage
             TrafficCompareChart::class,
             NewVsReturningChart::class,
             SourcesChart::class,
-            ReportTableWidget::make(['report' => 'daily', 'limit' => 400, 'heading' => 'Day by day', 'fullWidth' => true]),
+            ReportTableWidget::make(['report' => 'daily', 'limit' => 400, 'heading' => __('analytics.overview.day_day'), 'fullWidth' => true]),
         ];
     }
 }

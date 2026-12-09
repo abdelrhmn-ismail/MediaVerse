@@ -32,7 +32,7 @@ class SiteService
     public function create(array $data): Tenant
     {
         if (in_array($data['id'] ?? null, SiteMedia::RESERVED_ROOTS, true)) {
-            throw ValidationException::withMessages(['id' => '"'.$data['id'].'" is used by the media storage. Pick another site ID.']);
+            throw ValidationException::withMessages(['id' => __('sites.errors.reserved_id', ['id' => $data['id']])]);
         }
 
         $domains = $this->normalizeDomains($data['domains'] ?? []);

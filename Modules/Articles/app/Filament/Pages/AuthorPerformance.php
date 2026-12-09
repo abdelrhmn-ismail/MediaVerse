@@ -21,6 +21,7 @@ use Modules\Authors\Models\Author;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use Modules\Core\Support\SiteMedia;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Per author: articles published in the period and the views those articles got.
@@ -29,12 +30,11 @@ class AuthorPerformance extends Page implements HasTable
 {
     use InteractsWithTable;
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'articles.author_performance';
 
     protected static ?string $slug = 'analytics/authors';
-
-    protected static ?string $title = 'Author performance';
-
-    protected static ?string $navigationLabel = 'Authors';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
@@ -42,7 +42,7 @@ class AuthorPerformance extends Page implements HasTable
 
     protected static ?int $navigationSort = 5;
 
-    protected const PERIODS = ['7' => 'Last 7 days', '30' => 'Last 30 days', '90' => 'Last 90 days', '365' => 'Last 12 months'];
+    protected const PERIODS = ['7' => 'last_7_days', '30' => 'last_30_days', '90' => 'last_90_days', '365' => 'last_12_months'];
 
     public function content(Schema $schema): Schema
     {
@@ -56,18 +56,18 @@ class AuthorPerformance extends Page implements HasTable
             ->columns([
                 ImageColumn::make('avatar')->label('')->disk(SiteMedia::diskName())->circular()->imageSize(32),
                 TextColumn::make('name')->searchable()->sortable()->description(fn (Author $author) => $author->job_title),
-                TextColumn::make('published_count')->label('Articles published')->numeric()->sortable()->alignEnd(),
-                TextColumn::make('period_views')->label('Views of those articles')->numeric()->sortable()->alignEnd()->default(0),
+                TextColumn::make('published_count')->label(__('articles.author_performance.articles_published'))->numeric()->sortable()->alignEnd(),
+                TextColumn::make('period_views')->label(__('articles.author_performance.views_those_articles'))->numeric()->sortable()->alignEnd()->default(0),
                 TextColumn::make('avg_views')
-                    ->label('Views per article')
+                    ->label(__('articles.author_performance.views_per_article'))
                     ->state(fn (Author $author) => $author->published_count > 0 ? (int) round($author->period_views / $author->published_count) : 0)
                     ->numeric()
                     ->alignEnd(),
-                TextColumn::make('total_articles')->label('All live articles')->numeric()->sortable()->alignEnd()->color('gray'),
+                TextColumn::make('total_articles')->label(__('articles.author_performance.all_live_articles'))->numeric()->sortable()->alignEnd()->color('gray'),
             ])
             ->filters([
                 SelectFilter::make('period')
-                    ->options(self::PERIODS)
+                    ->options(array_map(fn (string $key): string => __('common.periods.'.$key), self::PERIODS))
                     ->default('30')
                     ->selectablePlaceholder(false)
                     // Applied in authorsQuery(): it changes the counted articles, not the author list.

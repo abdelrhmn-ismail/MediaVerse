@@ -11,5 +11,8 @@
     "Media": true,
     "Comments": true,
     "Pages": true,
-    "Markets": true
+    "Markets": true,
+    "Newsroom": true,
+    "Integrations": true,
+    "Distribution": true
 }

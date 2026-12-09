@@ -8,9 +8,15 @@ use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Icons\Heroicon;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 enum ArticleStatus: string implements HasColor, HasIcon, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'article_status';
+
     case Draft = 'draft';
 
     /** Written by a writer and waiting for an editor to publish it. */
@@ -23,14 +29,6 @@ enum ArticleStatus: string implements HasColor, HasIcon, HasLabel
 
     /** Removed from the site but kept. */
     case Archived = 'archived';
-
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::Pending => 'Pending review',
-            default => ucfirst($this->value),
-        };
-    }
 
     /** Statuses a writer may give an article: nothing goes live without an editor. */
     public static function forWriters(): array

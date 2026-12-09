@@ -19,13 +19,13 @@ class MarketInstrumentForm
             TextInput::make('symbol')
                 ->required()
                 ->maxLength(40)
-                ->placeholder('AAPL, EUR/USD, BTC/USD')
-                ->helperText('The price provider\'s symbol (Twelve Data format).'),
+                ->placeholder(__('markets.market_instrument_form.aapl_eur_usd_btc_usd'))
+                ->helperText(__('markets.market_instrument_form.price_provider_s_symbol_twelve_data')),
             TextInput::make('name')
-                ->label('Name on the site')
+                ->label(__('markets.market_instrument_form.name_site'))
                 ->required()
                 ->maxLength(80)
-                ->placeholder('Apple'),
+                ->placeholder(__('markets.market_instrument_form.apple')),
             Select::make('group')
                 ->options(MarketGroup::class)
                 ->default(MarketGroup::Stocks->value)
@@ -37,9 +37,9 @@ class MarketInstrumentForm
                 ->maxValue(8)
                 ->default(2)
                 ->required()
-                ->helperText('Digits after the decimal point (4 for currency pairs).'),
-            Toggle::make('show_in_ticker')->label('Show in the ticker bar')->default(true),
-            Toggle::make('is_active')->label('Active')->helperText('Off: hidden from the site and not refreshed.')->default(true),
+                ->helperText(__('markets.market_instrument_form.digits_after_decimal_point_4_currency')),
+            Toggle::make('show_in_ticker')->label(__('markets.market_instrument_form.show_ticker_bar'))->default(true),
+            Toggle::make('is_active')->label(__('markets.market_instrument_form.active'))->helperText(__('markets.market_instrument_form.off_hidden_site_not_refreshed'))->default(true),
         ]);
     }
 }

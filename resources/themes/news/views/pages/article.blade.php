@@ -7,6 +7,7 @@
             @if ($article->is_sponsored)
                 <span class="ui ml-2 border border-[var(--ink)] px-2 py-0.5 text-[10px] uppercase tracking-widest">Sponsored</span>
             @endif
+            <x-theme::developing-badge :article="$article" class="mt-3" />
             <h1 class="headline mt-3 text-4xl sm:text-5xl lg:text-6xl">{{ $article->title }}</h1>
             @if ($article->subtitle || $article->excerpt)
                 <p class="mt-4 font-serif text-xl italic leading-relaxed text-[var(--ink-soft)]">{{ $article->subtitle ?: $article->excerpt }}</p>
@@ -23,7 +24,7 @@
                     <figcaption class="mt-2 px-4 sm:px-0 font-serif text-sm italic text-[var(--muted)]">
                         {{ $article->featured_image_caption }}
                         @if ($article->featured_image_credit)
-                            <span class="ui not-italic uppercase tracking-wider text-xs">{{ $article->featured_image_credit }}</span>
+                            <span class="ui not-italic uppercase tracking-wider text-xs"><x-theme::image-credit :article="$article" /></span>
                         @endif
                     </figcaption>
                 @endif

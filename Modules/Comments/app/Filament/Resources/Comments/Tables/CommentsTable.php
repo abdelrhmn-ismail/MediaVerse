@@ -28,31 +28,31 @@ class CommentsTable
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['article.category', 'parent']))
             ->columns([
                 TextColumn::make('author_name')
-                    ->label('Author')
+                    ->label(__('comments.comments_table.author'))
                     ->description(fn (Comment $record): ?string => $record->author_email)
                     ->searchable(['author_name', 'author_email']),
                 TextColumn::make('body')
-                    ->label('Comment')
-                    ->description(fn (Comment $record): ?string => $record->isReply() ? 'Reply to '.($record->parent?->author_name ?? 'a comment') : null, position: 'above')
+                    ->label(__('comments.comments_table.comment'))
+                    ->description(fn (Comment $record): ?string => $record->isReply() ? __('comments.comments_table.reply_to', ['name' => $record->parent?->author_name ?? __('comments.comments_table.a_comment')]) : null, position: 'above')
                     ->limit(160)
                     ->wrap()
                     ->searchable(),
                 TextColumn::make('article.title')
-                    ->label('Post')
+                    ->label(__('comments.comments_table.post'))
                     ->limit(50)
                     ->placeholder('—')
                     ->url(fn (Comment $record): ?string => self::articleUrl($record))
                     ->openUrlInNewTab(),
                 TextColumn::make('status')->badge(),
-                TextColumn::make('created_at')->label('Sent')->since()->sortable(),
+                TextColumn::make('created_at')->label(__('comments.comments_table.sent'))->since()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
-            ->emptyStateHeading('No comments here')
-            ->emptyStateDescription('Readers comment with the form under each post. Comments are on or off in Settings → General → Comments.')
+            ->emptyStateHeading(__('comments.comments_table.no_comments_here'))
+            ->emptyStateDescription(__('comments.comments_table.readers_comment_form_under_each_post'))
             ->recordActions([
                 TableActions::menu([
                     Action::make('viewOnSite')
-                        ->label('View on site')
+                        ->label(__('comments.comments_table.view_site'))
                         ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                         ->color('gray')
                         ->url(fn (Comment $record): ?string => ($url = self::articleUrl($record)) ? $url.'#comment-'.$record->id : null)
@@ -66,14 +66,14 @@ class CommentsTable
                         ->action(fn (Comment $record) => app(CommentService::class)->approve($record)),
 
                     Action::make('unapprove')
-                        ->label('Unapprove')
+                        ->label(__('comments.comments_table.unapprove'))
                         ->icon(Heroicon::OutlinedArrowUturnLeft)
                         ->color('warning')
                         ->visible(fn (Comment $record): bool => $record->isApproved())
                         ->action(fn (Comment $record) => app(CommentService::class)->unapprove($record)),
 
                     Action::make('spam')
-                        ->label('Mark as spam')
+                        ->label(__('comments.comments_table.mark_spam'))
                         ->icon(Heroicon::OutlinedShieldExclamation)
                         ->color('danger')
                         ->visible(fn (Comment $record): bool => ! $record->isSpam())
@@ -82,21 +82,21 @@ class CommentsTable
                     Action::make('reply')
                         ->icon(Heroicon::OutlinedChatBubbleLeft)
                         ->color('gray')
-                        ->modalDescription(fn (Comment $record): string => 'Published at once under '.$record->author_name.'\'s comment, with your name.')
+                        ->modalDescription(fn (Comment $record): string => __('comments.comments_table.reply_help', ['name' => $record->author_name]))
                         ->schema([
-                            Textarea::make('body')->label('Reply')->required()->rows(5)->maxLength((int) config('comments.max_length', 5000)),
+                            Textarea::make('body')->label(__('comments.comments_table.reply'))->required()->rows(5)->maxLength((int) config('comments.max_length', 5000)),
                         ])
                         ->visible(fn (Comment $record): bool => ! $record->isSpam())
                         ->action(function (Comment $record, array $data): void {
                             $user = auth()->user();
                             app(CommentService::class)->reply($record, $data['body'], (string) ($user->name ?? 'Editor'), $user?->email);
-                            Notification::make()->success()->title('Reply published')->send();
+                            Notification::make()->success()->title(__('comments.comments_table.reply_published'))->send();
                         }),
 
                     EditAction::make()->using(fn (Comment $record, array $data): Comment => app(CommentService::class)->update($record, $data)),
 
                     DeleteAction::make()
-                        ->modalDescription('The comment and its replies are deleted.')
+                        ->modalDescription(__('comments.comments_table.comment_replies_deleted'))
                         ->using(fn (Comment $record) => app(CommentService::class)->delete($record)),
                 ]),
             ])
@@ -107,9 +107,9 @@ class CommentsTable
                         ->action(fn (Collection $records) => self::each($records, fn (CommentService $s, Comment $c) => $s->approve($c), 'approved')),
 
                     BulkAction::make('spam')
-                        ->label('Mark as spam')
+                        ->label(__('comments.comments_table.mark_spam'))
                         ->icon(Heroicon::OutlinedShieldExclamation)
-                        ->action(fn (Collection $records) => self::each($records, fn (CommentService $s, Comment $c) => $s->markAsSpam($c), 'marked as spam')),
+                        ->action(fn (Collection $records) => self::each($records, fn (CommentService $s, Comment $c) => $s->markAsSpam($c), 'spam')),
 
                     BulkAction::make('delete')
                         ->icon(Heroicon::OutlinedTrash)
@@ -134,6 +134,6 @@ class CommentsTable
 
         $records->each(fn (Comment $comment) => $callback($service, $comment));
 
-        Notification::make()->success()->title($records->count().' comments '.$done)->send();
+        Notification::make()->success()->title(__('comments.comments_table.bulk_done.'.$done, ['count' => $records->count()]))->send();
     }
 }

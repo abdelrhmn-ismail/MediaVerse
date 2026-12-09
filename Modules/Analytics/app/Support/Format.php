@@ -14,14 +14,14 @@ final class Format
         return $value >= 10000 ? (string) Number::abbreviate($value, maxPrecision: 1) : Number::format($value);
     }
 
-    /** 125 → "2m 05s" */
+    /** 125 → "2 min 05 s" (admin language) */
     public static function duration(int $seconds): string
     {
         if ($seconds < 60) {
-            return "{$seconds}s";
+            return __('analytics.format.seconds', ['s' => $seconds]);
         }
 
-        return sprintf('%dm %02ds', intdiv($seconds, 60), $seconds % 60);
+        return __('analytics.format.duration', ['m' => intdiv($seconds, 60), 's' => sprintf('%02d', $seconds % 60)]);
     }
 
     /**

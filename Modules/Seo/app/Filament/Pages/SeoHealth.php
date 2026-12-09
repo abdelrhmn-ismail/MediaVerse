@@ -25,6 +25,7 @@ use Modules\Core\Filament\Tables\TableActions;
 use Modules\Seo\Filament\Widgets\SeoHealthStats;
 use Modules\Seo\Services\SeoAnalyzer;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Every article of the selected site with its stored SEO score and failing checks, worst first.
@@ -33,10 +34,11 @@ class SeoHealth extends Page implements HasTable
 {
     use InteractsWithTable;
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'seo.seo_health';
 
     protected static ?string $slug = 'seo-health';
-
-    protected static ?string $title = 'SEO health';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
 
@@ -71,10 +73,10 @@ class SeoHealth extends Page implements HasTable
                     ->wrap()
                     ->description(fn (Article $record) => $record->category?->fullName()),
                 TextColumn::make('seo_score')
-                    ->label('Score')
+                    ->label(__('seo.seo_health.score'))
                     ->badge()
                     ->sortable()
-                    ->placeholder('Not scored')
+                    ->placeholder(__('seo.seo_health.not_scored'))
                     ->color(fn (?int $state) => match (true) {
                         $state === null => 'gray',
                         $state < 50 => 'danger',
@@ -82,11 +84,11 @@ class SeoHealth extends Page implements HasTable
                         default => 'success',
                     }),
                 TextColumn::make('issue_count')
-                    ->label('Issues')
+                    ->label(__('seo.seo_health.issues'))
                     ->state(fn (Article $record) => count($this->issues($record)))
                     ->alignCenter(),
                 TextColumn::make('top_issues')
-                    ->label('Top issues')
+                    ->label(__('seo.seo_health.top_issues'))
                     ->state(fn (Article $record) => array_slice($this->issues($record), 0, 3))
                     ->listWithLineBreaks()
                     ->limitList(3)
@@ -94,12 +96,12 @@ class SeoHealth extends Page implements HasTable
                     ->color('gray')
                     ->size('sm'),
                 TextColumn::make('status')->badge()->sortable(),
-                TextColumn::make('word_count')->label('Words')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('word_count')->label(__('seo.seo_health.words'))->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('score')
-                    ->label('Score')
-                    ->options(['poor' => 'Poor (below 50)', 'fair' => 'Fair (50–79)', 'good' => 'Good (80+)', 'none' => 'Not scored'])
+                    ->label(__('seo.seo_health.score'))
+                    ->options(['poor' => __('seo.seo_health.poor'), 'fair' => __('seo.seo_health.fair'), 'good' => __('seo.seo_health.good'), 'none' => __('seo.seo_health.not_scored')])
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
                         'poor' => $query->where('seo_meta.seo_score', '<', 50),
                         'fair' => $query->whereBetween('seo_meta.seo_score', [50, 79]),
@@ -108,13 +110,13 @@ class SeoHealth extends Page implements HasTable
                         default => $query,
                     }),
                 SelectFilter::make('issue')
-                    ->label('Issue')
+                    ->label(__('seo.seo_health.issue'))
                     ->options([
-                        'keyword' => 'No focus keyword',
-                        'description' => 'No meta description or excerpt',
-                        'alt' => 'Image without alt text',
-                        'thin' => 'Thin content (< '.SeoAnalyzer::MIN_WORDS.' words)',
-                        'duplicate' => 'Duplicate title',
+                        'keyword' => __('seo.issues.keyword'),
+                        'description' => __('seo.issues.description'),
+                        'alt' => __('seo.issues.alt'),
+                        'thin' => __('seo.issues.thin', ['words' => SeoAnalyzer::MIN_WORDS]),
+                        'duplicate' => __('seo.issues.duplicate'),
                     ])
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
                         'keyword' => $query->whereNull('seo_meta.focus_keyword'),
@@ -131,13 +133,13 @@ class SeoHealth extends Page implements HasTable
             ->recordActions([
                 TableActions::menu([
                     Action::make('fix')
-                        ->label('Fix')
+                        ->label(__('seo.seo_health.fix'))
                         ->icon(Heroicon::OutlinedWrenchScrewdriver)
                         ->url(fn (Article $record) => ArticleResource::getUrl('edit', ['record' => $record])),
                 ]),
             ])
             ->recordUrl(fn (Article $record) => ArticleResource::getUrl('edit', ['record' => $record]))
-            ->emptyStateHeading('No articles yet');
+            ->emptyStateHeading(__('seo.seo_health.no_articles_yet'));
     }
 
     /** @return list<string> */

@@ -17,7 +17,10 @@ class TrafficCompareChart extends ChartWidget
 
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'Traffic';
+    public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return __('analytics.traffic_compare_chart.traffic');
+    }
 
     protected int|string|array $columnSpan = 'full';
 
@@ -33,13 +36,13 @@ class TrafficCompareChart extends ChartWidget
         $report = app(SiteReportService::class)->overview($this->range());
 
         $datasets = [
-            ['label' => 'Page views', 'data' => $report['series']['page_views'], 'borderColor' => '#6366f1', 'backgroundColor' => 'rgba(99,102,241,0.1)', 'fill' => true, 'tension' => 0.3],
-            ['label' => 'Visitors', 'data' => $report['series']['visitors'], 'borderColor' => '#10b981', 'backgroundColor' => 'transparent', 'tension' => 0.3],
+            ['label' => __('analytics.traffic_compare_chart.page_views'), 'data' => $report['series']['page_views'], 'borderColor' => '#6366f1', 'backgroundColor' => 'rgba(99,102,241,0.1)', 'fill' => true, 'tension' => 0.3],
+            ['label' => __('analytics.traffic_compare_chart.visitors'), 'data' => $report['series']['visitors'], 'borderColor' => '#10b981', 'backgroundColor' => 'transparent', 'tension' => 0.3],
         ];
 
         if ($report['previousSeries'] !== []) {
-            $datasets[] = ['label' => 'Page views (previous period)', 'data' => $report['previousSeries']['page_views'], 'borderColor' => '#a5b4fc', 'backgroundColor' => 'transparent', 'borderDash' => [6, 4], 'pointRadius' => 0, 'tension' => 0.3];
-            $datasets[] = ['label' => 'Visitors (previous period)', 'data' => $report['previousSeries']['visitors'], 'borderColor' => '#6ee7b7', 'backgroundColor' => 'transparent', 'borderDash' => [6, 4], 'pointRadius' => 0, 'tension' => 0.3];
+            $datasets[] = ['label' => __('analytics.traffic_compare_chart.page_views_previous_period'), 'data' => $report['previousSeries']['page_views'], 'borderColor' => '#a5b4fc', 'backgroundColor' => 'transparent', 'borderDash' => [6, 4], 'pointRadius' => 0, 'tension' => 0.3];
+            $datasets[] = ['label' => __('analytics.traffic_compare_chart.visitors_previous_period'), 'data' => $report['previousSeries']['visitors'], 'borderColor' => '#6ee7b7', 'backgroundColor' => 'transparent', 'borderDash' => [6, 4], 'pointRadius' => 0, 'tension' => 0.3];
         }
 
         return ['datasets' => $datasets, 'labels' => $report['labels']];

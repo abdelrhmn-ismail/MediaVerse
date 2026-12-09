@@ -25,12 +25,12 @@ class AuthorsTable
             ->columns([
                 ImageColumn::make('avatar')->disk(SiteMedia::diskName())->circular(),
                 TextColumn::make('name')->description(fn (Author $record) => $record->job_title)->searchable()->sortable(),
-                TextColumn::make('articles_count')->label('Articles')->sortable(),
-                IconColumn::make('is_active')->label('Active')->boolean(),
+                TextColumn::make('articles_count')->label(__('authors.authors_table.articles'))->sortable(),
+                IconColumn::make('is_active')->label(__('authors.authors_table.active'))->boolean(),
             ])
             ->defaultSort('name')
             ->filters([
-                TernaryFilter::make('is_active')->label('Active'),
+                TernaryFilter::make('is_active')->label(__('authors.authors_table.active')),
             ])
             ->recordActions([
                 TableActions::menu([

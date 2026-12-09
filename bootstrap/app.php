@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
             \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
             \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
         ]);
+
+        // Central routes outside Filament (e.g. the admin language switch) send guests to the admin login.
+        $middleware->redirectGuestsTo('/admin/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

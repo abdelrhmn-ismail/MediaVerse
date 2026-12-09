@@ -40,7 +40,7 @@ class ArticleForm
                 Tabs::make()->persistTabInQueryString()->tabs([
                     self::contentTab(),
                     self::mediaTab(),
-                    Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+                    Tab::make('SEO')->label(__('articles.article_form.seo'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
                         SeoFields::make(
                             path: fn (Get $get) => self::previewPath($get),
                             titleField: 'title',
@@ -66,7 +66,7 @@ class ArticleForm
 
     protected static function contentTab(): Tab
     {
-        return Tab::make('Content')->icon(Heroicon::OutlinedDocumentText)->schema([
+        return Tab::make('Content')->label(__('articles.article_form.content'))->icon(Heroicon::OutlinedDocumentText)->schema([
             TextInput::make('title')
                 ->required()
                 ->maxLength(255)
@@ -80,19 +80,19 @@ class ArticleForm
             TextInput::make('subtitle')->maxLength(255),
 
             TextInput::make('slug')
-                ->helperText('The end of the article URL. Made unique automatically.')
+                ->helperText(__('articles.article_form.end_article_url_made_unique_automatically'))
                 ->maxLength(150)
                 ->alphaDash()
                 ->live(onBlur: true),
 
             Textarea::make('excerpt')
-                ->helperText('Short summary for article cards and the default meta description.')
+                ->helperText(__('articles.article_form.short_summary_article_cards_default_meta'))
                 ->rows(3)
                 ->maxLength(500)
                 ->live(onBlur: true),
 
             MediaUpload::attachments(RichEditor::make('body'), MediaFolder::Articles)
-                ->label('Article')
+                ->label(__('articles.article_form.article'))
                 ->required()
                 ->live(onBlur: true)
                 ->toolbarButtons([
@@ -108,38 +108,51 @@ class ArticleForm
 
     protected static function mediaTab(): Tab
     {
-        return Tab::make('Featured image')->icon(Heroicon::OutlinedPhoto)->schema([
+        return Tab::make('Featured image')->label(__('articles.article_form.featured_image'))->icon(Heroicon::OutlinedPhoto)->schema([
             // Saved as WebP, named after the article title (SEO), on the media disk; or picked from the
             // media library, which also fills the alt text, caption and credit saved with the image.
             LibraryPicker::on(
                 MediaUpload::image('featured_image', MediaFolder::Articles, name: fn (Get $get) => $get('title'))
-                    ->label('Image')
+                    ->label(__('articles.article_form.image'))
                     ->imageEditor()
                     ->imageEditorAspectRatioOptions(['16:9', '4:3', '1:1'])
-                    ->helperText('At least 1200 px wide, so it looks sharp in Google Discover and social shares. Saved as WebP and named after the title.')
+                    ->helperText(__('articles.article_form.least_1200_px_wide_so_looks'))
                     ->live(),
                 fill: ['alt' => 'featured_image_alt', 'caption' => 'featured_image_caption', 'credit' => 'featured_image_credit'],
             ),
 
             TextInput::make('featured_image_alt')
-                ->label('Alt text')
-                ->helperText('Describe the image for screen readers and image search. Required to publish an article with an image.')
+                ->label(__('articles.article_form.alt_text'))
+                ->helperText(__('articles.article_form.describe_image_screen_readers_image_search'))
                 // Image SEO (also enforced by ArticleService): published or scheduled articles need it.
-                ->required(fn (Get $get): bool => filled($get('featured_image'))
+                ->required(fn (Get $get): bool => (filled($get('featured_image')) || filled($get('featured_image_url')))
                     && in_array($get('status') instanceof ArticleStatus ? $get('status') : ArticleStatus::tryFrom((string) $get('status')), [ArticleStatus::Published, ArticleStatus::Scheduled], true))
                 ->maxLength(255)
                 ->live(onBlur: true),
 
             Grid::make(2)->schema([
-                TextInput::make('featured_image_caption')->label('Caption')->maxLength(255),
-                TextInput::make('featured_image_credit')->label('Credit')->placeholder('Photo: Reuters')->maxLength(255),
+                TextInput::make('featured_image_caption')->label(__('articles.article_form.caption'))->maxLength(255),
+                TextInput::make('featured_image_credit')->label(__('articles.article_form.credit'))->placeholder(__('articles.article_form.photo_reuters'))->maxLength(255),
+            ]),
+
+            // Outside image (the newsroom's Unsplash photos are shown from Unsplash); an upload above wins.
+            Grid::make(2)->schema([
+                TextInput::make('featured_image_url')
+                    ->label(__('articles.article_form.image_url'))
+                    ->helperText(__('articles.article_form.image_url_help'))
+                    ->url()->maxLength(1000)
+                    ->live(onBlur: true),
+                TextInput::make('featured_image_credit_url')
+                    ->label(__('articles.article_form.credit_url'))
+                    ->helperText(__('articles.article_form.credit_url_help'))
+                    ->url()->maxLength(1000),
             ]),
         ]);
     }
 
     protected static function publishSection(): Section
     {
-        return Section::make('Publish')->schema([
+        return Section::make(__('articles.article_form.publish'))->schema([
             // Writers can only save a draft or send it for review.
             Select::make('status')
                 ->options(fn (): array => collect(auth()->user()?->canPublish() ? ArticleStatus::cases() : ArticleStatus::forWriters())
@@ -150,13 +163,13 @@ class ArticleForm
                 ->live(),
 
             DateTimePicker::make('published_at')
-                ->label(fn (Get $get) => self::status($get) === ArticleStatus::Scheduled ? 'Publish at' : 'Publish date')
+                ->label(fn (Get $get) => self::status($get) === ArticleStatus::Scheduled ? __('articles.article_form.publish_at') : __('articles.article_form.publish_date'))
                 ->seconds(false)
                 ->native(false)
                 ->required(fn (Get $get) => self::status($get) === ArticleStatus::Scheduled)
                 ->helperText(fn (Get $get) => match (self::status($get)) {
-                    ArticleStatus::Scheduled => 'The article goes live automatically at this time.',
-                    ArticleStatus::Published => 'Empty = now. A future date schedules the article.',
+                    ArticleStatus::Scheduled => __('articles.article_form.publish_at_help'),
+                    ArticleStatus::Published => __('articles.article_form.publish_date_help'),
                     default => null,
                 }),
         ]);
@@ -164,16 +177,16 @@ class ArticleForm
 
     protected static function organizeSection(): Section
     {
-        return Section::make('Organize')->schema([
+        return Section::make(__('articles.article_form.organize'))->schema([
             Select::make('category_id')
-                ->label('Category')
+                ->label(__('articles.article_form.category'))
                 ->required()
                 ->searchable()
                 ->options(fn () => self::categoryOptions())
                 ->live(),
 
             Select::make('author_id')
-                ->label('Author')
+                ->label(__('articles.article_form.author'))
                 ->searchable()
                 ->options(fn () => app(AuthorRepositoryInterface::class)->active()->pluck('name', 'id')),
 
@@ -190,27 +203,27 @@ class ArticleForm
 
     protected static function flagsSection(): Section
     {
-        return Section::make('Highlight')->columns(2)->schema([
-            Toggle::make('is_featured')->label('Featured'),
-            Toggle::make('is_breaking')->label('Breaking'),
-            Toggle::make('is_sponsored')->label('Sponsored'),
+        return Section::make(__('articles.article_form.highlight'))->columns(2)->schema([
+            Toggle::make('is_featured')->label(__('articles.article_form.featured')),
+            Toggle::make('is_breaking')->label(__('articles.article_form.breaking')),
+            Toggle::make('is_sponsored')->label(__('articles.article_form.sponsored')),
             Toggle::make('allow_comments')
-                ->label('Comments')
-                ->helperText('Readers can comment on this post (when comments are on in the site settings).')
+                ->label(__('articles.article_form.comments'))
+                ->helperText(__('articles.article_form.readers_can_comment_post_when_comments'))
                 ->default(true),
         ]);
     }
 
     protected static function statsSection(): Section
     {
-        return Section::make('Details')
+        return Section::make(__('articles.article_form.details'))
             ->columns(2)
             ->visibleOn('edit')
             ->schema([
-                TextEntry::make('word_count')->label('Words'),
-                TextEntry::make('reading_time')->label('Reading time')->suffix(' min'),
-                TextEntry::make('views_count')->label('Views')->numeric(),
-                TextEntry::make('updated_at')->label('Last saved')->since(),
+                TextEntry::make('word_count')->label(__('articles.article_form.words')),
+                TextEntry::make('reading_time')->label(__('articles.article_form.reading_time'))->suffix(' min'),
+                TextEntry::make('views_count')->label(__('articles.article_form.views'))->numeric(),
+                TextEntry::make('updated_at')->label(__('articles.article_form.last_saved'))->since(),
             ]);
     }
 

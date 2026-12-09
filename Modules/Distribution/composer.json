@@ -1,0 +1,20 @@
+{
+    "name": "mediaverse/distribution",
+    "description": "MediaVerse Distribution module",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Distribution\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Distribution\\Tests\\": "tests/"
+        }
+    }
+}

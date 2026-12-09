@@ -15,6 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Seo\Services\RobotsService;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * robots.txt of the selected site: block AI crawlers with one switch, add custom rules,
@@ -22,11 +23,11 @@ use UnitEnum;
  */
 class RobotsSettings extends SettingsPage
 {
+    use TranslatedPage;
+
+    protected static string $lang = 'seo.robots_settings';
+
     protected static ?string $slug = 'robots-txt';
-
-    protected static ?string $title = 'robots.txt & crawlers';
-
-    protected static ?string $navigationLabel = 'robots.txt & crawlers';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBugAnt;
 
@@ -39,21 +40,21 @@ class RobotsSettings extends SettingsPage
         $robots = app(RobotsService::class);
 
         return [
-            Tab::make('robots.txt')->icon(Heroicon::OutlinedDocumentText)->schema([
-                Section::make('AI crawlers')
-                    ->description('Bots that collect pages to train AI models or to answer questions in AI tools. Blocking them does not affect Google or Bing search results.')
+            Tab::make('robots.txt')->label(__('seo.robots_settings.robots_txt'))->icon(Heroicon::OutlinedDocumentText)->schema([
+                Section::make(__('seo.robots_settings.ai_crawlers'))
+                    ->description(__('seo.robots_settings.bots_collect_pages_train_ai_models'))
                     ->schema([
                         Toggle::make('robots.block_ai_crawlers')
-                            ->label('Block AI crawlers')
-                            ->helperText('Blocks: '.implode(', ', $robots->aiCrawlers()).'.')
+                            ->label(__('seo.robots_settings.block_ai_crawlers'))
+                            ->helperText(__('seo.robots_settings.blocks', ['bots' => implode(', ', $robots->aiCrawlers())]))
                             ->live(),
                     ]),
 
-                Section::make('Custom rules')
-                    ->description('Added as they are, after the default rules. The sitemap lines are always added at the end.')
+                Section::make(__('seo.robots_settings.custom_rules'))
+                    ->description(__('seo.robots_settings.added_they_after_default_rules_sitemap'))
                     ->schema([
                         Textarea::make('robots.extra_rules')
-                            ->label('Extra rules')
+                            ->label(__('seo.robots_settings.extra_rules'))
                             ->placeholder("User-agent: SomeBot\nDisallow: /")
                             ->rows(6)
                             ->maxLength(5000)
@@ -61,8 +62,8 @@ class RobotsSettings extends SettingsPage
                             ->live(onBlur: true),
                     ]),
 
-                Section::make('Preview')
-                    ->description('What crawlers get at /robots.txt, with your changes (save to publish them). A site that is not live, or not indexed (SEO settings), blocks every crawler.')
+                Section::make(__('seo.robots_settings.preview'))
+                    ->description(__('seo.robots_settings.what_crawlers_get_robots_txt_changes'))
                     ->schema([
                         View::make('seo::filament.robots-preview')
                             ->viewData(fn (Get $get): array => [

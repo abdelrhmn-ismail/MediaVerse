@@ -6,16 +6,17 @@ namespace Modules\Pages\Enums;
 
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 enum PageStatus: string implements HasColor, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'page_status';
+
     case Draft = 'draft';
     case Published = 'published';
-
-    public function getLabel(): string
-    {
-        return ucfirst($this->value);
-    }
 
     public function getColor(): string
     {

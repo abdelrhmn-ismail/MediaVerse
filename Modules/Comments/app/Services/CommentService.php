@@ -93,7 +93,7 @@ class CommentService
     public function submit(Article $article, array $input, ?string $ip = null, ?string $userAgent = null): Comment
     {
         if (! $this->isOpen($article)) {
-            throw ValidationException::withMessages(['body' => 'Comments are closed on this article.']);
+            throw ValidationException::withMessages(['body' => __('comments.errors.comments_closed_article')]);
         }
 
         $settings = $this->settings();
@@ -236,7 +236,7 @@ class CommentService
         $parent = is_numeric($parentId) ? $this->comments->find((int) $parentId) : null;
 
         if ($parent === null || $parent->article_id !== $article->id || ! $parent->isApproved()) {
-            throw ValidationException::withMessages(['parent_id' => 'The comment you replied to is no longer available.']);
+            throw ValidationException::withMessages(['parent_id' => __('comments.errors.comment_replied_no_longer_available')]);
         }
 
         return $parent->parent_id ?? $parent->id;

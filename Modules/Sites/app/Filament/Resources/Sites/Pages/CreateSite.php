@@ -20,6 +20,6 @@ class CreateSite extends CreateRecord
 
     protected function getCreatedNotificationTitle(): ?string
     {
-        return 'Site created with its own database';
+        return __('sites.create_site.created');
     }
 }

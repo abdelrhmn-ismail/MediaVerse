@@ -13,19 +13,21 @@ use Modules\Core\Events\MediaDeleted;
 use Modules\Core\Events\MediaStored;
 use Modules\Core\Media\Contracts\MediaUsageChecker;
 use Modules\Core\Media\ImageOptimizer;
+use Modules\Core\Media\ImageSizes;
 use Modules\Core\Media\StoredFile;
 use RuntimeException;
 
 /**
  * The one place site media (images, videos, files) is saved, read and deleted.
  * Every upload in the codebase goes through here, so moving storage (local disk → Cloudflare R2)
- * is a config change: MEDIA_DISK (config/media.php).
+ * is one switch in the admin: Integrations › Storage (config/media.php).
  *
  * - Files go to {site_id}/{folder}/ on the media disk (finance/branding/..., finance/articles/2026/12/...);
  *   only the folders of MediaFolder are allowed. Central files (no site selected) go to platform/.
  *   Files saved before phase 13 live under sites/{site_id}/...; they keep working because every URL is
  *   built from the stored path (media:move-to-r2 moves them to the new layout).
- * - Photos are converted to WebP and scaled down (ImageOptimizer).
+ * - Photos are converted to WebP and scaled down (ImageOptimizer), and get smaller WebP copies for
+ *   srcset next to them (ImageSizes: x.w480.webp, x.w800.webp, ...), deleted with the original.
  * - File names are SEO friendly: the title or original name as a slug, plus a short random part.
  * - Files are written with a long cache header and their content type (good for R2 / CDN caching).
  * - Each save dispatches MediaStored and each delete MediaDeleted, so the Media module keeps the
@@ -122,6 +124,7 @@ class SiteMedia
         if ($optimize && $optimizer->canConvert($mime) && ($webp = $optimizer->toWebp($contents, $mime)) !== null) {
             $path = $base.'.webp';
             self::put($path, $webp['contents'], 'image/webp');
+            self::makeSizes($path, $webp['contents']);
 
             return self::stored(new StoredFile($path, 'image/webp', strlen($webp['contents']), $webp['width'], $webp['height']), $name);
         }
@@ -286,6 +289,7 @@ class SiteMedia
     {
         if (filled($path) && ! str_starts_with($path, 'http')) {
             self::disk()->delete($path);
+            app(ImageSizes::class)->delete($path);
 
             MediaDeleted::dispatch($path);
         }
@@ -324,6 +328,16 @@ class SiteMedia
     protected static function subFolder(MediaFolder $folder): string
     {
         return $folder->byMonth() ? $folder->value.'/'.now()->format('Y/m') : $folder->value;
+    }
+
+    /** The srcset copies of a just saved image. A failure never stops the upload: media:sizes can make them later. */
+    protected static function makeSizes(string $path, string $contents): void
+    {
+        try {
+            app(ImageSizes::class)->make($path, $contents);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     protected static function stored(StoredFile $file, string $name): StoredFile

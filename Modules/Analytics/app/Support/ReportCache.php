@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
  * version in the keys, so reports never show numbers older than the last roll-up.
  *
  * Only plain arrays and scalars may be cached (the cache does not unserialize objects).
+ * Keys include the admin language, because some names in reports are translated.
  */
 final class ReportCache
 {
@@ -27,7 +28,7 @@ final class ReportCache
             return $build();
         }
 
-        return Cache::remember('analytics.'.self::version().'.'.md5($name), $ttl, $build);
+        return Cache::remember('analytics.'.self::version().'.'.app()->getLocale().'.'.md5($name), $ttl, $build);
     }
 
     public static function flush(): void

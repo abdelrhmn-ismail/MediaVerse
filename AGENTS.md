@@ -9,7 +9,7 @@ MediaVerse is one Laravel 13 codebase that runs several English news sites (mult
 
 ## 1. General
 
-- Everything in the product is English: UI, content, code, comments, docs, commit messages.
+- Everything in the product is English: UI, content, code, comments, docs, commit messages. The one exception is the admin panel, which is shown in each admin's language (section 5).
 - PHP 8.4. Every PHP file starts with `declare(strict_types=1);`. Type all parameters and return values.
 - Feature code lives in a module under `Modules/` (`nwidart/laravel-modules`). `app/` holds only framework-level setup (tenancy, the `Tenant` and `User` models, panel provider).
 - Site (tenant) tables: migrations in the module's `database/migrations/tenant/`. Central tables: `database/migrations/`.
@@ -133,7 +133,20 @@ Each public site renders one theme from `resources/themes/{theme}`. Shared piece
 8. Each theme has its own CSS/JS entry in `vite.config.js`. A site loads only its own theme's assets.
 9. Accessible, semantic HTML (`header`, `nav`, `main`, `article`, `footer`, alt text on images), mobile first.
 
-## 5. Tests
+## 5. Admin languages (translations)
+
+The admin panel (both Filament panels) is in English by default and in Arabic for admins who pick it in the user menu. Public sites, content, AI prompts, CSV files and emails stay English.
+
+1. **No direct text in admin code.** Every label, heading, description, placeholder, helper text, notification, empty state and Blade text of the admin goes through a key: `__('file.key')`, `trans_choice()` for counts, `:placeholders` for values (never glue translated pieces together).
+2. **Files:** `resources/lang/{locale}/{file}.php`, one file per module (`articles.php`, `seo.php`, ...) plus shared ones: `common.php`, `nav.php` (sidebar), `fields.php` (default field / column / filter labels), `actions.php` (default action labels), `enums.php`. Keys look like `{file}.{screen}.{text}`. Every key exists in **every** language.
+3. **Pages and resources** use the `TranslatedPage` / `TranslatedResource` traits with `protected static string $lang = 'module.screen'`; sidebar groups come from `NavGroups`. **Enums** use the `TranslatedEnum` trait; `englishLabel()` is for AI prompts and data that must stay English.
+4. **Service messages** an admin can see (`ValidationException`, notifications) are keys too. Text that is saved (SEO issues, logs) stays English.
+5. **Views:** logical CSS (`text-align: start`, `margin-inline-start`), dates with `translatedFormat()`. Numbers keep Western digits in every language.
+6. **New language:** add `resources/lang/{code}/` (copy `en`, translate) and one line in `config/admin-locales.php`. No code changes.
+7. **Helper:** `python3 scripts/admin_text_to_keys.py` finds fixed English text in Filament code and admin Blade views and swaps it for keys (dry run first, then `--write`; texts already in the lang file reuse their key). It writes the Arabic to translate in `storage/app/lang-todo.json`; fill it and run `--apply-todo`. Texts with values are listed for a hand-made `:placeholder`.
+8. Run `php artisan lang:check` before committing: same keys in every language, same placeholders, no unknown keys, no direct text in Filament code.
+
+## 6. Tests
 
 - Pest. Module tests in `Modules/{Module}/tests/Feature`; framework/tenancy tests in `tests/Feature`.
 - Tests run on real MySQL (each site has its own database), so they are slow: run the tests of the module you changed (`php vendor/bin/pest Modules/Sites`), the full suite before merging a phase.

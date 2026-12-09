@@ -8,17 +8,17 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Analytics\Filament\Widgets\HeatmapWidget;
 use Modules\Analytics\Filament\Widgets\ReportTableWidget;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /** Step 7: when visitors come: weekday × hour heat map and the best hours to publish. */
 class When extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.when';
 
     protected static ?string $slug = 'analytics/when';
-
-    protected static ?string $title = 'When visitors come';
-
-    protected static ?string $navigationLabel = 'When';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 

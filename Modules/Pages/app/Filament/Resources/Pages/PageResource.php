@@ -18,6 +18,7 @@ use Modules\Pages\Filament\Resources\Pages\Schemas\PageForm;
 use Modules\Pages\Filament\Resources\Pages\Tables\PagesTable;
 use Modules\Pages\Models\Page;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * Static pages of the site (About, Contact, Privacy, ...), shown at "/{slug}".
@@ -26,12 +27,13 @@ use UnitEnum;
 class PageResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'pages.page';
 
     protected static ?string $model = Page::class;
 
     protected static ?string $recordTitleAttribute = 'title';
-
-    protected static ?string $navigationLabel = 'Pages';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocument;
 

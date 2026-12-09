@@ -7,14 +7,16 @@ namespace Modules\Analytics\Filament\Pages;
 use Filament\Support\Icons\Heroicon;
 use Modules\Analytics\Filament\Widgets\RealtimeWidget;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 class Realtime extends AnalyticsPage
 {
     use RequiresSelectedSite;
+    use TranslatedPage;
+
+    protected static string $lang = 'analytics.realtime';
 
     protected static ?string $slug = 'analytics/realtime';
-
-    protected static ?string $title = 'Realtime';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedSignal;
 
@@ -38,6 +40,6 @@ class Realtime extends AnalyticsPage
 
     public function getSubheading(): ?string
     {
-        return 'Live: who is on the site in the last 5 minutes.';
+        return __('analytics.realtime.live_who_site_last_5_minutes');
     }
 }

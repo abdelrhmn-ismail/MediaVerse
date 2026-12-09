@@ -2,7 +2,7 @@
 
 Multi-tenant Laravel platform that runs several English news sites (Finance, Gaming, General News) from one codebase. One database per site, managed from a single Filament admin panel. Full plan: [docs/PLAN.md](docs/PLAN.md).
 
-The owner talks in Egyptian Arabic; everything in the product (UI, content, code, docs) is English.
+The owner talks in Egyptian Arabic; everything in the product (UI, content, code, docs) is English, except the admin panel, which each admin can switch to Arabic (phase 18).
 
 **Mandatory coding rules (backend service + repository, frontend theme structure):**
 @AGENTS.md
@@ -34,7 +34,8 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - Modules do not get their own views/assets/vite (disabled in `config/modules.php`); front-end lives in `resources/themes`.
 - Public site routes use the `site` middleware group (`bootstrap/app.php`: web + `InitializeTenancyByDomain` + `PreventAccessFromCentralDomains`). `routes/tenant.php` uses it and also loads every `Modules/*/routes/tenant.php`. Analytics pushes `TrackPageView` into the group.
 - Each site has its own theme front end (its own markup for home, articles, categories, ...) on one shared backend: same controllers, data and DB structure. No sidebar in any theme.
-- Site media: only through `Modules\Core\Support\SiteMedia` on `MEDIA_DISK` (`public` locally, `r2` = Cloudflare R2 bucket `media-verse`), layout `{site}/{folder}/...` with folders from `Modules\Core\Enums\MediaFolder` (articles and library by year/month, central files in `platform/`). Old `sites/{id}/...` paths still work; `media:move-to-r2` moves them. Tests never call R2 (phpunit.xml).
+- Outside services' keys live in the admin (Integrations), never in `.env`; only APP_KEY, DB, domains and drivers stay in `.env`. A new service = one `Modules\Integrations\Support\Integration` subclass listed in `config('integrations.list')`.
+- Site media: only through `Modules\Core\Support\SiteMedia` on the media disk (`public`, or `r2` = Cloudflare R2 bucket `media-verse` when switched on in Integrations › Storage), layout `{site}/{folder}/...` with folders from `Modules\Core\Enums\MediaFolder` (articles and library by year/month, central files in `platform/`). Old `sites/{id}/...` paths still work; `media:move-to-r2` moves them. Tests never call R2 (phpunit.xml).
 - GeoIP database: `storage/app/geoip/dbip-city-lite.mmdb` (git-ignored); download with `php artisan analytics:update-geoip`.
 - Filament's built-in tenancy is single-database, so it is **not** used. The admin gets a custom site switcher that calls `tenancy()->initialize()` from the session (phase 4).
 
@@ -55,6 +56,9 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 
 - [x] Phase 13 (branch `phase-13-r2-media`, merged): site media on Cloudflare R2, live since Dec 9, 2026 (read & write token, public r2.dev URL; custom domain once the domain is chosen). Tests written, not run yet
 - [x] Phase 14 (branch `phase-14-analytics-pro`, merged): full visitor analysis per site (overview with compare, geography map, time on site, behaviour, sources incl. AI assistants, technology, hour × weekday, article report, goals via `GoalReached` + `/_mv/event`, real time, CSV everywhere, weekly email `analytics:weekly-report`, platform side by side). Reports read roll-ups; tests written, not run. After pulling: `tenants:migrate`, `analytics:rollup --days=400`, `npm run build`
+- [x] Phase 16 (branch `phase-16-integrations`, built on phase 15): `Integrations` module. Keys and settings of outside services (AI providers, Cloudflare R2 + media disk, email, Unsplash, trend sources, market prices) are entered in the platform admin (Integrations menu: one page per group, one tab per service, Save and test), stored encrypted in the central `integration_settings` table and copied into `config()` on every request. **Not in `.env`** (owner's rule): config files hold defaults only. `integrations:import-env` moves old keys once. Tests written, not run
+- [x] Phase 18 (branch `phase-15-ai-newsroom`, done between newsroom steps 3 and 4): admin in English (default) and Arabic. Each admin picks the language in the user menu (`users.locale`, `SetAdminLocale` middleware, RTL and Arabic font by Filament). All admin texts are keys in `resources/lang/{en,ar}` (rules in AGENTS.md section 5); `php artisan lang:check` checks them. Public sites, content, AI prompts, CSV and emails stay English. Tests written, not run
+- [x] Phase 17 (branch `phase-17-newsroom-pro`, built on phases 15, 16 and 18; merged into `main` Dec 9, 2026): trend radar, fast lane with live updates, Search Console, auto-publish by confidence + review queue + Telegram bot, data articles + event calendar, internal links + topic pages, responsive images + full-page cache + Core Web Vitals, distribution (Telegram channel, Bluesky, Facebook, web push; `Distribution` module), writer upgrades (eval, style learning, headlines, live-price checks), control room + kill switch, content cleanup, trust pages, corrections. Tests use `Http::preventStrayRequests()` (no real outside calls). Tests written, the full suite not run (owner's rule): run it before production. After pulling: `composer install`, `tenants:migrate`, `npm run build`, `media:sizes` once
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 

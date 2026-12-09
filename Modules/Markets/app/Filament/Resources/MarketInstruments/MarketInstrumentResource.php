@@ -15,6 +15,7 @@ use Modules\Markets\Filament\Resources\MarketInstruments\Schemas\MarketInstrumen
 use Modules\Markets\Filament\Resources\MarketInstruments\Tables\MarketInstrumentsTable;
 use Modules\Markets\Models\MarketInstrument;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedResource;
 
 /**
  * The instruments the site shows in its ticker bar, home overview and /markets page,
@@ -23,16 +24,15 @@ use UnitEnum;
 class MarketInstrumentResource extends Resource
 {
     use RequiresSelectedSite;
+    use TranslatedResource;
+
+    protected static string $lang = 'markets.market_instrument';
 
     protected static ?string $model = MarketInstrument::class;
 
     protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $slug = 'markets';
-
-    protected static ?string $navigationLabel = 'Markets';
-
-    protected static ?string $modelLabel = 'instrument';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 

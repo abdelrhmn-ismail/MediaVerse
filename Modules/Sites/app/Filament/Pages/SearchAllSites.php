@@ -9,15 +9,18 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Modules\Sites\Services\SiteSearchService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Search articles, categories and authors in every site at once.
  */
 class SearchAllSites extends Page
 {
-    protected static ?string $slug = 'search-all-sites';
+    use TranslatedPage;
 
-    protected static ?string $title = 'Search all sites';
+    protected static string $lang = 'sites.search_all_sites';
+
+    protected static ?string $slug = 'search-all-sites';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMagnifyingGlassCircle;
 

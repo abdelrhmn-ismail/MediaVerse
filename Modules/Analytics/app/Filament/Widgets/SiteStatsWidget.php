@@ -35,12 +35,12 @@ class SiteStatsWidget extends StatsOverviewWidget
         $series = $report['series'];
 
         return [
-            $this->stat('Page views', Format::count($now['page_views']), $now['page_views'], $before['page_views'] ?? null, chart: $series->pluck('page_views')->values()->all()),
-            $this->stat('Unique visitors', Format::count($now['visitors']), $now['visitors'], $before['visitors'] ?? null, chart: $series->pluck('visitors')->values()->all()),
-            $this->stat('Visits', Format::count($now['visits']), $now['visits'], $before['visits'] ?? null, chart: $series->pluck('visits')->values()->all()),
-            $this->stat('Bounce rate', $now['bounce_rate'].'%', $now['bounce_rate'], $before['bounce_rate'] ?? null, lowerIsBetter: true),
-            $this->stat('Avg. engaged time', Format::duration($now['avg_engaged_seconds']), $now['avg_engaged_seconds'], $before['avg_engaged_seconds'] ?? null),
-            $this->stat('Pages per visit', (string) $now['pages_per_visit'], $now['pages_per_visit'], $before['pages_per_visit'] ?? null),
+            $this->stat(__('analytics.site_stats_widget.page_views'), Format::count($now['page_views']), $now['page_views'], $before['page_views'] ?? null, chart: $series->pluck('page_views')->values()->all()),
+            $this->stat(__('analytics.site_stats_widget.unique_visitors'), Format::count($now['visitors']), $now['visitors'], $before['visitors'] ?? null, chart: $series->pluck('visitors')->values()->all()),
+            $this->stat(__('analytics.site_stats_widget.visits'), Format::count($now['visits']), $now['visits'], $before['visits'] ?? null, chart: $series->pluck('visits')->values()->all()),
+            $this->stat(__('analytics.site_stats_widget.bounce_rate'), $now['bounce_rate'].'%', $now['bounce_rate'], $before['bounce_rate'] ?? null, lowerIsBetter: true),
+            $this->stat(__('analytics.site_stats_widget.avg_engaged_time'), Format::duration($now['avg_engaged_seconds']), $now['avg_engaged_seconds'], $before['avg_engaged_seconds'] ?? null),
+            $this->stat(__('analytics.site_stats_widget.pages_per_visit'), (string) $now['pages_per_visit'], $now['pages_per_visit'], $before['pages_per_visit'] ?? null),
         ];
     }
 }

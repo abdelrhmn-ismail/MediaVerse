@@ -6,26 +6,21 @@ namespace Modules\Markets\Enums;
 
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
+use Modules\Core\Enums\Concerns\TranslatedEnum;
 
 /** How instruments are grouped on the markets page and the home overview (in this order). */
 enum MarketGroup: string implements HasColor, HasLabel
 {
+    use TranslatedEnum;
+
+    /** Key in resources/lang/{locale}/enums.php */
+    public const LANG = 'market_group';
+
     case Indices = 'indices';
     case Stocks = 'stocks';
     case Currencies = 'currencies';
     case Commodities = 'commodities';
     case Crypto = 'crypto';
-
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::Indices => 'Indices',
-            self::Stocks => 'Stocks',
-            self::Currencies => 'Currencies',
-            self::Commodities => 'Commodities',
-            self::Crypto => 'Crypto',
-        };
-    }
 
     public function getColor(): string
     {

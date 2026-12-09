@@ -24,4 +24,16 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
     {
         return $this->query()->where('slug', $slug)->first();
     }
+
+    public function mostUsedLive(int $min, int $limit): array
+    {
+        return $this->query()
+            ->withCount(['articles' => fn ($q) => $q->live()])
+            ->having('articles_count', '>=', $min)
+            ->orderByDesc('articles_count')
+            ->limit($limit)
+            ->get()
+            ->map(static fn ($tag): array => ['name' => $tag->name, 'slug' => $tag->slug, 'articles' => (int) $tag->articles_count])
+            ->all();
+    }
 }

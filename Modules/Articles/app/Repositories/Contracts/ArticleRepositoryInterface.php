@@ -28,6 +28,8 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     public function countPublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): int;
 
+    public function countWithStatus(\Modules\Articles\Enums\ArticleStatus $status): int;
+
     public function forceDelete(Article $article): void;
 
     // Public site (live articles only, with category, parent category and author loaded)
@@ -112,4 +114,38 @@ interface ArticleRepositoryInterface extends RepositoryInterface
      * @return array<int, array{category_id: ?int, category: ?string, author_id: ?int, author: ?string}> keyed by article id
      */
     public function categoryAndAuthorOf(array $ids): array;
+
+    /** @return array<int, string> id => title of articles created or published since then (archived ones left out) */
+    public function titlesSince(\Carbon\CarbonInterface $since): array;
+
+    /**
+     * Live articles whose title holds any of these words, newest first (link suggestions for the newsroom).
+     *
+     * @param  list<string>  $words
+     */
+    public function liveWithTitleWords(array $words, int $limit): Collection;
+
+    /** Live articles published between these times, oldest first (index checks). */
+    public function livePublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to, int $limit): Collection;
+
+    /**
+     * Ids of the (not deleted) articles with these slugs.
+     *
+     * @param  list<string>  $slugs
+     * @return array<string, int> slug => id
+     */
+    public function idsBySlugs(array $slugs): array;
+
+    /** Saves a new body without touching updated_at (added links are not a content change). */
+    public function saveBodyQuietly(Article $article, string $body): void;
+
+    /**
+     * Live articles whose title has one of the terms as a whole word, or with a tag of that name.
+     *
+     * @param  list<string>  $terms
+     */
+    public function paginateLiveForTopic(array $terms, int $perPage): LengthAwarePaginator;
+
+    /** @param  list<string>  $terms */
+    public function countLiveForTopic(array $terms): int;
 }

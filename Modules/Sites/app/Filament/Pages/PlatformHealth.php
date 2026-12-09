@@ -10,6 +10,7 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Modules\Sites\Services\PlatformHealthService;
 use UnitEnum;
+use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
  * Read-only console: each site's database and files, and the platform's queue,
@@ -17,9 +18,11 @@ use UnitEnum;
  */
 class PlatformHealth extends Page
 {
-    protected static ?string $slug = 'platform-health';
+    use TranslatedPage;
 
-    protected static ?string $title = 'Platform health';
+    protected static string $lang = 'sites.platform_health';
+
+    protected static ?string $slug = 'platform-health';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedServerStack;
 
@@ -53,7 +56,7 @@ class PlatformHealth extends Page
     {
         return [
             Action::make('refresh')
-                ->label('Refresh')
+                ->label(__('sites.platform_health.refresh'))
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
                 ->action(fn () => null),

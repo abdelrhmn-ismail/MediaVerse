@@ -10,7 +10,7 @@ use Modules\Markets\Services\MarketService;
 
 /**
  * Fetches the latest prices on every active site that has markets turned on.
- * Scheduled every MARKETS_REFRESH_MINUTES (15 by default).
+ * Scheduled every markets.refresh_minutes (15 by default; Integrations › Market data).
  *
  *   php artisan markets:refresh
  *   php artisan markets:refresh --site=finance

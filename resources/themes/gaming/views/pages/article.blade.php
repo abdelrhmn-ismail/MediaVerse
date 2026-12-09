@@ -5,7 +5,7 @@
         <header class="relative isolate overflow-hidden">
             <div class="absolute inset-0 -z-10">
                 @if ($article->imageUrl())
-                    <x-theme::image :src="$article->imageUrl()" :alt="$article->featured_image_alt ?: $article->title" loading="eager" class="h-full w-full object-cover" />
+                    <x-theme::image :src="$article->imageUrl()" :alt="$article->featured_image_alt ?: $article->title" loading="eager" sizes="100vw" class="h-full w-full object-cover" />
                 @else
                     <div class="h-full w-full bg-gradient-to-br from-[var(--color-primary)] via-zinc-900 to-[var(--color-accent)]"></div>
                 @endif
@@ -26,6 +26,7 @@
                     @endif
                 </div>
 
+                <x-theme::developing-badge :article="$article" class="mt-3" />
                 <h1 class="mt-4 font-display text-4xl md:text-6xl font-bold leading-[1.05]">{{ $article->title }}</h1>
                 @if ($article->subtitle ?: $article->excerpt)
                     <p class="mt-4 max-w-3xl text-lg md:text-xl text-zinc-300">{{ $article->subtitle ?: $article->excerpt }}</p>
@@ -37,7 +38,7 @@
         @if ($article->featured_image_caption || $article->featured_image_credit)
             <p class="mx-auto max-w-3xl px-4 text-xs text-zinc-500">
                 {{ $article->featured_image_caption }}
-                @if ($article->featured_image_credit) ({{ $article->featured_image_credit }}) @endif
+                @if ($article->featured_image_credit) (<x-theme::image-credit :article="$article" />) @endif
             </p>
         @endif
 

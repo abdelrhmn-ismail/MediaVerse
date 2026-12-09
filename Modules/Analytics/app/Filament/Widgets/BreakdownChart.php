@@ -8,6 +8,7 @@ use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Str;
 use Modules\Analytics\Filament\Widgets\Concerns\ReadsPeriod;
 use Modules\Analytics\Services\SiteReportService;
+use Modules\Analytics\Support\Label;
 
 /**
  * Selected site: a doughnut of visits split by one visit dimension (source, device, ...).
@@ -31,7 +32,7 @@ abstract class BreakdownChart extends ChartWidget
 
     protected function label(string $value, ?string $label): string
     {
-        return $label ?: Str::headline($value);
+        return $label ?: Label::of(Str::headline($value));
     }
 
     protected function color(string $value, int $index): string

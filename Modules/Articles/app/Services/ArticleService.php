@@ -220,7 +220,7 @@ class ArticleService
 
         if ($article !== null && ! $this->canEdit($article, $adminUserId)) {
             throw ValidationException::withMessages([
-                'status' => 'Only an editor can change this article.',
+                'status' => __('articles.errors.only_editor_can_change_article'),
             ]);
         }
 
@@ -229,7 +229,7 @@ class ArticleService
 
         if ($status !== null && ! in_array($status, ArticleStatus::forWriters(), true)) {
             throw ValidationException::withMessages([
-                'status' => 'Only editors can publish or schedule. Submit the article for review instead.',
+                'status' => __('articles.errors.only_editors_can_publish_schedule_submit'),
             ]);
         }
     }
@@ -284,7 +284,7 @@ class ArticleService
         }
 
         if ($status === ArticleStatus::Scheduled && ($publishedAt === null || ! $publishedAt->isFuture())) {
-            throw ValidationException::withMessages(['published_at' => 'Pick a date and time in the future to schedule the article.']);
+            throw ValidationException::withMessages(['published_at' => __('articles.errors.pick_date_time_future_schedule_article')]);
         }
 
         $data['status'] = $status;
@@ -305,12 +305,13 @@ class ArticleService
             return;
         }
 
-        $image = array_key_exists('featured_image', $data) ? $data['featured_image'] : $article?->featured_image;
+        $image = (array_key_exists('featured_image', $data) ? $data['featured_image'] : $article?->featured_image)
+            ?: (array_key_exists('featured_image_url', $data) ? $data['featured_image_url'] : $article?->featured_image_url);
         $alt = array_key_exists('featured_image_alt', $data) ? $data['featured_image_alt'] : $article?->featured_image_alt;
 
         if (filled($image) && blank(trim((string) $alt))) {
             throw ValidationException::withMessages([
-                'featured_image_alt' => 'Add alt text for the featured image before publishing: describe the image for screen readers and image search.',
+                'featured_image_alt' => __('articles.errors.add_alt_text_featured_image_before'),
             ]);
         }
     }
