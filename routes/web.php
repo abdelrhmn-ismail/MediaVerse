@@ -8,14 +8,15 @@ use Illuminate\Support\Facades\Route;
 | Filament registers its own routes under /admin.
 */
 
-foreach (config('tenancy.central_domains') as $domain) {
-    Route::domain($domain)->group(function () {
+foreach (config('tenancy.central_domains') as $i => $domain) {
+    Route::domain($domain)->group(function () use ($i) {
         Route::get('/', fn () => redirect('/admin'));
 
         // Language of the admin panel (user menu › language).
         Route::get('/admin/language/{locale}', \App\Http\Controllers\AdminLanguageController::class)
             ->middleware(['web', 'auth'])
             ->where('locale', '[a-z]{2}(_[A-Z]{2})?')
-            ->name('admin.language');
+            // Route names must be unique (route:cache): the first central domain keeps the plain name.
+            ->name($i === 0 ? 'admin.language' : 'admin.language.'.$i);
     });
 }
