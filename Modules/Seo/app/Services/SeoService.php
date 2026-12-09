@@ -130,7 +130,7 @@ class SeoService
             'slug' => $seoable->getAttribute('slug'),
             'focus_keyword' => $seo['focus_keyword'] ?? null,
             'body' => method_exists($seoable, 'bodyHtml') ? $seoable->bodyHtml() : (string) $seoable->getAttribute('body'),
-            'image' => $seoable->getAttribute('featured_image'),
+            'image' => $seoable->getAttribute('featured_image') ?: $seoable->getAttribute('featured_image_url'),
             'image_alt' => $seoable->getAttribute('featured_image_alt'),
         ], 'en');
 

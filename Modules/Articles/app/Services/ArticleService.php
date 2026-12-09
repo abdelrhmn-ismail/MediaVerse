@@ -305,7 +305,8 @@ class ArticleService
             return;
         }
 
-        $image = array_key_exists('featured_image', $data) ? $data['featured_image'] : $article?->featured_image;
+        $image = (array_key_exists('featured_image', $data) ? $data['featured_image'] : $article?->featured_image)
+            ?: (array_key_exists('featured_image_url', $data) ? $data['featured_image_url'] : $article?->featured_image_url);
         $alt = array_key_exists('featured_image_alt', $data) ? $data['featured_image_alt'] : $article?->featured_image_alt;
 
         if (filled($image) && blank(trim((string) $alt))) {

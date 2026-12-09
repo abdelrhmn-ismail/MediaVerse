@@ -37,7 +37,7 @@
         @if ($article->featured_image_caption || $article->featured_image_credit)
             <p class="mx-auto max-w-3xl px-4 text-xs text-zinc-500">
                 {{ $article->featured_image_caption }}
-                @if ($article->featured_image_credit) ({{ $article->featured_image_credit }}) @endif
+                @if ($article->featured_image_credit) (<x-theme::image-credit :article="$article" />) @endif
             </p>
         @endif
 

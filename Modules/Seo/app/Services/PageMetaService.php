@@ -55,7 +55,7 @@ class PageMetaService
             title: $seo?->meta_title ?: $article->title,
             description: $seo?->meta_description ?: ($article->excerpt ?: Str::limit(strip_tags($article->bodyHtml()), 160)),
             canonical: $seo?->canonical_url ?: url($article->url()),
-            image: $seo?->og_image ?: $article->featured_image,
+            image: $seo?->og_image ?: ($article->featured_image ?: $article->featured_image_url),
             seo: $seo,
             type: 'article',
             category: $article->category->name,

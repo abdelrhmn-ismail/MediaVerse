@@ -27,6 +27,8 @@ return [
             // Free plan allowance per model and day (0 = not counted). Check console.groq.com › Limits.
             'daily_requests' => 1000,
             'daily_tokens' => 200000,
+            // Models that see images (name patterns), for judging article photos.
+            'vision' => ['meta-llama/llama-4-*'],
             'free' => true,
         ],
         'openrouter' => [
@@ -39,6 +41,7 @@ return [
             'daily_requests' => 50,
             'daily_tokens' => 0,
             'per_account' => true,
+            'vision' => ['*-vl-*', '*vision*', 'google/gemma-3*', 'meta-llama/llama-4-*', 'mistralai/mistral-small-3*'],
             'free' => true,
         ],
         'gemini' => [
@@ -49,6 +52,7 @@ return [
             // Free tier limits are shown per project in Google AI Studio.
             'daily_requests' => 400,
             'daily_tokens' => 0,
+            'vision' => ['gemini-*'],
             'free' => true,
         ],
         'openai' => [
@@ -59,6 +63,7 @@ return [
             'daily_requests' => 0,
             'daily_tokens' => 0,
             'max_tokens_field' => 'max_completion_tokens',
+            'vision' => ['gpt-4o*', 'gpt-4.1*', 'gpt-5*'],
             'free' => false,
         ],
         'claude' => [
@@ -69,6 +74,7 @@ return [
             'models' => [],
             'daily_requests' => 0,
             'daily_tokens' => 0,
+            'vision' => ['claude-*'],
             'free' => false,
         ],
     ],

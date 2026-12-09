@@ -30,7 +30,7 @@
                     <figcaption class="mt-2 text-xs text-gray-500">
                         {{ $article->featured_image_caption }}
                         @if ($article->featured_image_credit)
-                            <span class="uppercase tracking-wide text-gray-400">{{ $article->featured_image_credit }}</span>
+                            <span class="uppercase tracking-wide text-gray-400"><x-theme::image-credit :article="$article" /></span>
                         @endif
                     </figcaption>
                 @endif

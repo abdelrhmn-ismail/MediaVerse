@@ -125,7 +125,7 @@ class ArticleForm
                 ->label(__('articles.article_form.alt_text'))
                 ->helperText(__('articles.article_form.describe_image_screen_readers_image_search'))
                 // Image SEO (also enforced by ArticleService): published or scheduled articles need it.
-                ->required(fn (Get $get): bool => filled($get('featured_image'))
+                ->required(fn (Get $get): bool => (filled($get('featured_image')) || filled($get('featured_image_url')))
                     && in_array($get('status') instanceof ArticleStatus ? $get('status') : ArticleStatus::tryFrom((string) $get('status')), [ArticleStatus::Published, ArticleStatus::Scheduled], true))
                 ->maxLength(255)
                 ->live(onBlur: true),
@@ -133,6 +133,19 @@ class ArticleForm
             Grid::make(2)->schema([
                 TextInput::make('featured_image_caption')->label(__('articles.article_form.caption'))->maxLength(255),
                 TextInput::make('featured_image_credit')->label(__('articles.article_form.credit'))->placeholder(__('articles.article_form.photo_reuters'))->maxLength(255),
+            ]),
+
+            // Outside image (the newsroom's Unsplash photos are shown from Unsplash); an upload above wins.
+            Grid::make(2)->schema([
+                TextInput::make('featured_image_url')
+                    ->label(__('articles.article_form.image_url'))
+                    ->helperText(__('articles.article_form.image_url_help'))
+                    ->url()->maxLength(1000)
+                    ->live(onBlur: true),
+                TextInput::make('featured_image_credit_url')
+                    ->label(__('articles.article_form.credit_url'))
+                    ->helperText(__('articles.article_form.credit_url_help'))
+                    ->url()->maxLength(1000),
             ]),
         ]);
     }

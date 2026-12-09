@@ -10,7 +10,7 @@ namespace Modules\Newsroom\Ai;
 interface AiClient
 {
     /**
-     * @param  list<array{role: string, content: string}>  $messages
+     * @param  list<array{role: string, content: string|list<array<string, mixed>>}>  $messages  (content parts for pictures)
      *
      * @throws AiException
      */

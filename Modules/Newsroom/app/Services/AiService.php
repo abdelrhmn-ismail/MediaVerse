@@ -6,6 +6,7 @@ namespace Modules\Newsroom\Services;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Modules\Newsroom\Ai\AiClientFactory;
 use Modules\Newsroom\Ai\AiException;
 use Modules\Newsroom\Ai\AiReply;
@@ -34,19 +35,25 @@ class AiService
     /**
      * @param  array{story_id?: int|null, article_id?: int|null}  $context
      * @param  list<string>  $preferNot  "provider:model" keys to try last (e.g. the writer, for the fact check)
+     * @param  list<string>  $images  pictures to look at (https or data: URLs); only models that see images are asked
      *
      * @throws NoAiAvailableException
      */
-    public function json(string $stage, string $system, string $user, int $maxTokens = 2000, array $context = [], array $preferNot = []): AiResult
+    public function json(string $stage, string $system, string $user, int $maxTokens = 2000, array $context = [], array $preferNot = [], array $images = []): AiResult
     {
+        $content = $images === [] ? $user : [
+            ['type' => 'text', 'text' => $user],
+            ...array_map(static fn (string $url): array => ['type' => 'image_url', 'image_url' => ['url' => $url]], $images),
+        ];
         $messages = [
             ['role' => 'system', 'content' => $system."\n\nAnswer with one JSON object only, no text before or after it."],
-            ['role' => 'user', 'content' => $user],
+            ['role' => 'user', 'content' => $content],
         ];
-        $estimate = (int) ceil((mb_strlen($system) + mb_strlen($user)) / 4) + $maxTokens;
+        // About 300 tokens a small picture.
+        $estimate = (int) ceil((mb_strlen($system) + mb_strlen($user)) / 4) + $maxTokens + 300 * count($images);
         $errors = [];
 
-        foreach ($this->candidates($estimate, $preferNot) as [$provider, $model]) {
+        foreach ($this->candidates($estimate, $preferNot, $images !== []) as [$provider, $model]) {
             $started = microtime(true);
 
             try {
@@ -224,6 +231,12 @@ class AiService
     }
 
     /** True when at least one provider has a key and a model. */
+    /** Whether a model that sees images is available right now (for judging photos). */
+    public function canSeeImages(): bool
+    {
+        return $this->candidates(3000, [], true) !== [];
+    }
+
     public function isConfigured(): bool
     {
         foreach ($this->providers() as $config) {
@@ -261,7 +274,7 @@ class AiService
      * @param  list<string>  $preferNot
      * @return list<array{0: string, 1: string}>
      */
-    protected function candidates(int $estimate, array $preferNot): array
+    protected function candidates(int $estimate, array $preferNot, bool $vision = false): array
     {
         $first = [];
         $last = [];
@@ -276,6 +289,10 @@ class AiService
             $dailyTokens = (int) ($config['daily_tokens'] ?? 0);
 
             foreach ($config['models'] ?? [] as $model) {
+                if ($vision && ! Str::is((array) ($config['vision'] ?? []), $model)) {
+                    continue;
+                }
+
                 $usage = $this->usage->today($provider, $model);
 
                 if ($usage?->isResting()) {

@@ -23,7 +23,7 @@ use Modules\Newsroom\Support\HtmlCleaner;
 use Throwable;
 
 /**
- * Writes one article: research → write → quality gate (→ one revision) → saved by the site's desk
+ * Writes one article: research → write → quality gate (→ one revision) → Unsplash photo → saved by the site's desk
  * author. An article the revision did not fix is saved as a draft and its story is held for a person.
  * The writer gets the plan's type, angle and keywords, the site's style guide and a few of the
  * site's own articles to link to; it writes from the research notes only. Each step is logged as
@@ -47,6 +47,7 @@ class WriterService
         protected StoryRepositoryInterface $stories,
         protected ArticleRepositoryInterface $articleRepository,
         protected QualityGateService $gate,
+        protected ImageService $images,
     ) {
     }
 
@@ -135,9 +136,14 @@ class WriterService
 
             // Still blocking after the revision: saved as a draft and held for a person, with the reasons.
             $held = $review['blocking'] !== [];
-            $problems = [...$review['blocking'], ...$review['warnings']];
 
-            $article = $this->save($draft, $research['sources'], $adminUserId);
+            $image = $this->images->find($draft['title'], [$draft['focus_keyword'], ...$keywords], $story->id);
+            $tokens += $image['tokens'];
+            $models = [...$models, ...array_filter([$image['model']])];
+            $warnings = [...$review['warnings'], ...array_filter([$image['reason']])];
+            $problems = [...$review['blocking'], ...$warnings];
+
+            $article = $this->save($draft, $research['sources'], $adminUserId, $image['image']);
 
             $this->stories->update($story, [
                 'status' => $held ? StoryStatus::Held : StoryStatus::Done,
@@ -151,7 +157,7 @@ class WriterService
                 'notes' => [
                     'facts' => $research['notes']['facts'] ?? [],
                     'problems' => $review['blocking'],
-                    'warnings' => $review['warnings'],
+                    'warnings' => $warnings,
                     'models' => $models,
                     'tokens' => $tokens,
                     'skipped_links' => $research['skipped'],
@@ -334,8 +340,9 @@ class WriterService
     /**
      * @param  array<string, mixed>  $draft
      * @param  list<array{url: string, title: string, site: string, text: string}>  $sources
+     * @param  array{url: string, alt: string, caption: string, credit: string, credit_url: string}|null  $image  the Unsplash photo (hot-linked)
      */
-    protected function save(array $draft, array $sources, ?int $adminUserId): Article
+    protected function save(array $draft, array $sources, ?int $adminUserId, ?array $image = null): Article
     {
         $body = $draft['body'];
 
@@ -359,6 +366,11 @@ class WriterService
             'category_id' => $draft['category_id'] ?? $this->categories->allActive()->first()?->id,
             'author_id' => $this->newsroom->deskAuthor()->id,
             'allow_comments' => true,
+            'featured_image_url' => $image['url'] ?? null,
+            'featured_image_alt' => $image['alt'] ?? null,
+            'featured_image_caption' => $image['caption'] ?? null,
+            'featured_image_credit' => $image['credit'] ?? null,
+            'featured_image_credit_url' => $image['credit_url'] ?? null,
             'tags' => $this->tagIds($draft['tags']),
             'seo' => [
                 'meta_title' => $draft['meta_title'],

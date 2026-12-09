@@ -32,7 +32,7 @@ class Article extends Model
 
     protected $fillable = [
         'title', 'subtitle', 'slug', 'excerpt', 'body',
-        'featured_image', 'featured_image_alt', 'featured_image_caption', 'featured_image_credit',
+        'featured_image', 'featured_image_url', 'featured_image_alt', 'featured_image_caption', 'featured_image_credit', 'featured_image_credit_url',
         'category_id', 'author_id', 'status', 'published_at',
         'is_featured', 'is_breaking', 'is_sponsored', 'allow_comments',
         'word_count', 'reading_time', 'created_by', 'updated_by',
@@ -99,7 +99,8 @@ class Article extends Model
 
     public function imageUrl(): ?string
     {
-        return ThemeManager::mediaUrl($this->featured_image);
+        // An uploaded image first, else an outside one (the newsroom's Unsplash photos).
+        return ThemeManager::mediaUrl($this->featured_image) ?? ($this->featured_image_url ?: null);
     }
 
     /** The body as HTML, ready to print (written by admins in the rich editor). */

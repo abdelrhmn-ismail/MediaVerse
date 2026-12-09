@@ -35,7 +35,7 @@ class ArticlesTable
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['category.parent', 'author']))
             ->columns([
-                ImageColumn::make('featured_image')->label('')->disk(SiteMedia::diskName())->imageWidth(72)->imageHeight(48),
+                ImageColumn::make('featured_image')->label('')->disk(SiteMedia::diskName())->getStateUsing(fn ($record) => $record->featured_image ?: $record->featured_image_url)->imageWidth(72)->imageHeight(48),
 
                 TextColumn::make('title')
                     ->searchable()

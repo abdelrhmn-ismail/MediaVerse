@@ -23,7 +23,7 @@
                     <figcaption class="mt-2 px-4 sm:px-0 font-serif text-sm italic text-[var(--muted)]">
                         {{ $article->featured_image_caption }}
                         @if ($article->featured_image_credit)
-                            <span class="ui not-italic uppercase tracking-wider text-xs">{{ $article->featured_image_credit }}</span>
+                            <span class="ui not-italic uppercase tracking-wider text-xs"><x-theme::image-credit :article="$article" /></span>
                         @endif
                     </figcaption>
                 @endif

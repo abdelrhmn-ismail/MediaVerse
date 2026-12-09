@@ -60,6 +60,7 @@ function articleBody(int $words): string
 }
 
 beforeEach(function () {
+    config()->set('newsroom.unsplash.access_key', null);
     config()->set('newsroom.order', ['groq']);
     config()->set('newsroom.providers.groq', ['label' => 'Groq', 'url' => 'x', 'key' => 'k', 'models' => ['big', 'small'], 'daily_requests' => 0, 'daily_tokens' => 0, 'free' => true]);
 
@@ -104,7 +105,8 @@ it('researches, writes, checks and saves a draft by the desk author', function (
             ->and($article->body)->toContain('not financial advice')
             ->and($article->body)->toContain('<h2>Sources</h2>')
             ->and($article->body)->toContain('https://example.com/fed')
-            ->and($result['problems'])->toBe([])
+            ->and($result['story']->fresh()->notes['problems'])->toBe([])
+            ->and($result['problems'])->toBe(['No image: Unsplash is not set up (Integrations › Content sources).'])
             ->and($result['held'])->toBeFalse()
             ->and($result['story']->fresh()->status)->toBe(StoryStatus::Done);
     });
@@ -127,7 +129,7 @@ it('revises once when the gate finds problems, and holds the article for a perso
         expect($result['article']->title)->toBe('Fed rates held')
             ->and($result['article']->status)->toBe(ArticleStatus::Draft)
             ->and($result['article']->tags->pluck('name')->all())->toBe(['Fed'])
-            ->and($result['problems'])->toBe(['The date is not in the notes.'])
+            ->and($result['story']->fresh()->notes['problems'])->toBe(['The date is not in the notes.'])
             ->and($result['held'])->toBeTrue()
             ->and($result['story']->fresh()->status)->toBe(StoryStatus::Held)
             ->and($result['story']->fresh()->error)->toBe('The date is not in the notes.');
