@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Modules\Newsroom\Services;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Http;
 use Modules\Newsroom\Ai\AiClientFactory;
 use Modules\Newsroom\Ai\AiException;
+use Modules\Newsroom\Ai\AiReply;
 use Modules\Newsroom\Ai\AiResult;
 use Modules\Newsroom\Ai\NoAiAvailableException;
 use Modules\Newsroom\Repositories\Contracts\AiUsageRepositoryInterface;
@@ -57,7 +59,7 @@ class AiService
                 continue;
             }
 
-            $this->usage->addUse($provider, $model, $reply->tokens());
+            $this->usage->addUse($provider, $model, $reply->tokens(), $reply->limits);
             $data = $reply->finishReason === 'length' ? null : self::decode($reply->content);
 
             if ($data === null) {
@@ -74,24 +76,34 @@ class AiService
         }
 
         throw new NoAiAvailableException($errors === []
-            ? 'No AI provider is available: add an API key in .env, or every model has used up today\'s free allowance.'
+            ? 'No AI provider is available: add an API key in the admin (Integrations › AI providers), or every model has used up today\'s free allowance.'
             : 'Every AI provider failed: '.implode(' | ', array_slice($errors, -5)));
     }
 
     /**
      * The chain as it stands today, for the settings screen.
      *
-     * @return list<array{provider: string, label: string, model: string|null, configured: bool, free: bool, requests: int, tokens: int, daily_requests: int, daily_tokens: int, resting_until: CarbonImmutable|null, last_error: string|null}>
+     * requests_left / tokens_left: what is left of the daily allowance by MediaVerse's own count
+     * (null = not counted). provider_limits: what the provider said with its last answer, if it says anything.
+     *
+     * @return list<array{provider: string, label: string, model: string|null, configured: bool, free: bool, requests: int, tokens: int, daily_requests: int, daily_tokens: int, requests_left: int|null, tokens_left: int|null, provider_limits: array<string, int|string>, limits_checked_at: CarbonImmutable|null, resting_until: CarbonImmutable|null, last_error: string|null}>
      */
-    public function status(): array
+    public function status(?string $only = null): array
     {
         $rows = [];
+        $providers = $only === null ? $this->providers() : [$only => $this->config($only)];
 
-        foreach ($this->providers() as $provider => $config) {
+        foreach ($providers as $provider => $config) {
+            $perAccount = (bool) ($config['per_account'] ?? false);
+
             $configured = filled($config['key'] ?? null) && ($config['models'] ?? []) !== [];
 
             foreach (($config['models'] ?? []) ?: [null] as $model) {
                 $usage = $model !== null ? $this->usage->today($provider, $model) : null;
+
+                $requests = $perAccount ? $this->usage->providerRequestsToday($provider) : (int) ($usage->requests ?? 0);
+                $dailyRequests = (int) ($config['daily_requests'] ?? 0);
+                $dailyTokens = (int) ($config['daily_tokens'] ?? 0);
 
                 $rows[] = [
                     'provider' => $provider,
@@ -99,10 +111,15 @@ class AiService
                     'model' => $model,
                     'configured' => $configured,
                     'free' => (bool) ($config['free'] ?? false),
-                    'requests' => (int) ($usage->requests ?? 0),
+                    // Per-account providers (OpenRouter): every model shows the account's total.
+                    'requests' => $requests,
                     'tokens' => (int) ($usage->tokens ?? 0),
                     'daily_requests' => (int) ($config['daily_requests'] ?? 0),
                     'daily_tokens' => (int) ($config['daily_tokens'] ?? 0),
+                    'requests_left' => $dailyRequests > 0 ? max(0, $dailyRequests - $requests) : null,
+                    'tokens_left' => $dailyTokens > 0 ? max(0, $dailyTokens - (int) ($usage->tokens ?? 0)) : null,
+                    'provider_limits' => (array) ($usage->provider_limits ?? []),
+                    'limits_checked_at' => $usage?->limits_checked_at ? CarbonImmutable::instance($usage->limits_checked_at) : null,
                     'resting_until' => $usage?->isResting() ? CarbonImmutable::instance($usage->cooldown_until) : null,
                     'last_error' => $usage->last_error ?? null,
                 ];
@@ -110,6 +127,55 @@ class AiService
         }
 
         return $rows;
+    }
+
+    /**
+     * Counts a call made outside the chain (the "Save and test" button), with what the provider
+     * says is left.
+     */
+    public function recordUse(string $provider, string $model, AiReply $reply): void
+    {
+        $this->usage->addUse($provider, $model, $reply->tokens(), $reply->limits);
+    }
+
+    /**
+     * OpenRouter's own figures for the key: credits used and left, and whether it is on the free
+     * tier (50 free-model requests a day) or has bought credits (1,000 a day). Null when it cannot be read.
+     *
+     * @return array{label: string|null, usage: float, usage_daily: float|null, limit: float|null, limit_remaining: float|null, is_free_tier: bool, free_daily_requests: int}|null
+     */
+    public function openRouterAccount(): ?array
+    {
+        $config = $this->config('openrouter');
+
+        if (blank($config['key'] ?? null)) {
+            return null;
+        }
+
+        try {
+            $response = Http::withToken((string) $config['key'])->acceptJson()->timeout(15)
+                ->get(rtrim((string) $config['url'], '/').'/key');
+        } catch (\Throwable) {
+            return null;
+        }
+
+        $data = $response->successful() ? (array) $response->json('data', []) : [];
+
+        if ($data === []) {
+            return null;
+        }
+
+        $freeTier = (bool) ($data['is_free_tier'] ?? true);
+
+        return [
+            'label' => isset($data['label']) ? (string) $data['label'] : null,
+            'usage' => (float) ($data['usage'] ?? 0),
+            'usage_daily' => isset($data['usage_daily']) ? (float) $data['usage_daily'] : null,
+            'limit' => isset($data['limit']) ? (float) $data['limit'] : null,
+            'limit_remaining' => isset($data['limit_remaining']) ? (float) $data['limit_remaining'] : null,
+            'is_free_tier' => $freeTier,
+            'free_daily_requests' => $freeTier ? 50 : 1000,
+        ];
     }
 
     /** True when at least one provider has a key and a model. */

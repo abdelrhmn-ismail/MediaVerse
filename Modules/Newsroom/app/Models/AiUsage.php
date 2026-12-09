@@ -21,6 +21,8 @@ class AiUsage extends Model
     protected $casts = [
         'date' => 'date',
         'cooldown_until' => 'datetime',
+        'provider_limits' => 'array',
+        'limits_checked_at' => 'datetime',
     ];
 
     public function isResting(): bool

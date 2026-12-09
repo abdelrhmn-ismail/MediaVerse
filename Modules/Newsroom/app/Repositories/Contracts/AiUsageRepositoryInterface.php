@@ -20,7 +20,8 @@ interface AiUsageRepositoryInterface extends RepositoryInterface
     /** Requests made today by every model of a provider (for limits counted per account). */
     public function providerRequestsToday(string $provider): int;
 
-    public function addUse(string $provider, string $model, int $tokens): void;
+    /** @param  array<string, int|string>  $limits  what the provider says is left (kept when empty) */
+    public function addUse(string $provider, string $model, int $tokens, array $limits = []): void;
 
     public function addFailure(string $provider, string $model, ?CarbonInterface $restUntil, string $error): void;
 

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * A provider with the OpenAI "chat completions" API: Groq, OpenRouter, Google Gemini
- * (its OpenAI-compatible endpoint) and OpenAI itself. Only the URL, key and models differ.
+ * (its OpenAI-compatible endpoint), OpenAI and Anthropic Claude (its OpenAI-compatible endpoint). Only the URL, key and models differ.
  */
 class OpenAiCompatibleClient implements AiClient
 {
@@ -57,7 +57,31 @@ class OpenAiCompatibleClient implements AiClient
             promptTokens: (int) ($data['usage']['prompt_tokens'] ?? 0),
             completionTokens: (int) ($data['usage']['completion_tokens'] ?? 0),
             finishReason: isset($choice['finish_reason']) ? (string) $choice['finish_reason'] : null,
+            limits: self::limits($response),
         );
+    }
+
+    /**
+     * The rate-limit headers of an answer, when the provider sends them: "x-ratelimit-*" (Groq,
+     * OpenAI, OpenRouter) or "anthropic-ratelimit-*" (Claude). Google Gemini sends none.
+     *
+     * @return array<string, int|string>
+     */
+    public static function limits(Response $response): array
+    {
+        $limits = [];
+
+        foreach (['requests', 'tokens'] as $kind) {
+            foreach (['limit', 'remaining', 'reset'] as $field) {
+                $value = $response->header("x-ratelimit-{$field}-{$kind}") ?: $response->header("anthropic-ratelimit-{$kind}-{$field}");
+
+                if ($value !== '') {
+                    $limits["{$kind}_{$field}"] = $field === 'reset' ? $value : (int) $value;
+                }
+            }
+        }
+
+        return $limits;
     }
 
     /**

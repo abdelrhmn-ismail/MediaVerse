@@ -50,4 +50,9 @@ class GeminiIntegration extends AiProviderIntegration
     {
         return 'Flash-Lite has the biggest free allowance. Limits per project are shown in Google AI Studio.';
     }
+
+    public function usageNote(): string
+    {
+        return 'Google does not report what is left through the API: the numbers are counted by MediaVerse. Exact figures per project: aistudio.google.com › Usage.';
+    }
 }

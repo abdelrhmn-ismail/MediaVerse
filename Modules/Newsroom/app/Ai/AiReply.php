@@ -12,6 +12,13 @@ final readonly class AiReply
         public int $completionTokens = 0,
         /** "stop" when the answer is complete, "length" when it was cut at max tokens. */
         public ?string $finishReason = null,
+        /**
+         * What the provider says is left, from its rate-limit headers (empty when it sends none):
+         * requests_limit, requests_remaining, requests_reset, tokens_limit, tokens_remaining, tokens_reset.
+         *
+         * @var array<string, int|string>
+         */
+        public array $limits = [],
     ) {
     }
 

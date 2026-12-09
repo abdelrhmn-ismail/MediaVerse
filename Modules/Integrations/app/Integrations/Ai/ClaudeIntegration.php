@@ -50,4 +50,14 @@ class ClaudeIntegration extends AiProviderIntegration
     {
         return 'For example claude-haiku-5-5. Paid per use.';
     }
+
+    public function reportedLimits(): array
+    {
+        return ['requests' => 'minute', 'tokens' => 'minute'];
+    }
+
+    public function usageNote(): string
+    {
+        return 'Anthropic reports per-minute limits with every answer. Money spent: console.anthropic.com › Usage.';
+    }
 }

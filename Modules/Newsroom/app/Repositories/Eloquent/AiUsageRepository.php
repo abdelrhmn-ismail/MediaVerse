@@ -31,11 +31,12 @@ class AiUsageRepository extends BaseRepository implements AiUsageRepositoryInter
         return (int) $this->query()->whereDate('date', today())->where('provider', $provider)->sum('requests');
     }
 
-    public function addUse(string $provider, string $model, int $tokens): void
+    public function addUse(string $provider, string $model, int $tokens, array $limits = []): void
     {
         $row = $this->row($provider, $model);
+        $extra = $limits === [] ? [] : ['provider_limits' => json_encode($limits), 'limits_checked_at' => now()];
 
-        $this->query()->whereKey($row->getKey())->incrementEach(['requests' => 1, 'tokens' => max(0, $tokens)]);
+        $this->query()->whereKey($row->getKey())->incrementEach(['requests' => 1, 'tokens' => max(0, $tokens)], $extra);
     }
 
     public function addFailure(string $provider, string $model, ?CarbonInterface $restUntil, string $error): void

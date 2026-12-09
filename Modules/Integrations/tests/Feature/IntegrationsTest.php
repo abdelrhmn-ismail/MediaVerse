@@ -123,3 +123,21 @@ it('saves a tab from the page and keeps the secret when left empty', function ()
 
     expect(integrations()->saved('ai_groq')['api_key'])->toBe('gsk_from_form_9999');
 });
+
+it('keeps what the provider says is left, next to the own count', function () {
+    Http::fake(['https://api.groq.com/*' => Http::response(
+        ['choices' => [['message' => ['content' => 'OK'], 'finish_reason' => 'stop']], 'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 2]],
+        200,
+        ['x-ratelimit-limit-requests' => '1000', 'x-ratelimit-remaining-requests' => '990', 'x-ratelimit-limit-tokens' => '8000', 'x-ratelimit-remaining-tokens' => '7900'],
+    )]);
+
+    integrations()->save('ai_groq', ['enabled' => true, 'api_key' => 'gsk_secret_1234', 'models' => ['openai/gpt-oss-20b'], 'daily_requests' => 1000]);
+    expect(integrations()->test('ai_groq')->ok)->toBeTrue();
+
+    $row = app(\Modules\Newsroom\Services\AiService::class)->status('groq')[0];
+
+    expect($row['requests'])->toBe(1)
+        ->and($row['requests_left'])->toBe(999)
+        ->and($row['provider_limits']['requests_remaining'])->toBe(990)
+        ->and($row['provider_limits']['tokens_limit'])->toBe(8000);
+});

@@ -13,6 +13,7 @@ use Modules\Integrations\Enums\IntegrationGroup;
 use Modules\Integrations\Support\Integration;
 use Modules\Integrations\Support\TestResult;
 use Modules\Newsroom\Ai\AiClientFactory;
+use Modules\Newsroom\Services\AiService;
 
 /**
  * One AI provider of the newsroom chain (config('newsroom.providers.{name}')). All of them speak
@@ -47,6 +48,23 @@ abstract class AiProviderIntegration extends Integration
     public function isFree(): bool
     {
         return true;
+    }
+
+    /**
+     * What the provider reports about what is left, with every answer: the period of its
+     * request and token limits ("day", "minute"), or [] when it reports nothing.
+     *
+     * @return array{requests?: string, tokens?: string}
+     */
+    public function reportedLimits(): array
+    {
+        return [];
+    }
+
+    /** One line under the usage table: what the provider reports and where to see the rest. */
+    public function usageNote(): string
+    {
+        return 'This provider does not report what is left through its API: the numbers above are counted by MediaVerse.';
     }
 
     /** Hint shown under the models field. */
@@ -147,6 +165,8 @@ abstract class AiProviderIntegration extends Integration
 
         // Reasoning models think before they answer, so give them room.
         $reply = $client->chat($model, [['role' => 'user', 'content' => 'Reply with the single word OK.']], 400, false);
+
+        app(AiService::class)->recordUse($this->provider(), $model, $reply);
 
         return TestResult::ok("{$model} answered \"".mb_substr(trim($reply->content), 0, 40)."\" ({$reply->tokens()} tokens).");
     }

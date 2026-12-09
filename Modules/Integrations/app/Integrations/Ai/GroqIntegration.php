@@ -50,4 +50,14 @@ class GroqIntegration extends AiProviderIntegration
     {
         return 'Free plan: about 1,000 requests and 200,000 tokens a day per model (console.groq.com › Limits). Drag to sort; press Enter after each one.';
     }
+
+    public function reportedLimits(): array
+    {
+        return ['requests' => 'day', 'tokens' => 'minute'];
+    }
+
+    public function usageNote(): string
+    {
+        return 'Groq reports with every answer how many requests are left today and how many tokens are left this minute. Full limits: console.groq.com › Settings › Limits.';
+    }
 }

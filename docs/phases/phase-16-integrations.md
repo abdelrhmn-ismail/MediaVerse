@@ -36,7 +36,7 @@ Site-specific settings (verification codes, analytics IDs, IndexNow key, ...) st
 ## Steps
 - [x] 1. `Integrations` module: table, model with encrypted cast, repository, service, `Integration` contract and registry, boot-time config loading with cache.
 - [x] 2. Overview page + shared page base (form with masked secrets, Save, Save and test, Remove saved settings, last test result; a status badge on every tab).
-- [x] 3. AI providers page (move the provider status table from the site's Newsroom settings here); `Modules/Newsroom/config/config.php` without `env()`.
+- [x] 3. AI providers page (move the provider status table from the site's Newsroom settings here); `Modules/Newsroom/config/config.php` without `env()`. Owner (Dec 9, 2026): each provider tab shows today's use and what is left: MediaVerse's own count against the free allowance (with a bar), and the provider's own figures where it reports them (Groq: requests left today and tokens this minute; OpenAI and Claude: per minute; OpenRouter: free tier or credits, from its account API; Gemini reports nothing, so only the own count).
 - [x] 4. Cloudflare R2 page + media disk choice; `config/filesystems.php` `r2` disk without `env()`.
 - [x] 5. Email page + test email.
 - [x] 6. Markets page (Twelve Data).

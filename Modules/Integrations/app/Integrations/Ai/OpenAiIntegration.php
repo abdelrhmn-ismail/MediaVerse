@@ -50,4 +50,14 @@ class OpenAiIntegration extends AiProviderIntegration
     {
         return 'For example gpt-5-mini. Paid per use.';
     }
+
+    public function reportedLimits(): array
+    {
+        return ['requests' => 'minute', 'tokens' => 'minute'];
+    }
+
+    public function usageNote(): string
+    {
+        return 'OpenAI reports per-minute limits with every answer. Money spent: platform.openai.com › Usage.';
+    }
 }

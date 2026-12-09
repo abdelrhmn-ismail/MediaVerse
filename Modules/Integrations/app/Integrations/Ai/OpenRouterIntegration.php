@@ -50,4 +50,9 @@ class OpenRouterIntegration extends AiProviderIntegration
     {
         return 'Free models end in ":free" (openrouter.ai/models?max_price=0). 50 requests a day in all, 1,000 after a one-time $10 credit.';
     }
+
+    public function usageNote(): string
+    {
+        return 'OpenRouter counts free-model requests per account (all models together). Credits used and left come from your OpenRouter account.';
+    }
 }
