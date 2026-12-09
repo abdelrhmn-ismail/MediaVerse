@@ -70,7 +70,7 @@ beforeEach(function () {
     $this->withoutVite();
     $this->site = $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance']);
     tenancy()->initialize($this->site);
-    Category::create(['name' => 'Markets', 'slug' => 'markets', 'is_active' => true]);
+    Category::firstOrCreate(['slug' => 'markets'], ['name' => 'Markets', 'is_active' => true]);
 
     config(['newsroom.telegram.token' => '123456:TEST-TOKEN']);
     $this->push = new FakePushSender();

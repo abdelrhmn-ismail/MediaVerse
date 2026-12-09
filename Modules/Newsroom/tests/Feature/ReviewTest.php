@@ -139,7 +139,7 @@ beforeEach(function () {
         }
     });
 
-    Category::create(['name' => 'Economy', 'slug' => 'economy', 'is_active' => true]);
+    Category::firstOrCreate(['slug' => 'economy'], ['name' => 'Economy', 'is_active' => true]);
 });
 
 function fakeSourcePages(): void

@@ -106,7 +106,7 @@ beforeEach(function () {
         .str_repeat('<p>The Federal Reserve held its benchmark rate at 4.25% on Wednesday, the central bank said in a statement.</p>', 5)
         .'</article></body></html>', 200, ['Content-Type' => 'text/html'])]);
 
-    Category::create(['name' => 'Economy', 'slug' => 'economy', 'is_active' => true]);
+    Category::firstOrCreate(['slug' => 'economy'], ['name' => 'Economy', 'is_active' => true]);
 });
 
 it('writes a planned story about an hour ahead and sends it for review in review mode', function () {

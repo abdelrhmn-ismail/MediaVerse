@@ -82,7 +82,7 @@ beforeEach(function () {
 
 it('researches, writes, checks and saves a draft by the desk author', function () {
     $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance'])->run(function () {
-        $category = Category::create(['name' => 'Economy', 'slug' => 'economy', 'is_active' => true]);
+        $category = Category::firstOrCreate(['slug' => 'economy'], ['name' => 'Economy', 'is_active' => true]);
 
         fakeWriterAi([
             '{"summary": "The Fed held rates.", "facts": [{"text": "Rate held at 4.25%", "source": 1}], "angle": "mortgages", "keywords": ["fed rates"]}',
@@ -114,7 +114,7 @@ it('researches, writes, checks and saves a draft by the desk author', function (
 
 it('revises once when the gate finds problems, and holds the article for a person when they stay', function () {
     $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance'])->run(function () {
-        Category::create(['name' => 'Economy', 'slug' => 'economy', 'is_active' => true]);
+        Category::firstOrCreate(['slug' => 'economy'], ['name' => 'Economy', 'is_active' => true]);
 
         fakeWriterAi([
             '{"summary": "s", "facts": [{"text": "Rate held at 4.25%", "source": 1}]}',
@@ -137,6 +137,9 @@ it('revises once when the gate finds problems, and holds the article for a perso
 });
 
 it('fails clearly when no source can be read', function () {
+    // The first matching fake answers, so the 200 pages of beforeEach are replaced, not added to.
+    Http::swap(new \Illuminate\Http\Client\Factory(app('events')));
+    Http::preventStrayRequests();
     Http::fake(['*' => Http::response('Forbidden', 403)]);
 
     $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance'])->run(function () {

@@ -268,7 +268,8 @@ The goal is to find the story early, while search interest is rising, not after 
     - **Trust pages:** Pages › "Add trust pages" creates "Editorial policy" and "How we use AI" as drafts to read and publish.
     - **Corrections:** Articles › "Add correction" puts a dated note at the top of the article and lists it on the public `/corrections` page.
     - Tests written, not run (`ControlRoomTest`).
-- [ ] 11. Tests (fake AI and fake outside APIs), docs, merge into `main`
+- [x] 11. Tests (fake AI and fake outside APIs), docs, merge into `main`
+  - Done (Dec 9, 2026): every test runs with `Http::preventStrayRequests()` (no real outside call can happen; AI, Telegram, Google, prices are faked), tests read against the code and fixed (sites of the Business niche start with default categories), scheduler fix (`newsroom:data-articles` used a method that does not exist and stopped `schedule:run`), `php artisan optimize` passes, deployment guide (schedule, where each key goes, page cache, `media:sizes`). The full suite was not run (owner's rule): run it before production. Merged into `main` together with phases 15, 16 and 18, which it is built on.
 
 ## Done when
 On the finance site:

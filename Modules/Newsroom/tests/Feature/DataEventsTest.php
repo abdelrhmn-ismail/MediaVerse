@@ -76,8 +76,8 @@ beforeEach(function () {
     config()->set('newsroom.providers.groq', ['label' => 'Groq', 'url' => 'x', 'key' => 'k', 'models' => ['big'], 'daily_requests' => 0, 'daily_tokens' => 0, 'free' => true]);
     config()->set('markets.provider', 'demo');
 
-    Category::create(['name' => 'Markets', 'slug' => 'markets', 'is_active' => true]);
-    Category::create(['name' => 'Central banks', 'slug' => 'central-banks', 'is_active' => true]);
+    Category::firstOrCreate(['slug' => 'markets'], ['name' => 'Markets', 'is_active' => true]);
+    Category::firstOrCreate(['slug' => 'central-banks'], ['name' => 'Central banks', 'is_active' => true]);
 
     $settings = app(SiteSettingsService::class);
     $settings->save(['markets' => ['enabled' => true, 'ticker' => true, 'page' => true], 'newsroom' => ['enabled' => true, 'mode' => 'auto', 'data_articles' => ['market_close']]]);

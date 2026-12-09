@@ -32,7 +32,7 @@ function controlRoomArticle(string $title, ?string $at = null): Article
 beforeEach(function () {
     $this->site = $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance']);
     tenancy()->initialize($this->site);
-    Category::create(['name' => 'Markets', 'slug' => 'markets', 'is_active' => true]);
+    Category::firstOrCreate(['slug' => 'markets'], ['name' => 'Markets', 'is_active' => true]);
 });
 
 it('pauses one site and every site', function () {

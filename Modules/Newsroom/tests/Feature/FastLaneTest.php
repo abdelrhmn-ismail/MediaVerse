@@ -94,7 +94,7 @@ beforeEach(function () {
         .str_repeat('<p>The Federal Reserve cut its benchmark rate to 4% on Wednesday, the central bank said in a statement.</p>', 5)
         .'</article></body></html>', 200, ['Content-Type' => 'text/html'])]);
 
-    Category::create(['name' => 'Economy', 'slug' => 'economy', 'is_active' => true]);
+    Category::firstOrCreate(['slug' => 'economy'], ['name' => 'Economy', 'is_active' => true]);
 });
 
 it('writes a rising story at once as a short "Developing" piece, published in full auto', function () {

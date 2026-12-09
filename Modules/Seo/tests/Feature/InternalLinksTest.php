@@ -26,7 +26,7 @@ function liveArticle(string $title, string $body = '<p>Text.</p>', ?string $at =
 beforeEach(function () {
     $this->site = $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance']);
     tenancy()->initialize($this->site);
-    Category::create(['name' => 'Markets', 'slug' => 'markets', 'is_active' => true]);
+    Category::firstOrCreate(['slug' => 'markets'], ['name' => 'Markets', 'is_active' => true]);
 });
 
 it('records links and gives a new article links from related older ones', function () {

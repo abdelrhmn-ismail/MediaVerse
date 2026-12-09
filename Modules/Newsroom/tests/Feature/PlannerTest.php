@@ -67,6 +67,10 @@ beforeEach(function () {
 
     app(SiteSettingsService::class)->save(['newsroom' => ['daily_min' => 5, 'daily_max' => 8, 'publish_from' => '07:00', 'publish_until' => '22:00']]);
 
+    // A Business site starts with its niche's default categories (Markets, Stocks, ETFs, ...): plan from these two only.
+    Category::query()->whereNotNull('parent_id')->delete();
+    Category::query()->delete();
+
     $this->markets = Category::create(['name' => 'Markets', 'slug' => 'markets', 'is_active' => true]);
     $this->stocks = Category::create(['name' => 'Stocks', 'slug' => 'stocks', 'parent_id' => $this->markets->id, 'is_active' => true]);
 });
