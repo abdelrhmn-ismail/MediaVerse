@@ -5,8 +5,8 @@ Branch `phase-13-r2-media`. Asked by the owner (Dec 7, 2026), to start after pha
 The owner created the R2 bucket `media-verse` (location Western Europe). Every file uploaded anywhere (article images, logos, favicons, author photos, media library, future videos) goes to R2 through the one upload place, `Modules\Core\Support\SiteMedia`. Nothing is uploaded around it.
 
 ## Owner actions needed first
-- [ ] A new R2 API token with **Object Read & Write** on the `media-verse` bucket. The first token can only read and list: a test upload got "Access Denied".
-- [ ] Public access for the bucket, so site visitors can load the images: a custom domain (e.g. `media.{domain}`, best for SEO and caching) or, for testing only, the public development URL (`*.r2.dev`). Its address goes in `R2_PUBLIC_URL`.
+- [x] An R2 API token with **Object Read & Write** on the `media-verse` bucket (the first token was read-only; changed Dec 9, 2026: write, read and delete checked).
+- [x] (Dec 9, 2026: the public development URL is on and set in `R2_PUBLIC_URL`; local `.env` now uses `MEDIA_DISK=r2`; a custom domain replaces it once the site's domain is chosen.) Public access for the bucket, so site visitors can load the images: a custom domain (e.g. `media.{domain}`, best for SEO and caching) or, for testing only, the public development URL (`*.r2.dev`). Its address goes in `R2_PUBLIC_URL`.
 
 ## Folder layout in the bucket
 One folder per site, and inside it one folder per kind of media:
