@@ -78,7 +78,7 @@ return [
             'content-sources' => 'Content sources',
             'market-data' => 'Market data',
             'seo' => 'SEO',
-            'channels' => 'Telegram',
+            'channels' => 'Channels',
         ],
         'description' => [
             'ai' => 'The AI that writes for the newsroom. Free providers are tried in order; when one is used up the next takes over.',
@@ -87,7 +87,7 @@ return [
             'content-sources' => 'Free photos and the feeds the newsroom reads to find the day\'s stories.',
             'market-data' => 'Prices for the markets ticker and pages.',
             'seo' => 'Google tools the sites use for search (Search Console).',
-            'channels' => 'The owner\'s Telegram bot: breaking alerts, Approve / Reject buttons for the review queue, the daily report and problem alerts.',
+            'channels' => 'The owner\'s Telegram bot (alerts, review buttons, daily report; it also posts to the sites\' Telegram channels) and the web push keys for breaking news alerts.',
         ],
     ],
     'integration_status' => [
@@ -224,6 +224,22 @@ return [
             'BlogPosting' => 'Blog post',
             'HowTo' => 'How-to guide',
             'FAQPage' => 'FAQ',
+        ],
+    ],
+    'distribution_channel' => [
+        'label' => [
+            'telegram' => 'Telegram',
+            'bluesky' => 'Bluesky',
+            'facebook' => 'Facebook',
+            'push' => 'Web push',
+        ],
+    ],
+    'distribution_post_status' => [
+        'label' => [
+            'pending' => 'Waiting',
+            'sending' => 'Sending',
+            'sent' => 'Posted',
+            'failed' => 'Failed',
         ],
     ],
 ];

@@ -1,0 +1,11 @@
+{
+    "name": "Distribution",
+    "alias": "distribution",
+    "description": "Posts new live articles to each site's Telegram channel, Bluesky account and Facebook page, and sends breaking stories as web push notifications",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Distribution\\Providers\\DistributionServiceProvider"
+    ],
+    "files": []
+}

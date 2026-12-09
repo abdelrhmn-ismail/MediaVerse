@@ -38,6 +38,8 @@ Site settings also carry `layout.footer_about` and `code.{head,body_start,body_e
 
 **Newsletter box:** `<x-theme::newsletter-box tone="dark|light" id="..." title="..." text="..." />` (base component) posts to `route('newsletter.subscribe')`. It includes the honeypot field; keep the field named `website` if a theme overrides the component. Every theme shows it in its footer.
 
+**Breaking news alerts:** `<x-theme::push-button tone="dark|light" />` (base component) prints nothing unless the site has web push on (`$pushKey`, from the Distribution module). The button stays hidden until `base/js/push.js` (imported by every theme's `js/app.js`) finds that the browser supports push; it registers `/sw.js` and calls `POST /_mv/push/subscribe` / `unsubscribe`. Every theme shows it in its footer, under the newsletter box.
+
 `$meta` (array) for `<x-theme::seo-meta :meta="$meta" />`: `title` (full, template applied), `description`, `canonical`, `image` (absolute URL or null), `type` (`website` / `article`), `robots`, `og_title`, `og_description`, `twitter_card`, `twitter_title`, `twitter_description`, `twitter_image`, `twitter_site`, `feed` (RSS URL for `<link rel="alternate">`), `schema` (JSON-LD nodes, printed as one `@graph`), and for articles `published_time`, `modified_time`, `author`, `section`, `tags`. The base `seo-meta` component prints all of it (plus the site's verification codes); themes should keep using it.
 
 ## Site endpoints (not theme views)

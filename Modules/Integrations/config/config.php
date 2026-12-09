@@ -26,5 +26,6 @@ return [
         Integrations\Markets\EventCalendarsIntegration::class,
         Integrations\Seo\SearchConsoleIntegration::class,
         Integrations\Channels\TelegramIntegration::class,
+        Integrations\Channels\WebPushIntegration::class,
     ],
 ];
