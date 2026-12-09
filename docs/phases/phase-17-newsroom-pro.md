@@ -221,7 +221,14 @@ The goal is to find the story early, while search interest is rising, not after 
     - Trial on finance (demo prices, markets switched on for the trial and back off): "Dow Jones leads gains, Bitcoin jumps as Nasdaq falls", all figures right; the check flagged the "500" of "S&P 500" (fixed: numbers in names are allowed), and the AI read USD/JPY's rise as the yen rising (fixed: pairs are described as the pair). Trial article removed. A Fed meeting 30 hours ahead got its preview planned in Central banks.
     - Not connected yet: FRED and Finnhub keys (both free), a real price provider (Twelve Data) before data articles can be published.
     - Tests written, not run (`DataEventsTest`).
-- [ ] 6. Internal links on publish, orphan report, topic and entity pages
+- [x] 6. Internal links on publish, orphan report, topic and entity pages
+  - Built (Dec 9, 2026):
+    - **Links recorded:** every saved article's links to other articles of the site are kept (`article_links`, read from the text: relative links and links to the site's own domains). `seo:internal-links` re-reads them all (weekly, Sunday 04:30, and once after deploying).
+    - **On publish:** when an article goes live (written, approved or scheduled), up to 3 older related live articles (2+ shared headline words, no link to it yet) get a "Read also" line before their disclaimer and sources, at most 3 such lines per article; the new article gets a "More on" line with its topic pages. These lines do not change an article's updated date (`dateModified`). The writer still adds 2–4 links of its own.
+    - **SEO tools › Internal links:** live articles nothing links to ("orphans"), with how many are linked, "Link to it" (adds lines in related articles, older or newer) and "Re-read all links".
+    - **Topic pages** (`/topic/{slug}`, SEO tools › Topic pages): name, matching words (whole words in headlines, or tags of that name), a short timeless intro ("Write intro with AI", the editor checks it), and an optional live price from Markets. "Suggest from coverage" adds the tags on 5+ live articles, switched off. A topic with fewer than 5 articles is `noindex` and left out of the sitemap; the others are in `sitemap-main.xml`. One shared view in the base theme (`pages/topic`), used by every site until a theme makes its own.
+    - Checked on finance: the topic page answers with its intro and `noindex` (no articles yet), it is not in the sitemap, and only the site's own article links are read. Finance has only 5 local articles, so the links were not tried on real content.
+    - Tests written, not run (`InternalLinksTest`).
 - [ ] 7. Responsive images, full-page cache, Core Web Vitals in the admin
 - [ ] 8. Distribution to social channels and web push
 - [ ] 9. Writer upgrades: eval scoring, learning from editor changes, headlines, numbers checked against live data

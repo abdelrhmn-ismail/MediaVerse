@@ -279,4 +279,52 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
     {
         return $this->query()->where('status', $status)->count();
     }
+
+    public function idsBySlugs(array $slugs): array
+    {
+        if ($slugs === []) {
+            return [];
+        }
+
+        return $this->query()->whereIn('slug', array_values(array_unique($slugs)))->pluck('id', 'slug')->map(static fn ($id): int => (int) $id)->all();
+    }
+
+    public function saveBodyQuietly(Article $article, string $body): void
+    {
+        $article->timestamps = false;
+        $article->body = $body;
+        $article->save();
+        $article->timestamps = true;
+    }
+
+    public function paginateLiveForTopic(array $terms, int $perPage): LengthAwarePaginator
+    {
+        return $this->forTopic($this->live(), $terms)->paginate($perPage);
+    }
+
+    public function countLiveForTopic(array $terms): int
+    {
+        return $this->forTopic($this->query()->live(), $terms)->count();
+    }
+
+    /**
+     * @param  list<string>  $terms
+     */
+    protected function forTopic(Builder $query, array $terms): Builder
+    {
+        $terms = array_values(array_filter(array_map('trim', $terms), static fn (string $t): bool => mb_strlen($t) >= 2));
+
+        if ($terms === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $q) use ($terms): void {
+            foreach ($terms as $term) {
+                // Whole words only ("Fed" is not "Federer"); MySQL's ICU regular expressions, case-insensitive.
+                $q->orWhereRaw('title REGEXP ?', ['\\b'.preg_quote($term).'\\b']);
+            }
+
+            $q->orWhereHas('tags', fn (Builder $t) => $t->whereIn('name', $terms));
+        });
+    }
 }

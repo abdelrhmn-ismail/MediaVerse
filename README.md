@@ -108,6 +108,7 @@ The demo command refuses to run in production.
 | `php artisan newsroom:daily-report` | Send the day's newsroom numbers to Telegram (21:00) |
 | `php artisan newsroom:data-articles [--report=market_close] [--force]` | Write the data articles that are due (market close on weekdays after 21:20 UTC, crypto daily after 13:00) |
 | `php artisan newsroom:events [--import]` | Plan event previews and news pieces (every 15 minutes); `--import` reads FRED and Finnhub first (05:20) |
+| `php artisan seo:internal-links` | Re-read the links between articles (weekly); shows how many live articles nothing links to |
 | `php artisan lang:check` | Check the admin translations (same keys in English and Arabic, no direct text in admin code) |
 
 ## Tests

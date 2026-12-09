@@ -77,6 +77,11 @@ class SitemapService
                 }
             }
 
+            // Topic pages with enough articles.
+            foreach (app(TopicService::class)->forSitemap() as $topic) {
+                $urls[] = ['url', ['loc' => url($topic->url()), 'lastmod' => $this->date($topic->updated_at), 'changefreq' => 'daily', 'priority' => '0.7']];
+            }
+
             // Index rules: author pages kept out of search results are kept out of the sitemap too.
             $authors = $this->settings->get('indexing.noindex_authors', false) ? [] : $this->authors->activeForSitemap();
 

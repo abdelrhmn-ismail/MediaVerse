@@ -91,6 +91,31 @@ class PageMetaService
             + ['schema' => $this->schema->basic(), 'feed' => url('/feed')];
     }
 
+    /**
+     * A topic hub page (/topic/{slug}).
+     *
+     * @return array<string, mixed>
+     */
+    public function topic(\Modules\Seo\Models\Topic $topic, int $page, bool $indexable): array
+    {
+        $title = $topic->name.': latest news and analysis';
+        $description = $topic->intro !== null ? Str::limit(trim(strip_tags($topic->intro)), 160) : "The latest {$topic->name} news, analysis and updates from ".tenant('name').'.';
+
+        $meta = $this->make(
+            title: $page > 1 ? "{$title} – Page {$page}" : $title,
+            description: $description,
+            canonical: url($topic->url()).($page > 1 ? "?page={$page}" : ''),
+        );
+        $meta['schema'] = $this->schema->basic();
+        $meta['feed'] = url('/feed');
+
+        if (! $indexable || ($page > 1 && $this->settings->get('indexing.noindex_paginated', false))) {
+            $meta['robots'] = $this->noindex($meta['robots']);
+        }
+
+        return $meta;
+    }
+
     /** @return array<string, mixed> */
     public function author(Author $author, int $page = 1): array
     {

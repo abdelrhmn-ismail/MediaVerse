@@ -127,4 +127,25 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     /** Live articles published between these times, oldest first (index checks). */
     public function livePublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to, int $limit): Collection;
+
+    /**
+     * Ids of the (not deleted) articles with these slugs.
+     *
+     * @param  list<string>  $slugs
+     * @return array<string, int> slug => id
+     */
+    public function idsBySlugs(array $slugs): array;
+
+    /** Saves a new body without touching updated_at (added links are not a content change). */
+    public function saveBodyQuietly(Article $article, string $body): void;
+
+    /**
+     * Live articles whose title has one of the terms as a whole word, or with a tag of that name.
+     *
+     * @param  list<string>  $terms
+     */
+    public function paginateLiveForTopic(array $terms, int $perPage): LengthAwarePaginator;
+
+    /** @param  list<string>  $terms */
+    public function countLiveForTopic(array $terms): int;
 }

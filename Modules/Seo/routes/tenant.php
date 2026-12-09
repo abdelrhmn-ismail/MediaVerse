@@ -8,6 +8,7 @@ use Modules\Seo\Http\Controllers\Front\IndexNowKeyController;
 use Modules\Seo\Http\Controllers\Front\MissingPageController;
 use Modules\Seo\Http\Controllers\Front\RobotsController;
 use Modules\Seo\Http\Controllers\Front\SitemapController;
+use Modules\Seo\Http\Controllers\Front\TopicController;
 use Modules\Sites\Http\Middleware\EnsureSiteIsAvailable;
 
 // Loaded inside the "site" middleware group (routes/tenant.php).
@@ -26,6 +27,9 @@ Route::get('/feed', [FeedController::class, 'site'])->name('seo.feed');
 Route::get('/feed/{path}', [FeedController::class, 'category'])
     ->where('path', '[a-z0-9\-]+(/[a-z0-9\-]+)?')
     ->name('seo.feed.category');
+
+// Topic hub pages.
+Route::get('/topic/{slug}', TopicController::class)->where('slug', '[a-z0-9\-]+')->name('seo.topic');
 
 // IndexNow key file.
 Route::get('/{key}.txt', IndexNowKeyController::class)->where('key', '[a-f0-9]{32}')->name('seo.indexnow.key');
