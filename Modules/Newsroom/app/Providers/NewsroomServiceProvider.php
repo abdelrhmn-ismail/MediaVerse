@@ -34,6 +34,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\DailyReportCommand::class,
         \Modules\Newsroom\Console\DataArticlesCommand::class,
         \Modules\Newsroom\Console\EventsCommand::class,
+        \Modules\Newsroom\Console\LearnStyleCommand::class,
+        \Modules\Newsroom\Console\EvalCommand::class,
     ];
 
     /**
@@ -47,6 +49,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\StoryRepository::class,
         \Modules\Newsroom\Repositories\Contracts\SourceRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\SourceRepository::class,
         \Modules\Newsroom\Repositories\Contracts\EventRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\EventRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\EvalRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\EvalRepository::class,
     ];
 
     protected function configureSchedules(Schedule $schedule): void
@@ -70,5 +73,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         // The event calendar: read the free calendars once a day, plan previews and news pieces every 15 minutes.
         $schedule->command('newsroom:events --import')->dailyAt('05:20')->withoutOverlapping(30)->runInBackground();
         $schedule->command('newsroom:events')->everyFifteenMinutes()->withoutOverlapping(20)->runInBackground();
+        // What editors keep changing in AI drafts becomes suggested style rules (Settings › Newsroom).
+        $schedule->command('newsroom:learn-style')->weeklyOn(1, '05:40')->withoutOverlapping(30)->runInBackground();
     }
 }

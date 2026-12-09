@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Newsroom\Filament\Pages;
 
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -17,6 +19,8 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Newsroom\Enums\ArticleType;
 use Modules\Newsroom\Enums\ReviewMode;
 use Modules\Newsroom\Services\NewsroomService;
+use Modules\Newsroom\Services\StyleLearningService;
+use Modules\Sites\Services\SiteSettingsService;
 use Modules\Sites\Filament\Pages\SettingsPage;
 use UnitEnum;
 use Modules\Core\Filament\Concerns\TranslatedPage;
@@ -38,6 +42,43 @@ class NewsroomSettings extends SettingsPage
     protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
     protected static ?int $navigationSort = 50;
+
+    protected function getHeaderActions(): array
+    {
+        $learning = app(StyleLearningService::class);
+
+        return [
+            Action::make('styleSuggestions')
+                ->label(fn (): string => trans_choice('newsroom.newsroom_settings.style_suggestions', count($learning->suggestions()), ['count' => count($learning->suggestions())]))
+                ->icon(Heroicon::OutlinedLightBulb)
+                ->color('warning')
+                ->visible(fn (): bool => $learning->suggestions() !== [])
+                ->modalHeading(__('newsroom.newsroom_settings.style_suggestions_heading'))
+                ->modalDescription(__('newsroom.newsroom_settings.style_suggestions_help'))
+                ->modalSubmitActionLabel(__('newsroom.newsroom_settings.add_to_style_guide'))
+                ->fillForm(fn (): array => ['rules' => $learning->suggestions()])
+                ->schema([
+                    CheckboxList::make('rules')
+                        ->hiddenLabel()
+                        ->options(fn (): array => array_combine($learning->suggestions(), $learning->suggestions())),
+                ])
+                ->extraModalFooterActions([
+                    Action::make('dismissSuggestions')
+                        ->label(__('newsroom.newsroom_settings.dismiss_suggestions'))
+                        ->color('gray')
+                        ->cancelParentActions()
+                        ->action(function () use ($learning): void {
+                            $learning->dismiss();
+                            $this->mount(app(SiteSettingsService::class));
+                        }),
+                ])
+                ->action(function (array $data) use ($learning): void {
+                    $added = $learning->apply(array_values((array) ($data['rules'] ?? [])));
+                    $this->mount(app(SiteSettingsService::class));
+                    Notification::make()->success()->title(trans_choice('newsroom.newsroom_settings.rules_added', $added, ['count' => $added]))->send();
+                }),
+        ];
+    }
 
     protected function tabs(): array
     {
@@ -103,6 +144,9 @@ class NewsroomSettings extends SettingsPage
                             ->gte("newsroom.lengths.{$type->value}.min"),
                     ]), ArticleType::cases())),
                 Section::make(__('newsroom.newsroom_settings.style'))->schema([
+                    Toggle::make('newsroom.headline_options')
+                        ->label(__('newsroom.newsroom_settings.headline_options'))
+                        ->helperText(__('newsroom.newsroom_settings.headline_options_help')),
                     Textarea::make('newsroom.style_guide')
                         ->label(__('newsroom.newsroom_settings.style_guide'))
                         ->rows(6)

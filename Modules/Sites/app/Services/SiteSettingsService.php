@@ -91,6 +91,8 @@ class SiteSettingsService
             'trust_after' => 5,
             'data_articles' => [],
             'event_feeds' => [],
+            'headline_options' => true,
+            'style_suggestions' => [],
             'lengths' => [
                 'news' => ['min' => 600, 'max' => 900],
                 'analysis' => ['min' => 1000, 'max' => 1500],

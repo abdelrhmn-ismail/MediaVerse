@@ -104,6 +104,53 @@ return [
         'finnhub_key' => null,
     ],
 
+    // The writer's eval set (newsroom:eval): fixed, timeless topics per site niche, written with the
+    // current prompts and scored; a prompt change ships only if the average does not drop.
+    'eval' => [
+        'business' => [
+            'How the Federal Reserve sets interest rates',
+            'What a stock market index measures',
+            'How inflation affects savings',
+            'What moves the price of gold',
+            'How bond yields and prices are linked',
+            'What an exchange-traded fund is',
+            'How companies report quarterly earnings',
+            'What drives the price of oil',
+            'How Bitcoin halving works',
+            'What a recession is and how it is called',
+            'How currency exchange rates are set',
+            'What a stablecoin is',
+        ],
+        'gaming' => [
+            'How game ratings like ESRB and PEGI work',
+            'What a battle pass is',
+            'How early access games work',
+            'What frame rate and resolution mean in games',
+            'How game preorders and bonuses work',
+            'What cross-play means',
+            'How esports tournaments make money',
+            'What a remaster is compared with a remake',
+            'How cloud gaming works',
+            'What a live-service game is',
+            'How game patches and updates are delivered',
+            'What indie game publishers do',
+        ],
+        'news' => [
+            'How a bill becomes law in the United States',
+            'What the United Nations Security Council does',
+            'How general elections are counted',
+            'What a heatwave is and how it is measured',
+            'How hurricanes are named',
+            'What a trade tariff is',
+            'How a census works',
+            'What the G20 is',
+            'How public health agencies track outbreaks',
+            'What a state of emergency allows',
+            'How the Supreme Court chooses its cases',
+            'What climate summits try to agree on',
+        ],
+    ],
+
     // Free, keyless sources for the day's stories (Integrations › Content sources).
     'discovery' => [
         'google_trends' => true,

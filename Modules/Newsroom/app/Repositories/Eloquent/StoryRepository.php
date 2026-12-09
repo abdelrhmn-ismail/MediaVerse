@@ -196,4 +196,24 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
             ->latest('id')
             ->first();
     }
+
+    public function editedSince(\Carbon\CarbonInterface $since, int $limit): Collection
+    {
+        return $this->query()
+            ->where('review_outcome', 'edited')
+            ->where('reviewed_at', '>=', $since)
+            ->whereNotNull('notes->edits')
+            ->latest('reviewed_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function publishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): Collection
+    {
+        return $this->query()
+            ->with('category')
+            ->whereNotNull('article_id')
+            ->whereHas('article', fn ($q) => $q->live()->whereBetween('published_at', [$from, $to]))
+            ->get();
+    }
 }

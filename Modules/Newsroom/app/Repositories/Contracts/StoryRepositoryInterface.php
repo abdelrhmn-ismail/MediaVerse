@@ -72,4 +72,14 @@ interface StoryRepositoryInterface extends RepositoryInterface
 
     /** The preview story written for an event (with its article), if any. */
     public function previewOfEvent(int $eventId): ?Story;
+
+    /** Stories an editor approved with changes since a time, newest first, with what changed. @return Collection<int, Story> */
+    public function editedSince(\Carbon\CarbonInterface $since, int $limit): Collection;
+
+    /**
+     * Live articles of the newsroom published in a period, with their category and type.
+     *
+     * @return Collection<int, Story>
+     */
+    public function publishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): Collection;
 }

@@ -11,6 +11,7 @@ use Modules\Articles\Models\Article;
 use Modules\Articles\Services\ArticleService;
 use Modules\Newsroom\Models\Story;
 use Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface;
+use Modules\Newsroom\Support\EditDiff;
 use Modules\Newsroom\Support\HtmlCleaner;
 
 /**
@@ -208,10 +209,23 @@ class ReviewService
 
     protected function record(Story $story, string $outcome, ?string $reason = null): void
     {
+        $notes = (array) $story->notes;
+
+        if ($reason !== null) {
+            $notes['rejected_because'] = Str::limit($reason, 500, '');
+        }
+
+        // What the editor changed, for the weekly style lessons (StyleLearningService).
+        $draft = $notes['draft'] ?? null;
+        $article = $story->article;
+        if ($outcome === 'edited' && is_array($draft) && $article !== null) {
+            $notes['edits'] = EditDiff::changes((string) ($draft['title'] ?? ''), (string) ($draft['body'] ?? ''), $article->title, (string) $article->body);
+        }
+
         $this->stories->update($story, [
             'review_outcome' => $outcome,
             'reviewed_at' => now(),
-            'notes' => $reason !== null ? [...(array) $story->notes, 'rejected_because' => Str::limit($reason, 500, '')] : $story->notes,
+            'notes' => $notes,
         ]);
     }
 }

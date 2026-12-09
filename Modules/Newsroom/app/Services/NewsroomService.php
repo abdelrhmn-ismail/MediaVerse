@@ -71,6 +71,12 @@ class NewsroomService
         ];
     }
 
+    /** The writer picks the best of 5 scored headlines (one small AI call per article). */
+    public function headlineOptions(): bool
+    {
+        return (bool) $this->settings->get('newsroom.headline_options', true);
+    }
+
     public function styleGuide(): string
     {
         return trim((string) $this->settings->get('newsroom.style_guide', ''));

@@ -53,6 +53,9 @@ class WriterService
 
     public const RESULT_INSTRUCTIONS = 'The scheduled event has just happened. Lead with the outcome as the notes report it, compare it with what was expected when the notes say so, then the reaction and what comes next. If the notes do not report the outcome yet, say only what is confirmed.';
 
+    /** Changes with every change to the writer's prompts; eval runs are compared per version (EvalService). */
+    public const PROMPT_VERSION = '2026-12-09.2';
+
     /** Most of the site's own articles offered to the writer as links. */
     public const RELATED_LINKS = 8;
 
@@ -72,6 +75,7 @@ class WriterService
         protected ImageService $images,
         protected ConfidenceService $confidence,
         protected TelegramService $telegram,
+        protected LiveNumbersService $liveNumbers,
     ) {
     }
 
@@ -188,6 +192,15 @@ class WriterService
             // Still blocking after the revision: saved as a draft and held for a person, with the reasons.
             $held = $review['blocking'] !== [];
 
+            // Five headlines scored against the article; the best one wins (no clickbait, only what the text says).
+            $headlines = [];
+            if (! $held && $this->newsroom->headlineOptions()) {
+                $choice = $this->bestHeadline($draft, $keywords, $story->id);
+                $draft['title'] = $choice['title'];
+                $headlines = $choice['options'];
+                $tokens += $choice['tokens'];
+            }
+
             $image = $this->images->find($draft['title'], [$draft['focus_keyword'], ...$keywords], $story->id);
             $tokens += $image['tokens'];
             $models = [...$models, ...array_filter([$image['model']])];
@@ -222,6 +235,9 @@ class WriterService
                     'models' => $models,
                     'tokens' => $tokens,
                     'skipped_links' => $research['skipped'],
+                    'headlines' => $headlines,
+                    // What the newsroom wrote, to learn from what editors change (ReviewService, StyleLearningService).
+                    'draft' => ['title' => $article->title, 'body' => $article->body],
                 ],
             ]);
 
@@ -286,7 +302,9 @@ class WriterService
             .($categoryId === null ? ', "category_id": 0' : '').'}. '
             .'body_html rules: start with <h2>Key points</h2> and a <ul> of 3-4 short points; then sections with <h2>/<h3> sub-headings and short <p> paragraphs; '
             ."Write at least {$length['min']} words: cover the background, the numbers and what it means for readers. "
-            .'Use a <table> when comparing numbers. '.(in_array($type, [ArticleType::Explainer, ArticleType::Guide], true) ? 'end with <h2>FAQ</h2> (3-4 questions as <h3> with a short answer). ' : '')
+            .'Use a <table> when comparing numbers. '
+            .(in_array($type, [ArticleType::News, ArticleType::Analysis], true) ? 'Include a short <h2>What it means for you</h2> section (practical meaning for everyday readers, from the notes only, no advice to buy or sell). ' : '')
+            .'When the notes hold quotes, use one or two of them word for word, with who said it and where. '.(in_array($type, [ArticleType::Explainer, ArticleType::Guide], true) ? 'end with <h2>FAQ</h2> (3-4 questions as <h3> with a short answer). ' : '')
             .($related !== [] ? 'Link 2 to 4 of the related site articles where they truly help the reader, as <a href="/their/path">descriptive anchor text</a> inside a sentence; never invent other site links. ' : '')
             .'Mention where facts come from in the text (for example "according to Reuters"). Do not add a sources list, a title or an h1: they are added separately. '
             .'Only these tags: h2, h3, p, ul, ol, li, strong, em, blockquote, table, thead, tbody, tr, th, td, a.';
@@ -412,9 +430,14 @@ class WriterService
      * @param  array{url: string, alt: string, caption: string, credit: string, credit_url: string}|null  $image  the Unsplash photo (hot-linked)
      * @param  array{status: ArticleStatus, published_at: \Carbon\CarbonInterface|null}|null  $filing  status and time (default: a draft)
      */
-    protected function save(array $draft, array $sources, ?int $adminUserId, ?array $image = null, ?array $filing = null, bool $developing = false): Article
+    protected function save(array $draft, array $sources, ?int $adminUserId, ?array $image = null, ?array $filing = null, bool $developing = false, bool $liveTable = true): Article
     {
         $body = $draft['body'];
+
+        // Live prices of the markets the article names (finance sites with real prices).
+        if ($liveTable) {
+            $body .= $this->liveNumbers->table($body);
+        }
 
         if (tenant()?->niche === SiteNiche::Business) {
             $body .= "\n<p><em>".e(self::DISCLAIMER).'</em></p>';
@@ -455,6 +478,51 @@ class WriterService
     }
 
     /**
+     * The AI writes 5 headlines for the finished article and scores each (accurate to the text,
+     * clear, the main keyword); the best one is used when it scores higher than the current one.
+     * Any failure keeps the current headline.
+     *
+     * @param  array<string, mixed>  $draft
+     * @param  list<string>  $keywords
+     * @return array{title: string, options: list<array{title: string, score: int}>, tokens: int}
+     */
+    protected function bestHeadline(array $draft, array $keywords, int $storyId): array
+    {
+        try {
+            $result = $this->ai->json(
+                'headline',
+                'You are a news editor. You write and score headlines: accurate to the article, clear, specific, no clickbait, no questions, no claims the text does not make.',
+                "Current headline: {$draft['title']}
+"
+                .'Main keyword: '.($draft['focus_keyword'] ?: ($keywords[0] ?? ''))."
+"
+                .'Article: '.Str::limit(QualityGateService::text($draft['body']), 3000)."
+
+"
+                .'Write 5 headlines (50 to 80 characters, normal headline capitalization with proper names capitalized, a number or strong verb where the text gives one; work the keyword in naturally, it need not come first) and score each from 1 to 10 '
+                .'(10 = fully supported by the text, clear, has the keyword; be strict, use the whole scale). Also score the current headline. '
+                .'Return JSON: {"current_score": 7, "headlines": [{"title": "...", "score": 8}]}.',
+                700,
+                ['story_id' => $storyId],
+            );
+        } catch (\Throwable) {
+            return ['title' => $draft['title'], 'options' => [], 'tokens' => 0];
+        }
+
+        $options = collect((array) ($result->data['headlines'] ?? []))
+            ->map(static fn (mixed $h): array => ['title' => Str::limit(trim(strip_tags((string) (is_array($h) ? ($h['title'] ?? '') : $h))), 120, ''), 'score' => (int) (is_array($h) ? ($h['score'] ?? 0) : 0)])
+            ->filter(static fn (array $h): bool => mb_strlen($h['title']) >= 20)
+            ->sortByDesc('score')
+            ->values()
+            ->all();
+
+        $best = $options[0] ?? null;
+        $title = $best !== null && $best['score'] > (int) ($result->data['current_score'] ?? 10) ? $best['title'] : $draft['title'];
+
+        return ['title' => $title, 'options' => array_slice($options, 0, 5), 'tokens' => $result->reply->tokens()];
+    }
+
+    /**
      * Files an article built from the site's own data (DataDeskService): a photo, then the same
      * review mode as planned stories. In "when confident" mode it goes out on its own when the
      * number check passed and editors trust its category for news (data articles have no outside
@@ -480,7 +548,7 @@ class WriterService
         }
 
         $filing = $this->filing($story, ! $held, $assessment);
-        $article = $this->save($draft, [], null, $image['image'], $filing);
+        $article = $this->save($draft, [], null, $image['image'], $filing, false, false);
         $onItsOwn = ! $held && $filing['status'] !== ArticleStatus::Pending;
 
         $this->stories->update($story, [

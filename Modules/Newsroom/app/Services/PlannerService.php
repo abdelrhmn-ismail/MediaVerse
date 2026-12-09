@@ -256,6 +256,7 @@ class PlannerService
                 ."Article types:\n{$types}\n\n"
                 .($already !== '' ? "Already in today's plan (do not repeat these events):\n{$already}\n\n" : '')
                 .($style !== '' ? "House style: {$style}\n\n" : '')
+                .(($performance = app(PerformanceService::class)->forPlanner()) !== '' ? "{$performance}\n\n" : '')
                 ."Found stories, best scored first:\n{$storyList}\n\n"
                 ."Pick at most {$slots} stories for today, most important first. Leave out stories that repeat another one or that readers of this site would not care about. "
                 .'Most articles should be news or analysis; use explainer or guide only when the story calls for background. '

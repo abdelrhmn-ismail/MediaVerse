@@ -43,6 +43,7 @@ class QualityGateService
         protected AiService $ai,
         protected ArticleRepositoryInterface $articles,
         protected SeoAnalyzer $seo,
+        protected LiveNumbersService $liveNumbers,
     ) {
     }
 
@@ -64,7 +65,8 @@ class QualityGateService
                 ...$this->duplicate($draft['title'], $exceptArticleIds),
                 ...$this->tooShort($draft['words'], $length),
             ],
-            'warnings' => [...$this->seoProblems($draft), ...$this->readability($draft['body'])],
+            // Prices that do not match the site's live Markets data (finance): fixed by the revision, or held as a warning.
+            'warnings' => [...$this->liveNumbers->check($draft['body']), ...$this->seoProblems($draft), ...$this->readability($draft['body'])],
             'models' => [$facts['model']],
             'tokens' => $facts['tokens'],
         ];
