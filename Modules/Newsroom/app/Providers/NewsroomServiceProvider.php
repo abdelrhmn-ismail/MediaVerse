@@ -33,5 +33,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
     public array $bindings = [
         \Modules\Newsroom\Repositories\Contracts\AiUsageRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\AiUsageRepository::class,
         \Modules\Newsroom\Repositories\Contracts\RunRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RunRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\StoryRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\SourceRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\SourceRepository::class,
     ];
 }

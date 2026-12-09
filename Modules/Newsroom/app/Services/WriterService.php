@@ -1,0 +1,350 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Newsroom\Services;
+
+use Illuminate\Support\Str;
+use Modules\Articles\Enums\ArticleStatus;
+use Modules\Articles\Models\Article;
+use Modules\Articles\Repositories\Contracts\CategoryRepositoryInterface;
+use Modules\Articles\Repositories\Contracts\TagRepositoryInterface;
+use Modules\Articles\Services\ArticleService;
+use Modules\Articles\Services\TagService;
+use Modules\Core\Enums\SiteNiche;
+use Modules\Newsroom\Enums\ArticleType;
+use Modules\Newsroom\Enums\StoryStatus;
+use Modules\Newsroom\Models\Story;
+use Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface;
+use Modules\Newsroom\Support\HtmlCleaner;
+use Throwable;
+
+/**
+ * Writes one article on a topic the editor gives: research → write → check → saved as a draft by
+ * the site's desk author. Each step is logged as an AI run; the story keeps the sources, the notes
+ * and what the check found.
+ */
+class WriterService
+{
+    public const DISCLAIMER = 'This article is for information only and is not financial advice. Do your own research before making any investment decision.';
+
+    public function __construct(
+        protected ResearchService $research,
+        protected AiService $ai,
+        protected NewsroomService $newsroom,
+        protected ArticleService $articles,
+        protected TagService $tagService,
+        protected TagRepositoryInterface $tags,
+        protected CategoryRepositoryInterface $categories,
+        protected StoryRepositoryInterface $stories,
+    ) {
+    }
+
+    /**
+     * @param  list<string>  $links  source links (empty: the newsroom finds recent articles itself)
+     * @return array{story: Story, article: Article|null, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
+     */
+    public function writeFromTopic(string $topic, ArticleType $type, array $links = [], ?int $categoryId = null, string $instructions = '', ?int $adminUserId = null): array
+    {
+        /** @var Story $story */
+        $story = $this->stories->create([
+            'fingerprint' => sha1('manual|'.$topic.'|'.microtime(true)),
+            'title' => Str::limit($topic, 250, ''),
+            'source_name' => 'Editor',
+            'found_at' => now(),
+            'status' => StoryStatus::Writing,
+            'type' => $type,
+            'category_id' => $categoryId,
+        ]);
+
+        $tokens = 0;
+        $models = [];
+
+        try {
+            $research = $this->research->research($topic, $links, ['story_id' => $story->id]);
+            $tokens += $research['tokens'];
+            $models = [...$models, ...$research['models']];
+
+            $draft = $this->write($topic, $type, $research, $categoryId, $instructions, $story->id);
+            $tokens += $draft['tokens'];
+            $models[] = $draft['model'];
+
+            $check = $this->check($research['notes'], $draft['body'], $draft['model'], $story->id);
+            $tokens += $check['tokens'];
+            $models[] = $check['model'];
+
+            $length = $this->newsroom->length($type);
+            $problems = [...$check['problems'], ...$this->lengthProblem($draft['words'], $length)];
+
+            // One automatic revision: the writer fixes what the check found, then it is checked again.
+            if ($problems !== []) {
+                $draft = $this->revise($draft, $problems, $research['notes'], $length, $story->id);
+                $tokens += $draft['tokens'];
+                $models[] = $draft['model'];
+
+                $check = $this->check($research['notes'], $draft['body'], $draft['model'], $story->id);
+                $tokens += $check['tokens'];
+                $models[] = $check['model'];
+                $problems = [...$check['problems'], ...$this->lengthProblem($draft['words'], $length)];
+            }
+
+            $article = $this->save($draft, $research['sources'], $adminUserId);
+
+            $this->stories->update($story, [
+                'status' => StoryStatus::Done,
+                'article_id' => $article->id,
+                'category_id' => $article->category_id,
+                'summary' => Str::limit((string) ($research['notes']['summary'] ?? ''), 1000, ''),
+                'keywords' => array_values(array_slice((array) ($research['notes']['keywords'] ?? []), 0, 10)),
+                'angle' => Str::limit((string) ($research['notes']['angle'] ?? ''), 250, ''),
+                'sources' => array_map(static fn (array $s): array => ['url' => $s['url'], 'title' => $s['title'], 'site' => $s['site']], $research['sources']),
+                'notes' => [
+                    'facts' => $research['notes']['facts'] ?? [],
+                    'problems' => $problems,
+                    'models' => $models,
+                    'tokens' => $tokens,
+                    'skipped_links' => $research['skipped'],
+                ],
+            ]);
+
+            return ['story' => $story, 'article' => $article, 'words' => $draft['words'], 'tokens' => $tokens, 'models' => $models, 'problems' => $problems, 'error' => null];
+        } catch (Throwable $e) {
+            $this->stories->update($story, ['status' => StoryStatus::Failed, 'error' => Str::limit($e->getMessage(), 1000, '')]);
+
+            return ['story' => $story, 'article' => null, 'words' => 0, 'tokens' => $tokens, 'models' => $models, 'problems' => [], 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * @param  array{sources: list<array{url: string, title: string, site: string, text: string}>, notes: array<string, mixed>}  $research
+     * @return array{title: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
+     */
+    protected function write(string $topic, ArticleType $type, array $research, ?int $categoryId, string $instructions, int $storyId): array
+    {
+        $length = $this->newsroom->length($type);
+        $site = tenant();
+        $niche = $site?->niche instanceof SiteNiche ? $site->niche->getLabel() : 'news';
+
+        $sources = '';
+        foreach ($research['sources'] as $i => $source) {
+            $sources .= '['.($i + 1)."] {$source['title']} ({$source['site']})\n";
+        }
+
+        $categories = $categoryId !== null ? '' : "\nCategories (choose the best one by id):\n".$this->categoryList();
+        $style = trim($this->newsroom->styleGuide());
+        $banned = $this->newsroom->bannedTopics();
+
+        $system = 'You are a senior writer for '.($site?->name ?? 'a news site').", an English {$niche} news site. "
+            .'You write clear, accurate, original articles for everyday readers, in American English. '
+            .'Use ONLY the facts in the notes: never invent numbers, quotes, names or events, and do not copy sentences from the sources. '
+            .'When the notes do not say something, do not guess (for example, do not add a weekday to a date unless the notes give it).'
+            .($style !== '' ? "\n\nHouse style:\n{$style}" : '')
+            .($banned !== [] ? "\n\nNever cover: ".implode(', ', $banned).'.' : '');
+
+        $user = "Topic: {$topic}\n"
+            .'Article type: '.$type->getLabel().' ('.$type->purpose().").\n"
+            ."Length: {$length['min']} to {$length['max']} words.\n"
+            .($instructions !== '' ? "Editor's instructions: {$instructions}\n" : '')
+            ."\nResearch notes:\n".json_encode($research['notes'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+            ."\n\nSources:\n{$sources}{$categories}\n\n"
+            .'Return JSON: {"title": "headline, max 90 characters, no clickbait", '
+            .'"excerpt": "1-2 sentence summary, max 200 characters", '
+            .'"body_html": "the article in HTML", '
+            .'"meta_title": "max 60 characters", "meta_description": "max 155 characters", '
+            .'"focus_keyword": "main search keyword", "tags": ["3 to 6 short tags"]'
+            .($categoryId === null ? ', "category_id": 0' : '').'}. '
+            .'body_html rules: start with <h2>Key points</h2> and a <ul> of 3-4 short points; then sections with <h2>/<h3> sub-headings and short <p> paragraphs; '
+            ."Write at least {$length['min']} words: cover the background, the numbers and what it means for readers. "
+            .'Use a <table> when comparing numbers. '.(in_array($type, [ArticleType::Explainer, ArticleType::Guide], true) ? 'end with <h2>FAQ</h2> (3-4 questions as <h3> with a short answer). ' : '')
+            .'Mention where facts come from in the text (for example "according to Reuters"). Do not add a sources list, a title or an h1: they are added separately. '
+            .'Only these tags: h2, h3, p, ul, ol, li, strong, em, blockquote, table, thead, tbody, tr, th, td, a.';
+
+        $result = $this->ai->json('write', $system, $user, $this->maxTokens($length), ['story_id' => $storyId]);
+
+        return $this->draft($result, $categoryId ?? (int) ($result->data['category_id'] ?? 0));
+    }
+
+    /**
+     * The writer fixes the problems the check found (and a too short text), from the same notes.
+     *
+     * @param  array<string, mixed>  $draft
+     * @param  list<string>  $problems
+     * @param  array<string, mixed>  $notes
+     * @param  array{min: int, max: int}  $length
+     * @return array<string, mixed>
+     */
+    protected function revise(array $draft, array $problems, array $notes, array $length, int $storyId): array
+    {
+        $result = $this->ai->json(
+            'revise',
+            'You are a senior editor. You correct an article so that every fact matches the research notes exactly. Use ONLY the facts in the notes; never invent anything.',
+            'Research notes: '.json_encode($notes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+            ."\n\nArticle title: {$draft['title']}\nArticle HTML:\n{$draft['body']}\n\n"
+            ."Problems to fix:\n- ".implode("\n- ", $problems)."\n\n"
+            ."Rewrite the article to fix every problem. Length: {$length['min']} to {$length['max']} words; if it is too short, add depth from the notes (context, numbers, what it means for readers), never filler. "
+            .'Keep the structure (Key points list, h2/h3 sections) and the same allowed tags. '
+            .'Return JSON: {"title": "...", "excerpt": "...", "body_html": "...", "meta_title": "...", "meta_description": "...", "focus_keyword": "...", "tags": ["..."]}.',
+            $this->maxTokens($length),
+            ['story_id' => $storyId],
+        );
+
+        $revised = $this->draft($result, (int) ($draft['category_id'] ?? 0));
+        $revised['tags'] = $revised['tags'] ?: $draft['tags'];
+
+        return $revised;
+    }
+
+    /** @param  array{min: int, max: int}  $length */
+    protected function maxTokens(array $length): int
+    {
+        // Room for the article (about 1.4 tokens a word, in HTML) and for reasoning models' thinking.
+        return min(12000, (int) ($length['max'] * 2.2) + 1500);
+    }
+
+    /**
+     * @param  array{min: int, max: int}  $length
+     * @return list<string>
+     */
+    protected function lengthProblem(int $words, array $length): array
+    {
+        return $words < (int) floor($length['min'] * 0.8)
+            ? ["Shorter than planned: {$words} words (target {$length['min']}–{$length['max']})."]
+            : [];
+    }
+
+    /**
+     * The article fields from an AI answer.
+     *
+     * @return array{title: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
+     */
+    protected function draft(\Modules\Newsroom\Ai\AiResult $result, int $chosen): array
+    {
+        $data = $result->data;
+        $body = HtmlCleaner::clean((string) ($data['body_html'] ?? ''));
+
+        if (HtmlCleaner::words($body) < 150 || trim((string) ($data['title'] ?? '')) === '') {
+            throw new \RuntimeException('The AI answer had no usable article ('.$result->modelKey().'). Try again.');
+        }
+
+        return [
+            'title' => Str::limit(trim(strip_tags((string) $data['title'])), 120, ''),
+            'excerpt' => Str::limit(trim(strip_tags((string) ($data['excerpt'] ?? ''))), 300, ''),
+            'body' => $body,
+            'words' => HtmlCleaner::words($body),
+            'meta_title' => Str::limit(trim(strip_tags((string) ($data['meta_title'] ?? ''))), 70, ''),
+            'meta_description' => Str::limit(trim(strip_tags((string) ($data['meta_description'] ?? ''))), 170, ''),
+            'focus_keyword' => Str::limit(trim(strip_tags((string) ($data['focus_keyword'] ?? ''))), 100, ''),
+            'tags' => array_values(array_slice(array_filter(array_map(static fn (mixed $t): string => Str::limit(trim(strip_tags((string) $t)), 40, ''), (array) ($data['tags'] ?? []))), 0, 6)),
+            'category_id' => $chosen > 0 && $this->categories->find($chosen) !== null ? $chosen : null,
+            'model' => $result->modelKey(),
+            'tokens' => $result->reply->tokens(),
+        ];
+    }
+
+    /**
+     * A second model compares every claim of the article with the notes.
+     *
+     * @param  array<string, mixed>  $notes
+     * @return array{problems: list<string>, model: string, tokens: int}
+     */
+    protected function check(array $notes, string $body, string $writer, int $storyId): array
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags(str_replace(['</p>', '</li>', '</h2>', '</h3>'], "\n", $body))));
+
+        $result = $this->ai->json(
+            'check',
+            'You are a strict fact checker. You compare an article with the research notes it must be based on.',
+            'Research notes: '.json_encode($notes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n\nArticle:\n{$text}\n\n"
+            .'List every claim, number, date, name or quote in the article that is not supported by the notes, or contradicts them. '
+            .'Ignore general background knowledge that is common and harmless. '
+            .'Return JSON: {"passed": true or false, "problems": ["short description of each problem"]}.',
+            1500,
+            ['story_id' => $storyId],
+            [$writer],
+        );
+
+        $problems = array_values(array_filter(array_map(static fn (mixed $p): string => Str::limit(trim((string) $p), 300, ''), (array) ($result->data['problems'] ?? []))));
+
+        return ['problems' => $problems, 'model' => $result->modelKey(), 'tokens' => $result->reply->tokens()];
+    }
+
+    /**
+     * @param  array<string, mixed>  $draft
+     * @param  list<array{url: string, title: string, site: string, text: string}>  $sources
+     */
+    protected function save(array $draft, array $sources, ?int $adminUserId): Article
+    {
+        $body = $draft['body'];
+
+        if (tenant()?->niche === SiteNiche::Business) {
+            $body .= "\n<p><em>".e(self::DISCLAIMER).'</em></p>';
+        }
+
+        $body .= "\n<h2>Sources</h2>\n<ul>";
+        foreach ($sources as $source) {
+            $label = $source['title'] !== '' ? $source['title'].' — '.$source['site'] : $source['site'];
+            $body .= "\n<li><a href=\"".e($source['url']).'" rel="nofollow noopener" target="_blank">'.e($label).'</a></li>';
+        }
+        $body .= "\n</ul>";
+
+        return $this->articles->create([
+            'title' => $draft['title'],
+            'excerpt' => $draft['excerpt'],
+            'body' => $body,
+            'status' => ArticleStatus::Draft,
+            'category_id' => $draft['category_id'] ?? $this->categories->allActive()->first()?->id,
+            'author_id' => $this->newsroom->deskAuthor()->id,
+            'allow_comments' => true,
+            'tags' => $this->tagIds($draft['tags']),
+            'seo' => [
+                'meta_title' => $draft['meta_title'],
+                'meta_description' => $draft['meta_description'],
+                'focus_keyword' => $draft['focus_keyword'],
+            ],
+        ], $adminUserId);
+    }
+
+    /**
+     * Ids of the tags with these names, creating the missing ones.
+     *
+     * @param  list<string>  $names
+     * @return list<int>
+     */
+    protected function tagIds(array $names): array
+    {
+        $ids = [];
+
+        foreach ($names as $name) {
+            $slug = Str::slug($name);
+
+            if ($slug === '') {
+                continue;
+            }
+
+            $ids[] = ($this->tags->findBySlug($slug) ?? $this->tagService->create(['name' => $name, 'slug' => $slug]))->id;
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /** @return array<int, string> active categories for a select: id => "Parent › Child" */
+    public function categoryOptions(): array
+    {
+        return $this->categories->allActive()
+            ->mapWithKeys(static fn ($category): array => [$category->id => $category->fullName()])
+            ->all();
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Collection<int, Story> */
+    public function recent(int $limit = 10): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->stories->latest($limit);
+    }
+
+    protected function categoryList(): string
+    {
+        return $this->categories->allActive()
+            ->map(static fn ($category): string => $category->id.': '.$category->fullName())
+            ->implode("\n");
+    }
+}
