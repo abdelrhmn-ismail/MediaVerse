@@ -19,7 +19,7 @@ Arabic version: [README.ar.md](README.ar.md).
 | Content sources | Trend sources | Google Trends, GDELT, Wikipedia (no keys) | ✅ Working (GDELT sometimes busy) |
 | Market data | Market prices | Ticker, /markets, data articles | 🟡 Demo prices: needs Twelve Data |
 | Market data | Event calendars: FRED | US economic report dates | ✅ Connected |
-| Market data | Event calendars: Finnhub | Company earnings dates | ⚪ Not set |
+| Market data | Event calendars: Finnhub | Company earnings dates | ✅ Connected |
 | SEO | Search Console | Clicks, searches, index status | ⚪ Not set (needs real domains) |
 | SEO | Core Web Vitals (Google API key) | Real visitors' speed, PageSpeed tests | ⚪ Not set |
 | Channels | Telegram bot | Alerts, Approve/Reject buttons, channel posts | ⚪ Not set |
@@ -85,16 +85,17 @@ Arabic version: [README.ar.md](README.ar.md).
 5. Admin → **Integrations → Market data → Event calendars** → FRED field → **Save and test**. Result: Connected ("FRED: 5 reports in the next 30 days").
 **Per site:** site dashboard → **Settings → Newsroom** → event feeds: tick FRED (not ticked on any site yet).
 
----
-
-# Waiting
-
 ## Finnhub (Market data → Event calendars)
 **Used for:** company earnings dates (previews and results articles for big stocks).
 1. https://finnhub.io → **Get free API key** → register (email or Google) and confirm the email.
 2. The **Dashboard** shows the API key: copy it.
 3. Admin → **Integrations → Market data → Event calendars** → Finnhub field → **Save and test**.
 4. Per site: Settings → Newsroom → event feeds: tick Finnhub.
+**Done (Dec 10, 2026):** key from the Dashboard, saved and tested: Connected ("Finnhub: 3 earnings dates"). Not ticked on any site yet (step 4).
+
+---
+
+# Waiting
 
 ## Twelve Data (Market data → Prices)
 **Used for:** real prices instead of the "Demo prices" (ticker, /markets, data articles, price checks in AI articles). Data articles stay drafts while prices are demo.
