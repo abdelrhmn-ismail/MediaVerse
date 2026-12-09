@@ -29,6 +29,8 @@ class Story extends Model
         'found_at' => 'datetime',
         'last_seen_at' => 'datetime',
         'rising_at' => 'datetime',
+        'review_reasons' => 'array',
+        'reviewed_at' => 'datetime',
         'source_published_at' => 'datetime',
     ];
 

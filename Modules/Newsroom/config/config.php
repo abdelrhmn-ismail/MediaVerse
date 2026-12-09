@@ -85,6 +85,13 @@ return [
     // Seconds to wait for one AI answer (long articles take a while on free plans).
     'timeout' => 180,
 
+    // Telegram bot for the owner (Integrations › Telegram): alerts, review buttons, daily report.
+    'telegram' => [
+        'token' => null,
+        'chat_id' => null,
+        'alerts' => ['breaking', 'review', 'daily', 'problems'],
+    ],
+
     // Free photos for articles (Integrations › Content sources).
     'unsplash' => [
         'access_key' => null,

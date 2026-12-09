@@ -274,4 +274,9 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
             ->where('sitemap_exclude', true)
             ->orWhere('robots_index', false));
     }
+
+    public function countWithStatus(\Modules\Articles\Enums\ArticleStatus $status): int
+    {
+        return $this->query()->where('status', $status)->count();
+    }
 }

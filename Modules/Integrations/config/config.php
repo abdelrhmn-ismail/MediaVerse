@@ -24,5 +24,6 @@ return [
         Integrations\Content\TrendSourcesIntegration::class,
         Integrations\Markets\TwelveDataIntegration::class,
         Integrations\Seo\SearchConsoleIntegration::class,
+        Integrations\Channels\TelegramIntegration::class,
     ],
 ];

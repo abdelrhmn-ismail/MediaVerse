@@ -82,6 +82,18 @@ class NewsroomService
         return array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', (string) $this->settings->get('newsroom.banned_topics', '')) ?: [])));
     }
 
+    /** @return list<string> topics that never publish on their own (auto-publish by confidence) */
+    public function sensitiveTopics(): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', mb_strtolower((string) $this->settings->get('newsroom.sensitive_topics', ''))) ?: [])));
+    }
+
+    /** Approvals without changes a category and article type need before it publishes on its own. */
+    public function trustAfter(): int
+    {
+        return max(1, min(20, (int) $this->settings->get('newsroom.trust_after', 5)));
+    }
+
     public function region(): string
     {
         return strtoupper((string) $this->settings->get('newsroom.region', 'US')) ?: 'US';

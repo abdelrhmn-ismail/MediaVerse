@@ -55,4 +55,18 @@ interface StoryRepositoryInterface extends RepositoryInterface
     public function developingSince(\Carbon\CarbonInterface $before, string $lane): Collection;
 
     public function findByArticle(int $articleId): ?Story;
+
+    /**
+     * Review outcomes of the last stories of that category and type that went through review
+     * ("approved", "edited", "rejected"), newest first.
+     *
+     * @return list<string>
+     */
+    public function reviewOutcomes(?int $categoryId, string $type, int $limit): array;
+
+    /** @return Collection<int, Story> written stories whose review outcome is not known yet, with the article (also when trashed) */
+    public function awaitingOutcome(int $limit): Collection;
+
+    /** @return array<string, int> stories planned on that day per status, plus "auto" (published on their own) */
+    public function countsOn(\Carbon\CarbonInterface $day): array;
 }

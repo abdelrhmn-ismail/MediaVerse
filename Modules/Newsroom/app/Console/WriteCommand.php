@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use Illuminate\Console\Command;
 use Modules\Newsroom\Services\DeskService;
 use Modules\Newsroom\Services\NewsroomService;
+use Modules\Newsroom\Services\ReviewService;
 
 /**
  * php artisan newsroom:write [--site=finance] [--limit=2]
@@ -30,6 +31,9 @@ class WriteCommand extends Command
             if ($only === [] && ! app(NewsroomService::class)->isEnabled()) {
                 return;
             }
+
+            // Articles approved, changed or rejected outside the review queue count for trust too.
+            app(ReviewService::class)->recordOutcomes();
 
             $r = app(DeskService::class)->writeDue($limit);
 

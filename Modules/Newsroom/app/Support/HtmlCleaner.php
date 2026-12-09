@@ -21,6 +21,8 @@ final class HtmlCleaner
         // The page title is the only h1; deeper headings become h3.
         $html = (string) preg_replace(['/<(\/?)h1\b/i', '/<(\/?)h[4-6]\b/i', '/<(\/?)b\b/i', '/<(\/?)i\b/i'], ['<$1h2', '<$1h3', '<$1strong', '<$1em'], $html);
         $html = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', $html);
+        // Note markers the writer sometimes leaves: "(source 2)", "(sources 1 and 3)", "[1]", "[1, 2]".
+        $html = (string) preg_replace(['/\s*\((?:source|sources)\s+\d+(?:\s*(?:,|and|&)\s*\d+)*\)/i', '/\s*\[\d{1,2}(?:\s*,\s*\d{1,2})*\]/'], '', $html);
         $html = strip_tags($html, array_map(static fn (string $tag): string => "<{$tag}>", self::TAGS));
 
         $plain = implode('|', array_diff(self::TAGS, ['a']));

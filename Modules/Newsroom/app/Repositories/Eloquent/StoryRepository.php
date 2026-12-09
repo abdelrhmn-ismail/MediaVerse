@@ -151,4 +151,39 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
     {
         return $this->query()->where('article_id', $articleId)->latest('id')->first();
     }
+
+    public function reviewOutcomes(?int $categoryId, string $type, int $limit): array
+    {
+        return $this->query()
+            ->where('category_id', $categoryId)
+            ->where('type', $type)
+            ->whereIn('review_outcome', ['approved', 'edited', 'rejected'])
+            ->latest('reviewed_at')
+            ->limit($limit)
+            ->pluck('review_outcome')
+            ->all();
+    }
+
+    public function awaitingOutcome(int $limit): Collection
+    {
+        return $this->query()
+            ->whereNotNull('written_hash')
+            ->whereNull('review_outcome')
+            ->whereNotNull('article_id')
+            ->with(['article' => fn ($q) => $q->withTrashed()])
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function countsOn(\Carbon\CarbonInterface $day): array
+    {
+        $base = $this->query()->whereDate('plan_date', $day->toDateString());
+        $counts = (clone $base)->selectRaw('status, COUNT(*) total')->groupBy('status')->pluck('total', 'status')
+            ->mapWithKeys(fn ($total, $status): array => [$status instanceof \BackedEnum ? $status->value : (string) $status => (int) $total])
+            ->all();
+        $counts['auto'] = (clone $base)->where('review_outcome', 'auto')->count();
+
+        return $counts;
+    }
 }

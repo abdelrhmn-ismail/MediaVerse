@@ -28,6 +28,8 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     public function countPublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): int;
 
+    public function countWithStatus(\Modules\Articles\Enums\ArticleStatus $status): int;
+
     public function forceDelete(Article $article): void;
 
     // Public site (live articles only, with category, parent category and author loaded)

@@ -78,6 +78,7 @@ return [
             'content-sources' => 'Content sources',
             'market-data' => 'Market data',
             'seo' => 'SEO',
+            'channels' => 'Telegram',
         ],
         'description' => [
             'ai' => 'The AI that writes for the newsroom. Free providers are tried in order; when one is used up the next takes over.',
@@ -86,6 +87,7 @@ return [
             'content-sources' => 'Free photos and the feeds the newsroom reads to find the day\'s stories.',
             'market-data' => 'Prices for the markets ticker and pages.',
             'seo' => 'Google tools the sites use for search (Search Console).',
+            'channels' => 'The owner\'s Telegram bot: breaking alerts, Approve / Reject buttons for the review queue, the daily report and problem alerts.',
         ],
     ],
     'integration_status' => [
@@ -136,6 +138,7 @@ return [
     'review_mode' => [
         'label' => [
             'review' => 'Review first (an editor publishes)',
+            'confidence' => 'Publish on its own when confident (the rest waits for review)',
             'auto' => 'Publish automatically',
         ],
     ],

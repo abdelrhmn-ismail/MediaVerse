@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Newsroom\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Modules\Articles\Enums\ArticleStatus;
 use Modules\Articles\Models\Article;
@@ -57,6 +58,8 @@ class WriterService
         protected ArticleRepositoryInterface $articleRepository,
         protected QualityGateService $gate,
         protected ImageService $images,
+        protected ConfidenceService $confidence,
+        protected TelegramService $telegram,
     ) {
     }
 
@@ -153,11 +156,21 @@ class WriterService
             $warnings = [...$review['warnings'], ...array_filter([$image['reason']])];
             $problems = [...$review['blocking'], ...$warnings];
 
-            $article = $this->save($draft, $research['sources'], $adminUserId, $image['image'], $this->filing($story, $planned && ! $held), $fast);
+            // How sure we are that it can go out without a person (shown in the review queue; decides in "when confident" mode).
+            $assessment = $held ? null : $this->confidence->assess($review, $research['sources'], $draft['category_id'] ?? $categoryId, $type, $draft['title'], $keywords);
+            $filing = $this->filing($story, $planned && ! $held, $assessment);
+            $article = $this->save($draft, $research['sources'], $adminUserId, $image['image'], $filing, $fast);
+            $onItsOwn = $planned && ! $held && $filing['status'] !== ArticleStatus::Pending;
 
             $this->stories->update($story, [
                 'status' => $held ? StoryStatus::Held : StoryStatus::Done,
                 'error' => $held ? Str::limit(implode(' ', $review['blocking']), 1000, '') : null,
+                'confidence' => $assessment['score'] ?? null,
+                'review_reasons' => $assessment['reasons'] ?? null,
+                // Only articles filed by the review mode teach trust (ReviewService).
+                'written_hash' => $planned && ! $held ? ReviewService::hash($article) : null,
+                'review_outcome' => $onItsOwn ? 'auto' : null,
+                'reviewed_at' => $onItsOwn ? now() : null,
                 'article_id' => $article->id,
                 'category_id' => $article->category_id,
                 'summary' => Str::limit((string) ($research['notes']['summary'] ?? ''), 1000, ''),
@@ -174,8 +187,16 @@ class WriterService
                 ],
             ]);
 
+            if ($fast) {
+                $this->telegram->breaking($article);
+            } elseif ($article->status === ArticleStatus::Pending) {
+                $this->telegram->reviewRequest($article, $assessment['reasons'] ?? []);
+            }
+
             return ['story' => $story, 'article' => $article, 'held' => $held, 'words' => $draft['words'], 'tokens' => $tokens, 'models' => $models, 'problems' => $problems, 'error' => null];
         } catch (Throwable $e) {
+            $this->alert($e);
+
             // No AI answered (allowance used up, every model resting): a planned story waits for the next run.
             $status = $planned && $e instanceof NoAiAvailableException ? StoryStatus::Planned : StoryStatus::Failed;
             $this->stories->update($story, ['status' => $status, 'error' => Str::limit($e->getMessage(), 1000, '')]);
@@ -395,24 +416,48 @@ class WriterService
 
     /**
      * Where a written article goes. A planned story that passed the gate follows the site's review
-     * mode: "Pending review" for an editor, or (full auto) published at its planned time (scheduled
-     * when that is still ahead). Everything else (held, Story ideas, Write with AI) is a draft.
+     * mode: "Pending review" for an editor, or (full auto, or "when confident" and ConfidenceService
+     * agrees) published at its planned time (scheduled when that is still ahead). Everything else
+     * (held, Story ideas, Write with AI) is a draft.
+     *
+     * @param  array{publish: bool}|null  $assessment
      *
      * @return array{status: ArticleStatus, published_at: \Carbon\CarbonInterface|null}
      */
-    protected function filing(Story $story, bool $followsMode): array
+    protected function filing(Story $story, bool $followsMode, ?array $assessment = null): array
     {
         if (! $followsMode) {
             return ['status' => ArticleStatus::Draft, 'published_at' => null];
         }
 
-        if ($this->newsroom->mode() === ReviewMode::Review) {
+        $mode = $this->newsroom->mode();
+
+        if ($mode === ReviewMode::Review || ($mode === ReviewMode::Confidence && ! ($assessment['publish'] ?? false))) {
             return ['status' => ArticleStatus::Pending, 'published_at' => null];
         }
 
         $at = $story->publish_at;
 
         return ['status' => ArticleStatus::Published, 'published_at' => $at !== null && $at->isFuture() ? $at : now()];
+    }
+
+    /** Tells the owner on Telegram when no AI can write, or when writing fails again and again. */
+    protected function alert(Throwable $e): void
+    {
+        $site = (string) (tenant('name') ?? 'a site');
+
+        if ($e instanceof NoAiAvailableException) {
+            $this->telegram->problem('ai', "No AI model can write right now ({$site}): the free allowance is used up or every model is resting. Planned stories wait for the next run.");
+
+            return;
+        }
+
+        $key = 'newsroom-failures:'.tenant('id');
+        Cache::add($key, 0, now()->addHour());
+
+        if ((int) Cache::increment($key) >= 3) {
+            $this->telegram->problem('failing:'.tenant('id'), "Writing keeps failing on {$site}: ".Str::limit($e->getMessage(), 200));
+        }
     }
 
     /**

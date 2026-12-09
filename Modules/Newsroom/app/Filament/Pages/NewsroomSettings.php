@@ -112,6 +112,18 @@ class NewsroomSettings extends SettingsPage
                         ->rows(3)
                         ->helperText(__('newsroom.newsroom_settings.one_per_line_comma_separated')),
                 ]),
+                Section::make(__('newsroom.newsroom_settings.confidence'))
+                    ->description(__('newsroom.newsroom_settings.confidence_help'))
+                    ->schema([
+                    Textarea::make('newsroom.sensitive_topics')
+                        ->label(__('newsroom.newsroom_settings.sensitive_topics'))
+                        ->rows(3)
+                        ->helperText(__('newsroom.newsroom_settings.sensitive_topics_help')),
+                    TextInput::make('newsroom.trust_after')
+                        ->label(__('newsroom.newsroom_settings.trust_after'))
+                        ->integer()->minValue(1)->maxValue(20)->required()
+                        ->helperText(__('newsroom.newsroom_settings.trust_after_help')),
+                ]),
             ]),
 
             Tab::make('AI providers')->label(__('newsroom.newsroom_settings.ai_providers'))->icon(Heroicon::OutlinedCpuChip)->schema([

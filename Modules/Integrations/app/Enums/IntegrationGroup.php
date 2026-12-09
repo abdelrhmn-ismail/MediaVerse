@@ -24,6 +24,7 @@ enum IntegrationGroup: string implements HasLabel
     case ContentSources = 'content-sources';
     case MarketData = 'market-data';
     case Seo = 'seo';
+    case Channels = 'channels';
 
     public function description(): string
     {
@@ -39,6 +40,7 @@ enum IntegrationGroup: string implements HasLabel
             self::ContentSources => Heroicon::OutlinedPhoto,
             self::MarketData => Heroicon::OutlinedChartBar,
             self::Seo => Heroicon::OutlinedMagnifyingGlass,
+            self::Channels => Heroicon::OutlinedPaperAirplane,
         };
     }
 }

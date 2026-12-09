@@ -378,7 +378,7 @@ return [
         'article' => 'Article',
         'none' => 'Nothing here yet.',
         'decaying' => 'Losing clicks',
-        'decaying_help' => 'Articles with far fewer clicks than in the 28 days before. Update them or add a follow-up.',
+        'decaying_help' => 'Articles with 40% fewer clicks or more in the last 14 days than in the 14 days before. Update them or add a follow-up.',
         'clicks_before' => 'Clicks before',
         'clicks_now' => 'Clicks now',
         'not_indexed' => 'Not indexed',

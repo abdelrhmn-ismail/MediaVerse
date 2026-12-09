@@ -30,6 +30,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\WriteCommand::class,
         \Modules\Newsroom\Console\FollowUpCommand::class,
         \Modules\Newsroom\Console\FastLaneCommand::class,
+        \Modules\Newsroom\Console\TelegramCommand::class,
+        \Modules\Newsroom\Console\DailyReportCommand::class,
     ];
 
     /**
@@ -57,5 +59,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         $schedule->command('newsroom:follow-up')->hourlyAt(15)->withoutOverlapping(30)->runInBackground();
         // Rising stories are written at once and "Developing" articles keep growing; never waits behind the plan.
         $schedule->command('newsroom:fast-lane')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
+        // Approve / Reject pressed on Telegram (does nothing until the bot is set up).
+        $schedule->command('newsroom:telegram')->everyMinute()->withoutOverlapping(5)->runInBackground();
+        $schedule->command('newsroom:daily-report')->dailyAt('21:00')->withoutOverlapping(30);
     }
 }
