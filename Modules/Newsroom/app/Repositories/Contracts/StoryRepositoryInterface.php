@@ -69,4 +69,7 @@ interface StoryRepositoryInterface extends RepositoryInterface
 
     /** @return array<string, int> stories planned on that day per status, plus "auto" (published on their own) */
     public function countsOn(\Carbon\CarbonInterface $day): array;
+
+    /** The preview story written for an event (with its article), if any. */
+    public function previewOfEvent(int $eventId): ?Story;
 }

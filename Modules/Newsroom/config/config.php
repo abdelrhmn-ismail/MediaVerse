@@ -98,6 +98,12 @@ return [
         'app_name' => 'mediaverse',
     ],
 
+    // Free event calendars (Integrations › Market data › Event calendars); each site switches them on in Settings › Newsroom.
+    'events' => [
+        'fred_key' => null,
+        'finnhub_key' => null,
+    ],
+
     // Free, keyless sources for the day's stories (Integrations › Content sources).
     'discovery' => [
         'google_trends' => true,

@@ -41,6 +41,18 @@ class WriterService
 
     public const FAST_INSTRUCTIONS = 'This is breaking news: write a short, fast news piece. Lead with what happened, then what is confirmed and who says so, then what is not known yet. No speculation, no background padding.';
 
+    /** Stories of the event calendar (EventService): a preview before the event, a news piece on the day. */
+    public const PREVIEW_LANE = 'preview';
+
+    public const RESULT_LANE = 'result';
+
+    /** Articles built from the site's own data (DataDeskService). */
+    public const DATA_LANE = 'data';
+
+    public const PREVIEW_INSTRUCTIONS = 'This is a preview of a scheduled event that has not happened yet. Explain what the event is, when it is, what is expected (only forecasts the notes give, with who made them), why it matters for readers and what to watch. Never write as if the result is known.';
+
+    public const RESULT_INSTRUCTIONS = 'The scheduled event has just happened. Lead with the outcome as the notes report it, compare it with what was expected when the notes say so, then the reaction and what comes next. If the notes do not report the outcome yet, say only what is confirmed.';
+
     /** Most of the site's own articles offered to the writer as links. */
     public const RELATED_LINKS = 8;
 
@@ -102,7 +114,31 @@ class WriterService
 
         $this->stories->update($story, ['status' => StoryStatus::Writing, 'type' => $type, 'error' => null]);
 
-        return $this->run($story, $topic, $type, array_slice($links, 0, 8), $story->category_id, $fast ? self::FAST_INSTRUCTIONS : '', $adminUserId, true, $keywords, $planned, $fast);
+        $instructions = match ($story->lane) {
+            self::FAST_LANE => self::FAST_INSTRUCTIONS,
+            self::PREVIEW_LANE => self::PREVIEW_INSTRUCTIONS,
+            self::RESULT_LANE => self::RESULT_INSTRUCTIONS,
+            default => '',
+        };
+
+        return $this->run($story, $topic, $type, array_slice($links, 0, 8), $story->category_id, $instructions, $adminUserId, true, $keywords, $planned, $fast, $this->previewLink($story));
+    }
+
+    /**
+     * The event's preview article, for the news piece on the day to link to (when it is live).
+     *
+     * @return list<array{title: string, path: string}>
+     */
+    protected function previewLink(Story $story): array
+    {
+        if ($story->lane !== self::RESULT_LANE || $story->event_id === null) {
+            return [];
+        }
+
+        $preview = $this->stories->previewOfEvent((int) $story->event_id);
+        $article = $preview?->article;
+
+        return $article !== null && $article->isLive() ? [['title' => $article->title, 'path' => $article->url()]] : [];
     }
 
     /**
@@ -111,9 +147,10 @@ class WriterService
      * @param  list<string>  $links
      * @param  list<string>  $keywords  the plan's keywords
      * @param  bool  $planned  a story of the day's plan: it goes back to the plan when no AI answers, and is filed by the review mode
+     * @param  list<array{title: string, path: string}>  $mustLink  site articles always offered as links (the event's preview)
      * @return array{story: Story, article: Article|null, held: bool, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
      */
-    protected function run(Story $story, string $topic, ArticleType $type, array $links, ?int $categoryId, string $instructions, ?int $adminUserId, bool $searchMore, array $keywords, bool $planned = false, bool $fast = false): array
+    protected function run(Story $story, string $topic, ArticleType $type, array $links, ?int $categoryId, string $instructions, ?int $adminUserId, bool $searchMore, array $keywords, bool $planned = false, bool $fast = false, array $mustLink = []): array
     {
         $tokens = 0;
         $models = [];
@@ -125,6 +162,7 @@ class WriterService
 
             $keywords = array_values(array_unique([...$keywords, ...array_map('strval', (array) ($research['notes']['keywords'] ?? []))]));
             $related = $this->relatedArticles($topic, $keywords);
+            $related = array_values(array_slice(array_merge($mustLink, array_filter($related, static fn (array $r): bool => ! in_array($r['path'], array_column($mustLink, 'path'), true))), 0, self::RELATED_LINKS));
 
             $length = $fast ? self::FAST_LENGTH : $this->newsroom->length($type);
             $draft = $this->write($topic, $type, $research, $categoryId, $instructions, $story->id, $keywords, $related, $length);
@@ -382,12 +420,14 @@ class WriterService
             $body .= "\n<p><em>".e(self::DISCLAIMER).'</em></p>';
         }
 
-        $body .= "\n<h2>Sources</h2>\n<ul>";
-        foreach ($sources as $source) {
-            $label = $source['title'] !== '' ? $source['title'].' — '.$source['site'] : $source['site'];
-            $body .= "\n<li><a href=\"".e($source['url']).'" rel="nofollow noopener" target="_blank">'.e($label).'</a></li>';
+        if ($sources !== []) {
+            $body .= "\n<h2>Sources</h2>\n<ul>";
+            foreach ($sources as $source) {
+                $label = $source['title'] !== '' ? $source['title'].' — '.$source['site'] : $source['site'];
+                $body .= "\n<li><a href=\"".e($source['url']).'" rel="nofollow noopener" target="_blank">'.e($label).'</a></li>';
+            }
+            $body .= "\n</ul>";
         }
-        $body .= "\n</ul>";
 
         return $this->articles->create([
             'title' => $draft['title'],
@@ -412,6 +452,56 @@ class WriterService
                 'focus_keyword' => $draft['focus_keyword'],
             ],
         ], $adminUserId);
+    }
+
+    /**
+     * Files an article built from the site's own data (DataDeskService): a photo, then the same
+     * review mode as planned stories. In "when confident" mode it goes out on its own when the
+     * number check passed and editors trust its category for news (data articles have no outside
+     * sources, so the source rule does not apply).
+     *
+     * @param  array{title: string, slug: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null}  $draft
+     * @param  list<string>  $problems  numbers the check could not find in the data (held as a draft when not empty)
+     * @param  array<string, mixed>  $notes
+     */
+    public function fileData(Story $story, array $draft, array $problems, array $notes, int $tokens, array $models): Article
+    {
+        $held = $problems !== [];
+        $image = $this->images->find($draft['title'], [$draft['focus_keyword'], ...$draft['tags']], $story->id);
+        $tokens += $image['tokens'];
+        $models = [...$models, ...array_filter([$image['model']])];
+
+        $assessment = null;
+
+        if (! $held) {
+            $trust = $this->confidence->trust($draft['category_id'], ArticleType::News);
+            $reasons = $trust['trusted'] ? [] : ["Data articles in this category have not earned trust yet ({$trust['clean']} of {$trust['needed']} approved without changes)."];
+            $assessment = ['publish' => $trust['trusted'], 'score' => $trust['trusted'] ? 100 : 75, 'reasons' => $reasons];
+        }
+
+        $filing = $this->filing($story, ! $held, $assessment);
+        $article = $this->save($draft, [], null, $image['image'], $filing);
+        $onItsOwn = ! $held && $filing['status'] !== ArticleStatus::Pending;
+
+        $this->stories->update($story, [
+            'status' => $held ? StoryStatus::Held : StoryStatus::Done,
+            'error' => $held ? Str::limit(implode(' ', $problems), 1000, '') : null,
+            'confidence' => $assessment['score'] ?? null,
+            'review_reasons' => $assessment['reasons'] ?? null,
+            'written_hash' => $held ? null : ReviewService::hash($article),
+            'review_outcome' => $onItsOwn ? 'auto' : null,
+            'reviewed_at' => $onItsOwn ? now() : null,
+            'article_id' => $article->id,
+            'category_id' => $article->category_id,
+            'keywords' => array_slice([$draft['focus_keyword'], ...$draft['tags']], 0, 10),
+            'notes' => [...$notes, 'problems' => $problems, 'warnings' => array_values(array_filter([$image['reason']])), 'models' => $models, 'tokens' => $tokens],
+        ]);
+
+        if ($article->status === ArticleStatus::Pending) {
+            $this->telegram->reviewRequest($article, $assessment['reasons'] ?? []);
+        }
+
+        return $article;
     }
 
     /**

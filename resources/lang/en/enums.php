@@ -135,6 +135,15 @@ return [
             'guide' => 'a how-to or evergreen reference',
         ],
     ],
+    'event_kind' => [
+        'label' => [
+            'economic' => 'Economic report',
+            'central_bank' => 'Central bank',
+            'earnings' => 'Earnings',
+            'release' => 'Launch or release',
+            'other' => 'Other',
+        ],
+    ],
     'review_mode' => [
         'label' => [
             'review' => 'Review first (an editor publishes)',

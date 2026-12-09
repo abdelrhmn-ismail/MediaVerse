@@ -9,6 +9,16 @@ return [
         'test_all' => 'Test all',
         'keys_passwords_outside_services_stored_encrypted' => 'Keys and passwords of the outside services, stored encrypted in the database. Each section has its own page.',
     ],
+    'event_calendars_integration' => [
+        'name' => 'Event calendars',
+        'description' => 'Free calendars of scheduled events for the newsroom\'s previews: US economic reports (FRED) and earnings dates (Finnhub). Each site switches them on in Settings › Newsroom.',
+        'fred_key' => 'FRED API key',
+        'fred_help' => 'Free, from :link (needs a free account).',
+        'finnhub_key' => 'Finnhub API key',
+        'finnhub_help' => 'Free plan, from :link.',
+        'reports_found' => '{0} no reports in the next 30 days|{1} :count report in the next 30 days|[2,*] :count reports in the next 30 days',
+        'earnings_found' => '{0} no earnings dates found|{1} :count earnings date|[2,*] :count earnings dates',
+    ],
     'telegram_integration' => [
         'name' => 'Telegram bot',
         'description' => 'One bot for all sites. It sends breaking alerts, the articles waiting for review with Approve / Reject buttons, the daily report at 21:00 and alerts when the AI allowance runs out or writing keeps failing. Messages are in English.',

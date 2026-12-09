@@ -23,6 +23,7 @@ return [
         Integrations\Content\UnsplashIntegration::class,
         Integrations\Content\TrendSourcesIntegration::class,
         Integrations\Markets\TwelveDataIntegration::class,
+        Integrations\Markets\EventCalendarsIntegration::class,
         Integrations\Seo\SearchConsoleIntegration::class,
         Integrations\Channels\TelegramIntegration::class,
     ],

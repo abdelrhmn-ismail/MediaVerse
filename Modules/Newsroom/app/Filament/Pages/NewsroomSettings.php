@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Newsroom\Filament\Pages;
 
 use BackedEnum;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -123,6 +124,24 @@ class NewsroomSettings extends SettingsPage
                         ->label(__('newsroom.newsroom_settings.trust_after'))
                         ->integer()->minValue(1)->maxValue(20)->required()
                         ->helperText(__('newsroom.newsroom_settings.trust_after_help')),
+                ]),
+                Section::make(__('newsroom.newsroom_settings.data_and_events'))
+                    ->description(__('newsroom.newsroom_settings.data_and_events_help'))
+                    ->schema([
+                    CheckboxList::make('newsroom.data_articles')
+                        ->label(__('newsroom.newsroom_settings.data_articles'))
+                        ->options([
+                            'market_close' => __('newsroom.newsroom_settings.market_close'),
+                            'crypto_daily' => __('newsroom.newsroom_settings.crypto_daily'),
+                        ])
+                        ->helperText(__('newsroom.newsroom_settings.data_articles_help')),
+                    CheckboxList::make('newsroom.event_feeds')
+                        ->label(__('newsroom.newsroom_settings.event_feeds'))
+                        ->options([
+                            'fred' => __('newsroom.newsroom_settings.fred'),
+                            'finnhub' => __('newsroom.newsroom_settings.finnhub'),
+                        ])
+                        ->helperText(__('newsroom.newsroom_settings.event_feeds_help')),
                 ]),
             ]),
 

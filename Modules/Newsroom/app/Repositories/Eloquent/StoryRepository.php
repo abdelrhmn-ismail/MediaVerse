@@ -186,4 +186,14 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
 
         return $counts;
     }
+
+    public function previewOfEvent(int $eventId): ?Story
+    {
+        return $this->query()
+            ->with('article')
+            ->where('event_id', $eventId)
+            ->where('lane', \Modules\Newsroom\Services\WriterService::PREVIEW_LANE)
+            ->latest('id')
+            ->first();
+    }
 }

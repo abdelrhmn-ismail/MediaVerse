@@ -89,6 +89,8 @@ class SiteSettingsService
             // Auto-publish by confidence: topics that always wait for a person, and approvals without changes a category and type need.
             'sensitive_topics' => 'death, died, killed, shooting, suicide, lawsuit, sued, fraud, arrested, charged, indicted, election, war, terror, scam, bankruptcy',
             'trust_after' => 5,
+            'data_articles' => [],
+            'event_feeds' => [],
             'lengths' => [
                 'news' => ['min' => 600, 'max' => 900],
                 'analysis' => ['min' => 1000, 'max' => 1500],

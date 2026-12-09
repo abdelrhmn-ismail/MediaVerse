@@ -106,6 +106,8 @@ The demo command refuses to run in production.
 | `php artisan newsroom:fast-lane --site=finance` | Write rising stories now as short "Developing" pieces and keep them updated (every 5 minutes) |
 | `php artisan newsroom:telegram` | Carry out the Approve / Reject buttons pressed in the Telegram bot (every minute) |
 | `php artisan newsroom:daily-report` | Send the day's newsroom numbers to Telegram (21:00) |
+| `php artisan newsroom:data-articles [--report=market_close] [--force]` | Write the data articles that are due (market close on weekdays after 21:20 UTC, crypto daily after 13:00) |
+| `php artisan newsroom:events [--import]` | Plan event previews and news pieces (every 15 minutes); `--import` reads FRED and Finnhub first (05:20) |
 | `php artisan lang:check` | Check the admin translations (same keys in English and Arabic, no direct text in admin code) |
 
 ## Tests

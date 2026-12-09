@@ -32,6 +32,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\FastLaneCommand::class,
         \Modules\Newsroom\Console\TelegramCommand::class,
         \Modules\Newsroom\Console\DailyReportCommand::class,
+        \Modules\Newsroom\Console\DataArticlesCommand::class,
+        \Modules\Newsroom\Console\EventsCommand::class,
     ];
 
     /**
@@ -44,6 +46,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Repositories\Contracts\RunRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RunRepository::class,
         \Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\StoryRepository::class,
         \Modules\Newsroom\Repositories\Contracts\SourceRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\SourceRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\EventRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\EventRepository::class,
     ];
 
     protected function configureSchedules(Schedule $schedule): void
@@ -62,5 +65,10 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         // Approve / Reject pressed on Telegram (does nothing until the bot is set up).
         $schedule->command('newsroom:telegram')->everyMinute()->withoutOverlapping(5)->runInBackground();
         $schedule->command('newsroom:daily-report')->dailyAt('21:00')->withoutOverlapping(30);
+        // Market close (weekdays after 21:20 UTC) and crypto daily, built from the site's prices.
+        $schedule->command('newsroom:data-articles')->everyTwentyMinutes()->withoutOverlapping(30)->runInBackground();
+        // The event calendar: read the free calendars once a day, plan previews and news pieces every 15 minutes.
+        $schedule->command('newsroom:events --import')->dailyAt('05:20')->withoutOverlapping(30)->runInBackground();
+        $schedule->command('newsroom:events')->everyFifteenMinutes()->withoutOverlapping(20)->runInBackground();
     }
 }

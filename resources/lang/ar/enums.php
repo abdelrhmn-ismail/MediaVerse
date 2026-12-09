@@ -135,6 +135,15 @@ return [
             'guide' => 'دليل عملي أو مرجع دائم',
         ],
     ],
+    'event_kind' => [
+        'label' => [
+            'economic' => 'تقرير اقتصادي',
+            'central_bank' => 'بنك مركزي',
+            'earnings' => 'نتائج أعمال',
+            'release' => 'إطلاق أو إصدار',
+            'other' => 'أخرى',
+        ],
+    ],
     'review_mode' => [
         'label' => [
             'review' => 'المراجعة أولًا (ينشره محرر)',
