@@ -44,4 +44,15 @@ interface StoryRepositoryInterface extends RepositoryInterface
 
     /** @return Collection<int, Story> stories with an update proposal waiting for an editor, with the article */
     public function withUpdateProposals(): Collection;
+
+    /** Stories of that lane planned on that day (written or not, skipped ones left out). */
+    public function countInLane(string $lane, \Carbon\CarbonInterface $day): int;
+
+    /** @return Collection<int, Story> found stories rising since then, not planned or written yet, fastest first */
+    public function risingSince(\Carbon\CarbonInterface $since, int $limit): Collection;
+
+    /** @return Collection<int, Story> stories of that lane whose article is still marked breaking and went live before then, with the article */
+    public function developingSince(\Carbon\CarbonInterface $before, string $lane): Collection;
+
+    public function findByArticle(int $articleId): ?Story;
 }

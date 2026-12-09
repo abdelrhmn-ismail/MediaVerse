@@ -29,6 +29,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\PlanCommand::class,
         \Modules\Newsroom\Console\WriteCommand::class,
         \Modules\Newsroom\Console\FollowUpCommand::class,
+        \Modules\Newsroom\Console\FastLaneCommand::class,
     ];
 
     /**
@@ -46,12 +47,15 @@ class NewsroomServiceProvider extends ModuleServiceProvider
     protected function configureSchedules(Schedule $schedule): void
     {
         // Sites with the newsroom off are passed over inside the command.
-        $schedule->command('newsroom:discover')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground();
+        // Every 15 minutes, so the radar sees a story rise early (feeds and trends are light to read).
+        $schedule->command('newsroom:discover')->everyFifteenMinutes()->withoutOverlapping(20)->runInBackground();
         // Fills the next round of today's plan; the first round runs before the publishing hours.
         $schedule->command('newsroom:plan')->hourlyAt(45)->withoutOverlapping(30)->runInBackground();
         // Writes the planned stories about an hour before their publish time.
         $schedule->command('newsroom:write')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground();
         // Proposes updates to articles of the last two days whose story has new reporting.
         $schedule->command('newsroom:follow-up')->hourlyAt(15)->withoutOverlapping(30)->runInBackground();
+        // Rising stories are written at once and "Developing" articles keep growing; never waits behind the plan.
+        $schedule->command('newsroom:fast-lane')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
     }
 }

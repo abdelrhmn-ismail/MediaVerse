@@ -12,6 +12,7 @@
             @if ($article->is_sponsored)
                 <span class="ml-2 bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold uppercase text-amber-800">Sponsored</span>
             @endif
+            <x-theme::developing-badge :article="$article" class="mt-3" />
             <h1 class="headline mt-2 text-[2rem] sm:text-5xl sm:leading-[1.08]">{{ $article->title }}</h1>
             @if ($article->subtitle || $article->excerpt)
                 <p class="mt-4 font-serif text-xl text-gray-600 leading-snug">{{ $article->subtitle ?: $article->excerpt }}</p>

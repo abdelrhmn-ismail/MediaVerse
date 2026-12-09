@@ -26,6 +26,7 @@
                     @endif
                 </div>
 
+                <x-theme::developing-badge :article="$article" class="mt-3" />
                 <h1 class="mt-4 font-display text-4xl md:text-6xl font-bold leading-[1.05]">{{ $article->title }}</h1>
                 @if ($article->subtitle ?: $article->excerpt)
                     <p class="mt-4 max-w-3xl text-lg md:text-xl text-zinc-300">{{ $article->subtitle ?: $article->excerpt }}</p>

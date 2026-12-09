@@ -176,10 +176,10 @@ it('proposes an update when the story has new reporting, and adds it to the arti
     ]);
     $followUps = app(FollowUpService::class);
 
-    expect($followUps->proposeUpdates())->toBe(['checked' => 1, 'proposed' => 1])
+    expect($followUps->proposeUpdates())->toBe(['checked' => 1, 'proposed' => 1, 'applied' => 0])
         ->and($story->fresh()->notes['update']['summary'])->toBe('Powell said a rate cut is possible in March.')
         // Looked at recently: not asked again.
-        ->and($followUps->proposeUpdates())->toBe(['checked' => 0, 'proposed' => 0]);
+        ->and($followUps->proposeUpdates())->toBe(['checked' => 0, 'proposed' => 0, 'applied' => 0]);
 
     $body = $followUps->apply($story->fresh())->fresh()->body;
 

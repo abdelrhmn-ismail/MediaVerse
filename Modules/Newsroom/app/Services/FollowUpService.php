@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Articles\Models\Article;
 use Modules\Articles\Services\ArticleService;
+use Modules\Newsroom\Enums\ReviewMode;
 use Modules\Newsroom\Models\Story;
 use Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface;
 use Modules\Newsroom\Support\HtmlCleaner;
@@ -20,6 +21,9 @@ use Throwable;
  * one or two paragraphs with the new facts, plus anything in the article that is no longer right.
  * An editor applies or dismisses it (Today's plan); applying changes the article's modified date
  * and pings IndexNow through the usual article flow.
+ *
+ * "Developing" articles (the fast lane) are looked at more often, from one new item on, and in
+ * full auto mode their updates are added at once: the story grows by itself.
  */
 class FollowUpService
 {
@@ -32,11 +36,15 @@ class FollowUpService
     /** New items needed before the AI is asked. */
     public const MIN_NEW_ITEMS = 2;
 
+    /** Minutes between two looks at a "Developing" article. */
+    public const DEVELOPING_RECHECK_MINUTES = 20;
+
     public function __construct(
         protected StoryRepositoryInterface $stories,
         protected ResearchService $research,
         protected AiService $ai,
         protected ArticleService $articles,
+        protected NewsroomService $newsroom,
     ) {
     }
 
@@ -44,28 +52,37 @@ class FollowUpService
      * Looks at up to $limit recently published stories with new items and stores an update
      * proposal where the AI finds something new.
      *
-     * @return array{checked: int, proposed: int}
+     * @param  bool  $developingOnly  only "Developing" articles (the fast lane's frequent run)
+     * @return array{checked: int, proposed: int, applied: int}
      */
-    public function proposeUpdates(int $limit = 3, ?CarbonImmutable $now = null): array
+    public function proposeUpdates(int $limit = 3, ?CarbonImmutable $now = null, bool $developingOnly = false): array
     {
         $now ??= CarbonImmutable::now();
-        $result = ['checked' => 0, 'proposed' => 0];
+        $result = ['checked' => 0, 'proposed' => 0, 'applied' => 0];
+        $auto = $this->newsroom->mode() === ReviewMode::Auto;
 
         foreach ($this->stories->publishedSince($now->subHours(self::FOLLOW_HOURS), 30) as $story) {
             if ($result['checked'] >= $limit) {
                 break;
             }
 
+            $developing = (bool) $story->article->is_breaking;
+
+            if ($developingOnly && ! $developing) {
+                continue;
+            }
+
             $notes = (array) ($story->notes ?? []);
             $last = isset($notes['followed_up_at']) ? CarbonImmutable::parse($notes['followed_up_at']) : null;
+            $wait = $developing ? $now->subMinutes(self::DEVELOPING_RECHECK_MINUTES) : $now->subHours(self::RECHECK_HOURS);
 
-            if (isset($notes['update']) || ($last !== null && $last->gt($now->subHours(self::RECHECK_HOURS)))) {
+            if (isset($notes['update']) || ($last !== null && $last->gt($wait))) {
                 continue;
             }
 
             $links = $this->newLinks($story, $story->article, $last);
 
-            if (count($links) < self::MIN_NEW_ITEMS) {
+            if (count($links) < ($developing ? 1 : self::MIN_NEW_ITEMS)) {
                 continue;
             }
 
@@ -85,6 +102,12 @@ class FollowUpService
             }
 
             $this->stories->update($story, ['notes' => $notes]);
+
+            // A developing story grows by itself in full auto mode.
+            if ($proposal !== null && $developing && $auto) {
+                $this->apply($story);
+                $result['applied']++;
+            }
         }
 
         return $result;

@@ -102,6 +102,7 @@ The demo command refuses to run in production.
 | `php artisan newsroom:plan --site=finance` | Plan the next round of today's articles from the found stories (hourly; `--whole-day` fills the day) |
 | `php artisan newsroom:write --site=finance` | Write the planned stories whose time is near (every 5 minutes; checked, then filed by the review mode) |
 | `php artisan newsroom:follow-up --site=finance` | Propose updates to articles of the last 48 hours whose story has new reporting (hourly) |
+| `php artisan newsroom:fast-lane --site=finance` | Write rising stories now as short "Developing" pieces and keep them updated (every 5 minutes) |
 | `php artisan lang:check` | Check the admin translations (same keys in English and Arabic, no direct text in admin code) |
 
 ## Tests

@@ -32,6 +32,14 @@ use Throwable;
  */
 class WriterService
 {
+    /** Stories of the fast lane: a short breaking piece marked "Developing". */
+    public const FAST_LANE = 'fast';
+
+    /** Words of a fast-lane piece: short now, it grows with updates. */
+    public const FAST_LENGTH = ['min' => 350, 'max' => 550];
+
+    public const FAST_INSTRUCTIONS = 'This is breaking news: write a short, fast news piece. Lead with what happened, then what is confirmed and who says so, then what is not known yet. No speculation, no background padding.';
+
     /** Most of the site's own articles offered to the writer as links. */
     public const RELATED_LINKS = 8;
 
@@ -81,7 +89,8 @@ class WriterService
      */
     public function writeStory(Story $story, ?ArticleType $type = null, ?int $adminUserId = null): array
     {
-        $type ??= $story->type ?? ArticleType::News;
+        $fast = $story->lane === self::FAST_LANE;
+        $type = $fast ? ArticleType::News : ($type ?? $story->type ?? ArticleType::News);
         $links = array_values(array_unique(array_filter(array_column((array) $story->signals, 'url'), 'is_string')));
         $topic = trim($story->title.($story->angle ? ". Angle: {$story->angle}" : ''));
 
@@ -90,7 +99,7 @@ class WriterService
 
         $this->stories->update($story, ['status' => StoryStatus::Writing, 'type' => $type, 'error' => null]);
 
-        return $this->run($story, $topic, $type, array_slice($links, 0, 8), $story->category_id, '', $adminUserId, true, $keywords, $planned);
+        return $this->run($story, $topic, $type, array_slice($links, 0, 8), $story->category_id, $fast ? self::FAST_INSTRUCTIONS : '', $adminUserId, true, $keywords, $planned, $fast);
     }
 
     /**
@@ -101,7 +110,7 @@ class WriterService
      * @param  bool  $planned  a story of the day's plan: it goes back to the plan when no AI answers, and is filed by the review mode
      * @return array{story: Story, article: Article|null, held: bool, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
      */
-    protected function run(Story $story, string $topic, ArticleType $type, array $links, ?int $categoryId, string $instructions, ?int $adminUserId, bool $searchMore, array $keywords, bool $planned = false): array
+    protected function run(Story $story, string $topic, ArticleType $type, array $links, ?int $categoryId, string $instructions, ?int $adminUserId, bool $searchMore, array $keywords, bool $planned = false, bool $fast = false): array
     {
         $tokens = 0;
         $models = [];
@@ -114,11 +123,11 @@ class WriterService
             $keywords = array_values(array_unique([...$keywords, ...array_map('strval', (array) ($research['notes']['keywords'] ?? []))]));
             $related = $this->relatedArticles($topic, $keywords);
 
-            $draft = $this->write($topic, $type, $research, $categoryId, $instructions, $story->id, $keywords, $related);
+            $length = $fast ? self::FAST_LENGTH : $this->newsroom->length($type);
+            $draft = $this->write($topic, $type, $research, $categoryId, $instructions, $story->id, $keywords, $related, $length);
             $tokens += $draft['tokens'];
             $models[] = $draft['model'];
 
-            $length = $this->newsroom->length($type);
             $except = $story->article_id !== null ? [(int) $story->article_id] : [];
             $review = $this->gate->review($draft, $research, $length, $story->id, $except);
             $tokens += $review['tokens'];
@@ -144,7 +153,7 @@ class WriterService
             $warnings = [...$review['warnings'], ...array_filter([$image['reason']])];
             $problems = [...$review['blocking'], ...$warnings];
 
-            $article = $this->save($draft, $research['sources'], $adminUserId, $image['image'], $this->filing($story, $planned && ! $held));
+            $article = $this->save($draft, $research['sources'], $adminUserId, $image['image'], $this->filing($story, $planned && ! $held), $fast);
 
             $this->stories->update($story, [
                 'status' => $held ? StoryStatus::Held : StoryStatus::Done,
@@ -179,11 +188,11 @@ class WriterService
      * @param  array{sources: list<array{url: string, title: string, site: string, text: string}>, notes: array<string, mixed>}  $research
      * @param  list<string>  $keywords
      * @param  list<array{title: string, path: string}>  $related  the site's own articles the writer may link to
+     * @param  array{min: int, max: int}  $length  words
      * @return array{title: string, slug: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
      */
-    protected function write(string $topic, ArticleType $type, array $research, ?int $categoryId, string $instructions, int $storyId, array $keywords, array $related): array
+    protected function write(string $topic, ArticleType $type, array $research, ?int $categoryId, string $instructions, int $storyId, array $keywords, array $related, array $length): array
     {
-        $length = $this->newsroom->length($type);
         $site = tenant();
         $niche = $site?->niche instanceof SiteNiche ? $site->niche->englishLabel() : 'news';
 
@@ -344,7 +353,7 @@ class WriterService
      * @param  array{url: string, alt: string, caption: string, credit: string, credit_url: string}|null  $image  the Unsplash photo (hot-linked)
      * @param  array{status: ArticleStatus, published_at: \Carbon\CarbonInterface|null}|null  $filing  status and time (default: a draft)
      */
-    protected function save(array $draft, array $sources, ?int $adminUserId, ?array $image = null, ?array $filing = null): Article
+    protected function save(array $draft, array $sources, ?int $adminUserId, ?array $image = null, ?array $filing = null, bool $developing = false): Article
     {
         $body = $draft['body'];
 
@@ -369,6 +378,7 @@ class WriterService
             'category_id' => $draft['category_id'] ?? $this->categories->allActive()->first()?->id,
             'author_id' => $this->newsroom->deskAuthor()->id,
             'allow_comments' => true,
+            'is_breaking' => $developing,
             'featured_image_url' => $image['url'] ?? null,
             'featured_image_alt' => $image['alt'] ?? null,
             'featured_image_caption' => $image['caption'] ?? null,

@@ -72,6 +72,15 @@ class StructuredDataService
             'isAccessibleForFree' => true,
         ], fn (mixed $value): bool => $value !== null);
 
+        // A "Developing" article with updates is a live blog: each "Updated {time}: ..." note is one update.
+        $updates = $article->is_breaking && $type === SchemaType::NewsArticle ? $this->liveUpdates($article) : [];
+
+        if ($updates !== []) {
+            $node['@type'] = 'LiveBlogPosting';
+            $node['coverageStartTime'] = $article->published_at?->toIso8601String();
+            $node['liveBlogUpdate'] = $updates;
+        }
+
         // Extra fields an editor added in the SEO tab win.
         if (is_array($seo?->schema_custom) && ! array_is_list($seo->schema_custom)) {
             $node = array_replace($node, $seo->schema_custom);
@@ -81,6 +90,37 @@ class StructuredDataService
         $crumbs[] = [$seo?->breadcrumb_title ?: $article->title, $url];
 
         return [$this->organization(), $node, $this->breadcrumb($crumbs)];
+    }
+
+    /**
+     * The "Updated {F j, Y, H:i} UTC: ..." notes the newsroom puts at the top of an article, newest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function liveUpdates(Article $article): array
+    {
+        preg_match_all('#<strong>Updated ([^<:]+?\d{2}:\d{2}) UTC:</strong>\s*([^<]+)#', $article->bodyHtml(), $matches, PREG_SET_ORDER);
+        $updates = [];
+
+        foreach ($matches as [, $time, $text]) {
+            try {
+                $at = \Carbon\CarbonImmutable::createFromFormat('F j, Y, H:i', trim($time), 'UTC');
+            } catch (\Throwable) {
+                $at = null;
+            }
+
+            if (! $at instanceof \Carbon\CarbonImmutable) {
+                continue;
+            }
+
+            $updates[] = [
+                '@type' => 'BlogPosting',
+                'headline' => Str::limit(trim(html_entity_decode($text, ENT_QUOTES | ENT_HTML5)), 110, ''),
+                'datePublished' => $at->toIso8601String(),
+            ];
+        }
+
+        return $updates;
     }
 
     /** @return list<array<string, mixed>> */

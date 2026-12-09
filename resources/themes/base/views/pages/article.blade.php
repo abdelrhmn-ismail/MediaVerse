@@ -12,6 +12,7 @@
             @if ($article->is_sponsored)
                 <span class="ml-2 rounded bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">Sponsored</span>
             @endif
+            <x-theme::developing-badge :article="$article" class="mt-3" />
             <h1 class="mt-2 text-3xl sm:text-4xl font-bold leading-tight">{{ $article->title }}</h1>
             @if ($article->subtitle)
                 <p class="mt-3 text-xl text-gray-600">{{ $article->subtitle }}</p>

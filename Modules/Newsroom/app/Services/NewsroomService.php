@@ -101,6 +101,12 @@ class NewsroomService
         return array_slice(array_values(array_unique([$this->region(), ...$more])), 0, 5);
     }
 
+    /** Rising stories the fast lane may write a day (0 = fast lane off). They count in the daily maximum. */
+    public function fastLanePerDay(): int
+    {
+        return max(0, min(10, (int) $this->settings->get('newsroom.fast_lane_per_day', 3)));
+    }
+
     public function newCategoriesPerDay(): int
     {
         return max(0, min(5, (int) $this->settings->get('newsroom.new_categories_per_day', 2)));

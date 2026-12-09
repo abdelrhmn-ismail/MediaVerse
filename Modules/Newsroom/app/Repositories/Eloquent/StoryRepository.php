@@ -117,4 +117,38 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
             ->latest('updated_at')
             ->get();
     }
+
+    public function countInLane(string $lane, \Carbon\CarbonInterface $day): int
+    {
+        return $this->query()
+            ->where('lane', $lane)
+            ->whereDate('plan_date', $day->toDateString())
+            ->where('status', '!=', StoryStatus::Skipped)
+            ->count();
+    }
+
+    public function risingSince(\Carbon\CarbonInterface $since, int $limit): Collection
+    {
+        return $this->query()
+            ->where('status', StoryStatus::New)
+            ->where('rising_at', '>=', $since)
+            ->orderByDesc('growth')
+            ->orderByDesc('score')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function developingSince(\Carbon\CarbonInterface $before, string $lane): Collection
+    {
+        return $this->query()
+            ->with('article')
+            ->where('lane', $lane)
+            ->whereHas('article', fn ($q) => $q->where('is_breaking', true)->where('published_at', '<', $before))
+            ->get();
+    }
+
+    public function findByArticle(int $articleId): ?Story
+    {
+        return $this->query()->where('article_id', $articleId)->latest('id')->first();
+    }
 }

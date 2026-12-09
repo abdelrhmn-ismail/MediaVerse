@@ -80,6 +80,8 @@ class SiteSettingsService
             'publish_from' => '07:00',
             'publish_until' => '22:00',
             'region' => 'US',
+            'more_regions' => '',
+            'fast_lane_per_day' => 3,
             'new_categories_per_day' => 2,
             'style_guide' => '',
             'banned_topics' => '',

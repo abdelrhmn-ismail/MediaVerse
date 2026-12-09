@@ -98,6 +98,16 @@ class DiscoveryService
             }
 
             $cluster['covered'] = $this->coveredBy($cluster, $covered);
+
+            // New reporting on a story the site already published goes to that story (an update, not a second article).
+            if ($cluster['covered'] !== null && ($owner = $this->stories->findByArticle($cluster['covered'])) !== null) {
+                $this->merge($owner, $cluster, $terms);
+                $merged[$owner->id] = true;
+                $summary['updated']++;
+
+                continue;
+            }
+
             $cluster['growth'] = self::growthOf($cluster['signals']);
             $cluster['interest'] = InterestService::interestOf(array_merge(...$cluster['members']), $terms);
             $fresh[] = $cluster;

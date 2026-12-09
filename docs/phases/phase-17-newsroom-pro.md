@@ -190,7 +190,14 @@ The goal is to find the story early, while search interest is rising, not after 
     - **Radar screen:** Story ideas now shows growth (+N, red from 3), "Looked up" views, a rising arrow with "Rising since", and a Rising filter, next to Write now, Add to today's plan and Skip.
     - First run on finance: 500 Wikipedia pages read; 2 stories rising (Rivian, a San Francisco building sale: 3 outlets in two hours); 14 stories with looked-up interest (Warren Buffett 49k, Jensen Huang 36k, Rivian 21k).
     - Tests written, not run (`RadarTest`).
-- [ ] 2. Fast lane for breaking stories and article updates ("Developing", `LiveBlogPosting`, `dateModified`)
+- [x] 2. Fast lane for breaking stories and article updates ("Developing", `LiveBlogPosting`, `dateModified`)
+  - Built (Dec 9, 2026):
+    - `newsroom:fast-lane` every 5 minutes (its own schedule, never behind the plan): a story the radar marks rising in the last 3 hours is planned for now in the "fast" lane and written as a short news piece (350–550 words, "what happened, what is confirmed, what is not known yet"), through the same quality gate. It is filed by the review mode (published at once in full auto, pending review otherwise) and marked **Developing** (the article's breaking flag: the themes' breaking bar and a new red "Developing" badge above the headline). Limit per day in Settings › Newsroom (default 3, 0 = off); counts in the daily maximum.
+    - Discovery now runs every 15 minutes.
+    - **Update instead of duplicate:** new reporting on a story the site already published goes to that story's items instead of a skipped "already covered" story, so follow-ups see it. "Developing" articles are looked at every 20 minutes from one new item; in full auto their updates are added at once, otherwise they wait on Today's plan. After 12 hours the article stops being "Developing".
+    - Every update changes the article's `dateModified` and pings IndexNow (article flow). A "Developing" article with "Updated" notes is described as `LiveBlogPosting` (each note one `liveBlogUpdate`, `coverageStartTime`); it goes back to `NewsArticle` when developing ends.
+    - First run on finance: "Rivian posts record Q3 deliveries, narrows losses but stock stays down", 409 words in 43 seconds, 10.5k tokens, passed the gate, pending review (the site is in review mode).
+    - Tests written, not run (`FastLaneTest`).
 - [ ] 3. Google Search Console integration: data per article, headline, striking-distance and decay suggestions, index status
 - [ ] 4. Auto-publish by confidence, review queue upgrade, Telegram bot
 - [ ] 5. Data-driven articles (finance first) and the event calendar with preview articles

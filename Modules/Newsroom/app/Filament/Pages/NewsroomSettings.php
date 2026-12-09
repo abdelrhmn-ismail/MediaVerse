@@ -77,6 +77,10 @@ class NewsroomSettings extends SettingsPage
                                 ->placeholder('GB, CA, AU')
                                 ->regex('/^\s*([A-Za-z]{2}\s*(,\s*[A-Za-z]{2}\s*)*)?$/')
                                 ->helperText(__('newsroom.newsroom_settings.more_regions_help')),
+                            TextInput::make('newsroom.fast_lane_per_day')
+                                ->label(__('newsroom.newsroom_settings.fast_lane_per_day'))
+                                ->integer()->minValue(0)->maxValue(10)->required()
+                                ->helperText(__('newsroom.newsroom_settings.fast_lane_help')),
                             TextInput::make('newsroom.new_categories_per_day')
                                 ->label(__('newsroom.newsroom_settings.new_categories_day_most'))
                                 ->integer()->minValue(0)->maxValue(5)->required(),
