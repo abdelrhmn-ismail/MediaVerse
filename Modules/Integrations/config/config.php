@@ -23,5 +23,6 @@ return [
         Integrations\Content\UnsplashIntegration::class,
         Integrations\Content\TrendSourcesIntegration::class,
         Integrations\Markets\TwelveDataIntegration::class,
+        Integrations\Seo\SearchConsoleIntegration::class,
     ],
 ];

@@ -198,7 +198,13 @@ The goal is to find the story early, while search interest is rising, not after 
     - Every update changes the article's `dateModified` and pings IndexNow (article flow). A "Developing" article with "Updated" notes is described as `LiveBlogPosting` (each note one `liveBlogUpdate`, `coverageStartTime`); it goes back to `NewsArticle` when developing ends.
     - First run on finance: "Rivian posts record Q3 deliveries, narrows losses but stock stays down", 409 words in 43 seconds, 10.5k tokens, passed the gate, pending review (the site is in review mode).
     - Tests written, not run (`FastLaneTest`).
-- [ ] 3. Google Search Console integration: data per article, headline, striking-distance and decay suggestions, index status
+- [x] 3. Google Search Console integration: data per article, headline, striking-distance and decay suggestions, index status
+  - Built (Dec 9, 2026):
+    - Integrations › SEO › Google Search Console: a Google Cloud service account's JSON key (stored encrypted, never in `.env`); the test lists the properties the account can read. Each site's property is `sc-domain:` + its main domain unless another is set in SEO tools › Indexing › Search Console.
+    - `seo:search-console` every morning at 06:10 (sites without Search Console are passed over): clicks, impressions and position per page and day (28 days on the first run, then the last 5 days again), the searches of each page over 28 days, and the index status of up to 30 articles published 2–30 days ago (each checked at most once a week). Three new site tables (`search_console_pages`, `_queries`, `_inspections`).
+    - SEO tools › Search Console per site: clicks, impressions and position with the change against the 28 days before; **close to page one** (searches where an article ranks 8–20 with 30+ impressions) with **Suggest a headline** (the AI writes a new SEO title and description from the page's real searches; the editor saves or closes); **losing clicks** (40%+ fewer clicks in the last 14 days than the 14 before); **not indexed**; top pages. Setup steps are shown until the first sync.
+    - Not connected yet: needs the service account and the production domains (the sites must be verified in Search Console).
+    - Tests written, not run (`SearchConsoleTest`, fake Google answers and a throwaway key).
 - [ ] 4. Auto-publish by confidence, review queue upgrade, Telegram bot
 - [ ] 5. Data-driven articles (finance first) and the event calendar with preview articles
 - [ ] 6. Internal links on publish, orphan report, topic and entity pages

@@ -9,6 +9,15 @@ return [
         'test_all' => 'Test all',
         'keys_passwords_outside_services_stored_encrypted' => 'Keys and passwords of the outside services, stored encrypted in the database. Each section has its own page.',
     ],
+    'search_console_integration' => [
+        'name' => 'Google Search Console',
+        'description' => 'Clicks, searches and index status of each site, copied every morning (SEO tools › Search Console). Uses a Google Cloud service account; the test lists the properties it can read.',
+        'key' => 'Service account key (JSON)',
+        'key_help' => 'Google Cloud console › IAM › Service accounts › Keys › Add key › JSON. Turn on the <b>Google Search Console API</b> in the same project, then add the account\'s email as a user of each site\'s property.',
+        'saved_for' => 'Saved for :email (leave empty to keep it)',
+        'no_properties' => 'The key works, but no property is shared with this account yet. Add its email as a user in Search Console.',
+        'properties' => '{1} Reads :count property: :list|[2,*] Reads :count properties: :list',
+    ],
     'twelve_data_integration' => [
         'prices' => 'Prices from',
         'refresh_every_minutes' => 'Refresh every (minutes)',

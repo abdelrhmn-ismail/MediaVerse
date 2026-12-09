@@ -49,6 +49,7 @@ class SiteSettingsService
             'noindex_authors' => false,
             'noindex_paginated' => false,
             'indexnow_enabled' => false,
+            'search_console_property' => null,
         ],
         // Footer texts (Settings › Header & footer).
         'layout' => [

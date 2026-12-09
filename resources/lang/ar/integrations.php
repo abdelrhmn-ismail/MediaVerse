@@ -9,6 +9,15 @@ return [
         'test_all' => 'اختبار الكل',
         'keys_passwords_outside_services_stored_encrypted' => 'مفاتيح وكلمات مرور الخدمات الخارجية، محفوظة مشفرة في قاعدة البيانات. لكل قسم صفحته.',
     ],
+    'search_console_integration' => [
+        'name' => 'Google Search Console',
+        'description' => 'النقرات وعمليات البحث وحالة الفهرسة لكل موقع، تُنسخ كل صباح (أدوات SEO › Search Console). يستخدم حساب خدمة من Google Cloud؛ الاختبار يعرض الخصائص التي يمكنه قراءتها.',
+        'key' => 'مفتاح حساب الخدمة (JSON)',
+        'key_help' => 'Google Cloud console › IAM › Service accounts › Keys › Add key › JSON. فعّل <b>Google Search Console API</b> في المشروع نفسه، ثم أضف بريد الحساب كمستخدم في خاصية كل موقع.',
+        'saved_for' => 'محفوظ لـ :email (اتركه فارغًا للإبقاء عليه)',
+        'no_properties' => 'المفتاح يعمل، لكن لا توجد خاصية مشاركة مع هذا الحساب بعد. أضف بريده كمستخدم في Search Console.',
+        'properties' => '{1} يقرأ :count خاصية: :list|[2,*] يقرأ :count خصائص: :list',
+    ],
     'twelve_data_integration' => [
         'prices' => 'مصدر الأسعار',
         'refresh_every_minutes' => 'التحديث كل (دقيقة)',

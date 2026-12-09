@@ -166,6 +166,15 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
             ->get();
     }
 
+    public function livePublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to, int $limit): Collection
+    {
+        return $this->query()->live()->with('category.parent')
+            ->whereBetween('published_at', [$from, $to])
+            ->orderBy('published_at')
+            ->limit($limit)
+            ->get();
+    }
+
     protected function live(): Builder
     {
         return $this->query()->live()->with(['category.parent', 'author'])->orderByDesc('published_at');

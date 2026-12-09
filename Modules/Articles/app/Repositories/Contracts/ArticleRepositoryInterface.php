@@ -122,4 +122,7 @@ interface ArticleRepositoryInterface extends RepositoryInterface
      * @param  list<string>  $words
      */
     public function liveWithTitleWords(array $words, int $limit): Collection;
+
+    /** Live articles published between these times, oldest first (index checks). */
+    public function livePublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to, int $limit): Collection;
 }

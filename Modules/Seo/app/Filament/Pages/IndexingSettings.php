@@ -75,7 +75,7 @@ class IndexingSettings extends SettingsPage
 
     protected function tabs(): array
     {
-        return [$this->rulesTab(), $this->indexNowTab()];
+        return [$this->rulesTab(), $this->indexNowTab(), $this->searchConsoleTab()];
     }
 
     protected function rulesTab(): Tab
@@ -126,6 +126,17 @@ class IndexingSettings extends SettingsPage
                             ];
                         }),
                 ]),
+        ]);
+    }
+
+    protected function searchConsoleTab(): Tab
+    {
+        return Tab::make('Search Console')->label(__('seo.indexing_settings.search_console'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+            TextInput::make('indexing.search_console_property')
+                ->label(__('seo.indexing_settings.search_console_property'))
+                ->helperText(__('seo.indexing_settings.search_console_property_help'))
+                ->placeholder('sc-domain:example.com')
+                ->maxLength(255),
         ]);
     }
 }

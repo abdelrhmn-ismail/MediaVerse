@@ -98,6 +98,7 @@ The demo command refuses to run in production.
 | `php artisan analytics:rollup` | Build the daily analytics totals (hourly; `--days=400` rebuilds the past from the raw visits) |
 | `php artisan analytics:weekly-report` | Email each site's weekly analytics summary to its editors (Mondays 07:00) |
 | `php artisan seo:rescore` | Recalculate the SEO score of every article |
+| `php artisan seo:search-console --site=finance` | Copy clicks, searches and index status from Google Search Console (daily at 06:10) |
 | `php artisan tenants:migrate` | Run new site migrations on every site database |
 | `php artisan newsroom:plan --site=finance` | Plan the next round of today's articles from the found stories (hourly; `--whole-day` fills the day) |
 | `php artisan newsroom:write --site=finance` | Write the planned stories whose time is near (every 5 minutes; checked, then filed by the review mode) |

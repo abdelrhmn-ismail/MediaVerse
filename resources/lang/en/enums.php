@@ -77,6 +77,7 @@ return [
             'email' => 'Email',
             'content-sources' => 'Content sources',
             'market-data' => 'Market data',
+            'seo' => 'SEO',
         ],
         'description' => [
             'ai' => 'The AI that writes for the newsroom. Free providers are tried in order; when one is used up the next takes over.',
@@ -84,6 +85,7 @@ return [
             'email' => 'How the platform sends email (newsletter, weekly reports, password resets).',
             'content-sources' => 'Free photos and the feeds the newsroom reads to find the day\'s stories.',
             'market-data' => 'Prices for the markets ticker and pages.',
+            'seo' => 'Google tools the sites use for search (Search Console).',
         ],
     ],
     'integration_status' => [

@@ -28,6 +28,7 @@ class SeoServiceProvider extends ModuleServiceProvider
     protected array $commands = [
         \Modules\Seo\Console\RescoreCommand::class,
         \Modules\Seo\Console\PruneCommand::class,
+        \Modules\Seo\Console\SearchConsoleCommand::class,
     ];
 
     /**
@@ -40,6 +41,7 @@ class SeoServiceProvider extends ModuleServiceProvider
         \Modules\Seo\Repositories\Contracts\RedirectRepositoryInterface::class => \Modules\Seo\Repositories\Eloquent\RedirectRepository::class,
         \Modules\Seo\Repositories\Contracts\NotFoundLogRepositoryInterface::class => \Modules\Seo\Repositories\Eloquent\NotFoundLogRepository::class,
         \Modules\Seo\Repositories\Contracts\IndexNowSubmissionRepositoryInterface::class => \Modules\Seo\Repositories\Eloquent\IndexNowSubmissionRepository::class,
+        \Modules\Seo\Repositories\Contracts\SearchConsoleRepositoryInterface::class => \Modules\Seo\Repositories\Eloquent\SearchConsoleRepository::class,
     ];
 
     /**
@@ -63,5 +65,7 @@ class SeoServiceProvider extends ModuleServiceProvider
     protected function configureSchedules(Schedule $schedule): void
     {
         $schedule->command('seo:prune')->dailyAt('03:45')->withoutOverlapping();
+        // Google adds a day's data during the next day; sites without Search Console are passed over.
+        $schedule->command('seo:search-console')->dailyAt('06:10')->withoutOverlapping(60)->runInBackground();
     }
 }

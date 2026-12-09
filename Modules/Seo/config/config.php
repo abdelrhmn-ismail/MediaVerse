@@ -5,6 +5,11 @@ declare(strict_types=1);
 return [
     'name' => 'Seo',
 
+    // Google Search Console: the service account key (JSON), entered in Integrations › SEO. Never in .env.
+    'search_console' => [
+        'credentials' => null,
+    ],
+
     // 404 monitor: missing URLs of each site (not_found_logs).
     'not_found' => [
         // Rows not hit for this many days are deleted by seo:prune.
