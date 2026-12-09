@@ -88,6 +88,7 @@ class IntegrationsOverview extends Page
                 ->description($group->description())
                 ->schema([
                     TextEntry::make("group_{$group->value}")
+                        ->label($group->getLabel())
                         ->hiddenLabel()
                         ->state(fn (): HtmlString => $this->table($group))
                         ->html(),

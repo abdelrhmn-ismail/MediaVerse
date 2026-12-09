@@ -58,13 +58,13 @@ class ListSubscribers extends ListRecords
         $count = fn (string $status): int => ($this->counts ??= app(NewsletterService::class)->counts())[$status];
 
         return [
-            'subscribed' => Tab::make('Subscribed')->label(__('newsletter.list_subscribers.subscribed'))
+            'subscribed' => Tab::make('Subscribed')->label(__('newsletter.list_subscribers.subscribed'))->label(__('newsletter.list_subscribers.subscribed'))
                 ->badge(fn (): int => $count('subscribed'))
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', SubscriberStatus::Subscribed)),
-            'unsubscribed' => Tab::make('Unsubscribed')->label(__('newsletter.list_subscribers.unsubscribed'))
+            'unsubscribed' => Tab::make('Unsubscribed')->label(__('newsletter.list_subscribers.unsubscribed'))->label(__('newsletter.list_subscribers.unsubscribed'))
                 ->badge(fn (): int => $count('unsubscribed'))
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', SubscriberStatus::Unsubscribed)),
-            'all' => Tab::make('All')->label(__('newsletter.list_subscribers.all')),
+            'all' => Tab::make('All')->label(__('newsletter.list_subscribers.all'))->label(__('newsletter.list_subscribers.all')),
         ];
     }
 }

@@ -19,4 +19,10 @@ return [
         'last_90_days' => 'Last 90 days',
         'last_12_months' => 'Last 12 months',
     ],
+    'theme' => [
+        'to_light' => 'Switch to light mode',
+        'to_dark' => 'Switch to dark mode',
+        'light' => 'Light mode',
+        'dark' => 'Dark mode',
+    ],
 ];
