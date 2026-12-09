@@ -54,4 +54,7 @@ return [
         'no_instruments_yet' => 'لا توجد أدوات بعد',
         'click_add_default_instruments_indices_stocks' => 'اضغط "إضافة الأدوات الافتراضية" للمؤشرات والأسهم والعملات والسلع والعملات الرقمية، أو أضف أدواتك.',
     ],
+    'errors' => [
+        'exists' => 'هذا الموقع يعرض :symbol بالفعل.',
+    ],
 ];

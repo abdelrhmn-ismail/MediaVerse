@@ -39,4 +39,8 @@ return [
             'deleted' => ':count comments deleted',
         ],
     ],
+    'errors' => [
+        'comments_closed_article' => 'Comments are closed on this article.',
+        'comment_replied_no_longer_available' => 'The comment you replied to is no longer available.',
+    ],
 ];

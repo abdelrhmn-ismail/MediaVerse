@@ -39,4 +39,8 @@ return [
             'deleted' => 'تم حذف :count تعليق',
         ],
     ],
+    'errors' => [
+        'comments_closed_article' => 'التعليقات مغلقة على هذا المقال.',
+        'comment_replied_no_longer_available' => 'التعليق الذي ترد عليه لم يعد متاحًا.',
+    ],
 ];

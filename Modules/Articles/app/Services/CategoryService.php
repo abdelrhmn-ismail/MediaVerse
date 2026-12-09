@@ -87,7 +87,7 @@ class CategoryService
     public function delete(Category $category): void
     {
         if (! $this->canDelete($category)) {
-            throw ValidationException::withMessages(['category' => 'Move or delete its sub-categories and articles first.']);
+            throw ValidationException::withMessages(['category' => __('articles.errors.move_delete_sub_categories_articles_first')]);
         }
 
         $media = [$category->image, ...$this->seo->imagesFor($category)];
@@ -167,11 +167,11 @@ class CategoryService
         $parent = $this->categories->find((int) $parentId);
 
         if ($parent === null || ! $parent->isRoot()) {
-            throw ValidationException::withMessages(['parent_id' => 'Pick a main category as the parent (only two levels are allowed).']);
+            throw ValidationException::withMessages(['parent_id' => __('articles.errors.pick_main_category_parent_only_two')]);
         }
 
         if ($category !== null && ($parent->id === $category->id || $this->categories->hasChildren($category))) {
-            throw ValidationException::withMessages(['parent_id' => 'A category that has sub-categories cannot become a sub-category.']);
+            throw ValidationException::withMessages(['parent_id' => __('articles.errors.category_has_sub_categories_cannot_become')]);
         }
     }
 }

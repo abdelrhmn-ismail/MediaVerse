@@ -152,4 +152,13 @@ return [
         'published_empty' => 'Nothing published yet.',
         'views' => ':count views',
     ],
+    'errors' => [
+        'move_delete_sub_categories_articles_first' => 'Move or delete its sub-categories and articles first.',
+        'pick_main_category_parent_only_two' => 'Pick a main category as the parent (only two levels are allowed).',
+        'category_has_sub_categories_cannot_become' => 'A category that has sub-categories cannot become a sub-category.',
+        'only_editor_can_change_article' => 'Only an editor can change this article.',
+        'only_editors_can_publish_schedule_submit' => 'Only editors can publish or schedule. Submit the article for review instead.',
+        'pick_date_time_future_schedule_article' => 'Pick a date and time in the future to schedule the article.',
+        'add_alt_text_featured_image_before' => 'Add alt text for the featured image before publishing: describe the image for screen readers and image search.',
+    ],
 ];

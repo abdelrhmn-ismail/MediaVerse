@@ -88,7 +88,7 @@ For now there are two languages: **English (default)** and **Arabic**.
 - [x] 6. Site dashboard, SEO: settings, health, overview, redirects, 404s, robots, IndexNow, index rules, previews. Done: the live SEO checklist (SeoAnalyzer) follows the admin language; issues saved with the score stay English (data shown on SEO health).
 - [x] 7. Site dashboard, analytics: every report page, widget, chart, map and CSV header. Done: report titles, columns, weekdays, time buckets and device names go through `Modules\Analytics\Support\Label` (dictionary `analytics.labels`) on screen; CSV files and the weekly email stay English. Report cache keys include the admin language.
 - [x] 8. Site dashboard, settings and the rest: site settings tabs, header and footer, newsletter, markets, newsroom settings. Done: markets screens and settings, theme toggle, hidden labels on the Integrations overview.
-- [ ] 9. Messages from services that admins see (validation errors, notifications); dates and numbers through Laravel/Filament formatting.
+- [x] 9. Messages from services that admins see (validation errors, notifications); dates and numbers through Laravel/Filament formatting. Done: every `ValidationException` message of the services is a key (English text unchanged); Arabic `validation.php`; numbers keep Western digits in Arabic (tables and schemas use the `en` number locale), dates use translated month and day names.
 - [ ] 10. `lang:check` command; every key in both languages; no direct text left in admin code.
 - [ ] 11. Tests: switching language, Arabic pages render (RTL, no missing keys) for the main screens, and `lang:check` passes. Docs (README, AGENTS.md rule, CLAUDE.md).
 

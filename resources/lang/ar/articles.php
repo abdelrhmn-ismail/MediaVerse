@@ -152,4 +152,13 @@ return [
         'published_empty' => 'لم يُنشر شيء بعد.',
         'views' => ':count مشاهدة',
     ],
+    'errors' => [
+        'move_delete_sub_categories_articles_first' => 'انقل أو احذف التصنيفات الفرعية والمقالات أولًا.',
+        'pick_main_category_parent_only_two' => 'اختر تصنيفًا رئيسيًا كأب (مسموح بمستويين فقط).',
+        'category_has_sub_categories_cannot_become' => 'التصنيف الذي له تصنيفات فرعية لا يمكن أن يصبح تصنيفًا فرعيًا.',
+        'only_editor_can_change_article' => 'المحرر فقط يمكنه تعديل هذا المقال.',
+        'only_editors_can_publish_schedule_submit' => 'المحررون فقط يمكنهم النشر أو الجدولة. أرسل المقال للمراجعة بدلًا من ذلك.',
+        'pick_date_time_future_schedule_article' => 'اختر تاريخًا ووقتًا في المستقبل لجدولة المقال.',
+        'add_alt_text_featured_image_before' => 'أضف نصًا بديلًا للصورة الرئيسية قبل النشر: صف الصورة لقارئات الشاشة والبحث بالصور.',
+    ],
 ];

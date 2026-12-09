@@ -107,7 +107,7 @@ class MenuService
             $children = array_values($row['children'] ?? []);
 
             if ($children !== [] && ! $location->allowsChildren()) {
-                throw ValidationException::withMessages([$location->value => 'Footer links cannot have sub-links.']);
+                throw ValidationException::withMessages([$location->value => __('pages.errors.footer_links_cannot_have_sub_links')]);
             }
 
             $item['children'] = array_map(
@@ -261,7 +261,7 @@ class MenuService
                 $targetId = (int) ($row['category_id'] ?? 0);
 
                 if ($this->categories->find($targetId) === null) {
-                    throw ValidationException::withMessages(["{$key}.category_id" => 'Pick a category.']);
+                    throw ValidationException::withMessages(["{$key}.category_id" => __('pages.errors.pick_category')]);
                 }
                 break;
 
@@ -269,7 +269,7 @@ class MenuService
                 $targetId = (int) ($row['page_id'] ?? 0);
 
                 if ($this->pages->find($targetId) === null) {
-                    throw ValidationException::withMessages(["{$key}.page_id" => 'Pick a page.']);
+                    throw ValidationException::withMessages(["{$key}.page_id" => __('pages.errors.pick_page')]);
                 }
                 break;
 
@@ -277,16 +277,16 @@ class MenuService
                 $url = trim((string) ($row['url'] ?? ''));
 
                 if (! $this->isValidUrl($url)) {
-                    throw ValidationException::withMessages(["{$key}.url" => 'Enter a full URL (https://...) or a path on this site (/...).']);
+                    throw ValidationException::withMessages(["{$key}.url" => __('pages.errors.enter_full_url_https_path_site')]);
                 }
 
                 if ($label === null) {
-                    throw ValidationException::withMessages(["{$key}.label" => 'A custom link needs a label.']);
+                    throw ValidationException::withMessages(["{$key}.label" => __('pages.errors.custom_link_needs_label')]);
                 }
                 break;
 
             default:
-                throw ValidationException::withMessages(["{$key}.type" => 'Pick what the link points to.']);
+                throw ValidationException::withMessages(["{$key}.type" => __('pages.errors.pick_what_link_points')]);
         }
 
         return [

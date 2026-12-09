@@ -165,4 +165,7 @@ return [
     'create_site' => [
         'created' => 'Site created with its own database',
     ],
+    'errors' => [
+        'reserved_id' => '":id" is used by the media storage. Pick another site ID.',
+    ],
 ];

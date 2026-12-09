@@ -373,7 +373,7 @@ class MarketService
         $other = $this->instruments->findBySymbol($data['symbol']);
 
         if ($other !== null && $other->id !== $current?->id) {
-            throw ValidationException::withMessages(['symbol' => 'This site already shows '.$data['symbol'].'.']);
+            throw ValidationException::withMessages(['symbol' => __('markets.errors.exists', ['symbol' => $data['symbol']])]);
         }
 
         $data['group'] = MarketGroup::from($data['group']);

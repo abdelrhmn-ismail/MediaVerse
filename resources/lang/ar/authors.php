@@ -20,4 +20,7 @@ return [
         'articles' => 'المقالات',
         'active' => 'مفعّل',
     ],
+    'errors' => [
+        'author_has_articles_deactivate_author_instead' => 'لهذا الكاتب مقالات. أوقف الكاتب بدلًا من ذلك، أو انقل المقالات أولًا.',
+    ],
 ];

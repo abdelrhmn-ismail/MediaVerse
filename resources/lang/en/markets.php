@@ -54,4 +54,7 @@ return [
         'no_instruments_yet' => 'No instruments yet',
         'click_add_default_instruments_indices_stocks' => 'Click "Add default instruments" for indices, stocks, currencies, commodities and crypto, or add your own.',
     ],
+    'errors' => [
+        'exists' => 'This site already shows :symbol.',
+    ],
 ];

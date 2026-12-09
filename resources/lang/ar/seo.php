@@ -335,4 +335,14 @@ return [
         'new_article_https_other_site_com' => '/new-article أو https://other-site.com/page',
         'path_site_full_url' => 'مسار في هذا الموقع أو رابط كامل.',
     ],
+    'errors' => [
+        'pick_301_302_410' => 'اختر 301 أو 302 أو 410.',
+        'enter_old_path_e_g_old' => 'أدخل المسار القديم، مثل ‎/old-article. لا يمكن تحويل الصفحة الرئيسية.',
+        'paths_can_up_255_characters_long' => 'يمكن أن يصل طول المسار إلى 255 حرفًا.',
+        'enter_where_old_path_should_go' => 'أدخل إلى أين يجب أن يذهب المسار القديم.',
+        'target_redirects_too_many_times_point' => 'الهدف يُحوَّل مرات كثيرة. وجّهه إلى الصفحة النهائية.',
+        'redirect_cannot_point_own_path' => 'لا يمكن أن يشير التحويل إلى مساره نفسه.',
+        'loop' => 'هذا سيُنشئ حلقة تحويل: الهدف يحوّل بالفعل إلى :path.',
+        'exists' => ':path له تحويل بالفعل. عدّل ذلك التحويل بدلًا من ذلك.',
+    ],
 ];

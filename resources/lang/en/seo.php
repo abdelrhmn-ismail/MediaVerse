@@ -335,4 +335,14 @@ return [
         'new_article_https_other_site_com' => '/new-article or https://other-site.com/page',
         'path_site_full_url' => 'A path on this site or a full URL.',
     ],
+    'errors' => [
+        'pick_301_302_410' => 'Pick 301, 302 or 410.',
+        'enter_old_path_e_g_old' => 'Enter the old path, e.g. /old-article. The home page cannot be redirected.',
+        'paths_can_up_255_characters_long' => 'Paths can be up to 255 characters long.',
+        'enter_where_old_path_should_go' => 'Enter where the old path should go.',
+        'target_redirects_too_many_times_point' => 'The target redirects too many times. Point to the final page.',
+        'redirect_cannot_point_own_path' => 'A redirect cannot point to its own path.',
+        'loop' => 'This would create a redirect loop: the target already redirects back to :path.',
+        'exists' => ':path already has a redirect. Edit that one instead.',
+    ],
 ];

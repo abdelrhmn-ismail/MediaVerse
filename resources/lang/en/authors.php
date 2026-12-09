@@ -20,4 +20,7 @@ return [
         'articles' => 'Articles',
         'active' => 'Active',
     ],
+    'errors' => [
+        'author_has_articles_deactivate_author_instead' => 'This author has articles. Deactivate the author instead, or move the articles first.',
+    ],
 ];

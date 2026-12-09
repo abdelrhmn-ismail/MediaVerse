@@ -53,6 +53,7 @@ class CoreServiceProvider extends ModuleServiceProvider
 
         // Every admin table looks and works the same (striping, paging, search, "Actions" menu).
         \Filament\Tables\Table::configureUsing(fn (\Filament\Tables\Table $table) => \Modules\Core\Filament\Tables\TableDefaults::apply($table));
+        \Filament\Schemas\Schema::configureUsing(fn (\Filament\Schemas\Schema $schema) => $schema->defaultNumberLocale('en'));
 
         // Fields, columns and filters without a label of their own: the shared dictionary (fields.php).
         \Modules\Core\Filament\FieldLabels::register();

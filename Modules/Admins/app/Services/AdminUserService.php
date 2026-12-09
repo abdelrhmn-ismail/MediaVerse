@@ -66,7 +66,7 @@ class AdminUserService
         $newRole = isset($data['role']) ? AdminRole::from($data['role'] instanceof AdminRole ? $data['role']->value : $data['role']) : $user->role;
 
         if ($user->isSuperAdmin() && $newRole !== AdminRole::SuperAdmin && $this->isLastSuperAdmin($user)) {
-            throw ValidationException::withMessages(['role' => 'The last Super Admin cannot be demoted.']);
+            throw ValidationException::withMessages(['role' => __('admins.errors.last_super_admin_cannot_demoted')]);
         }
 
         /** @var User */
@@ -85,7 +85,7 @@ class AdminUserService
     public function delete(User $user, ?User $actingUser = null): void
     {
         if (! $this->canDelete($user, $actingUser)) {
-            throw ValidationException::withMessages(['user' => 'You cannot delete your own account or the last Super Admin.']);
+            throw ValidationException::withMessages(['user' => __('admins.errors.cannot_delete_own_account_last_super')]);
         }
 
         $this->users->delete($user);

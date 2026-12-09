@@ -54,4 +54,15 @@ return [
         'add_pages_every_site_needs_about' => 'Add the pages every site needs: About, Contact, Privacy policy, Terms of use.',
         'view_site' => 'View on site',
     ],
+    'errors' => [
+        'enter_title_slug' => 'Enter a title or a slug.',
+        'footer_links_cannot_have_sub_links' => 'Footer links cannot have sub-links.',
+        'pick_category' => 'Pick a category.',
+        'pick_page' => 'Pick a page.',
+        'enter_full_url_https_path_site' => 'Enter a full URL (https://...) or a path on this site (/...).',
+        'custom_link_needs_label' => 'A custom link needs a label.',
+        'pick_what_link_points' => 'Pick what the link points to.',
+        'reserved' => '":slug" is used by the site itself. Pick another slug.',
+        'category_slug' => 'A category already uses ":slug". Pick another slug.',
+    ],
 ];

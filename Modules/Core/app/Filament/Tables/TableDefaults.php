@@ -19,6 +19,8 @@ class TableDefaults
     {
         return $table
             ->striped()
+            // Western digits in every language (Arabic dates show them too).
+            ->defaultNumberLocale('en')
             ->paginationPageOptions(self::PAGE_OPTIONS)
             ->defaultPaginationPageOption(20)
             ->extremePaginationLinks()
