@@ -1,0 +1,78 @@
+# Phase 18 — Admin panel in Arabic and English
+
+Branch: built on the current branch (`phase-15-ai-newsroom`), step by step. Asked by the owner (Dec 10, 2026):
+- translate the whole dashboard;
+- every text an admin sees goes through a translation key;
+- the values live in files under `resources/`, so more languages can be added later.
+
+For now there are two languages: **English (default)** and **Arabic**.
+
+## Scope
+- **Translated:** both Filament panels, the platform admin (`/admin`) and every site dashboard (`/admin/site/{site}`). That covers:
+  - the sidebar: navigation groups, labels and badges;
+  - page titles, headings and subheadings;
+  - forms: labels, placeholders, helper texts, options;
+  - tables: columns, filters, empty states;
+  - actions, modals, notifications, widgets and charts;
+  - enum labels shown in the admin;
+  - the admin's own Blade views (`resources/views/filament`, `Modules/*/resources/views/filament`);
+  - error messages from services that admins see (`ValidationException` messages).
+- **Not translated:**
+  - the public sites: they stay English;
+  - article content;
+  - the weekly analytics email: English for now, a later step can use the admin's language;
+  - log and activity records already stored.
+- Filament's own texts (buttons, pagination, "Search", dates) already ship in Arabic with Filament. Switching the app locale is enough for them.
+
+## How it works
+- **Where the text lives:**
+  - Laravel reads `resources/lang` when there is no root `lang/` folder.
+  - `resources/lang/en/*.php` and `resources/lang/ar/*.php` hold the values, one file per area:
+    - `nav.php`: sidebar groups and labels;
+    - `common.php`: shared words (Save, Status, Site, ...);
+    - `articles.php`, `seo.php`, `analytics.php`, `newsroom.php`, `integrations.php`, `sites.php`, `admins.php`, `media.php`, `comments.php`, `pages.php`, `markets.php`, `newsletter.php`, `activity.php`;
+    - `enums.php`: enum labels.
+  - Keys look like `__('articles.fields.title')`.
+  - A text with a value inside uses a placeholder: `__('newsroom.stories.found', ['count' => $n])`.
+  - Plurals use `trans_choice`.
+- **Languages:**
+  - `config/admin-locales.php` lists the languages (`en` => English, `ar` => العربية). Adding a language means adding a folder under `resources/lang` and a line in that file.
+  - The default is English (`APP_LOCALE=en`).
+- **Who sees which language:**
+  - Each admin picks a language from the user menu (top right). It is saved on the admin user (new central column `users.locale`), so it follows them on any device.
+  - A panel middleware (`SetAdminLocale`) sets the locale on every admin request.
+- **Arabic layout:**
+  - Filament switches to right-to-left on its own when the locale is `ar`.
+  - The admin's own views use logical CSS (`ms-`/`me-`, `start`/`end`) instead of left/right.
+  - Charts and maps are checked in both directions.
+  - An Arabic font is loaded in the admin theme (e.g. IBM Plex Sans Arabic or Cairo).
+- **Missing keys:**
+  - English is the fallback, so a missing Arabic value shows English, never a raw key.
+  - `php artisan lang:check` lists:
+    - keys present in one language but not the other;
+    - texts in Filament classes and admin views that are still written directly (not through `__()`).
+- **Rule for new code (added to AGENTS.md):** every admin text goes through `__()`, with the value in `resources/lang/en` and `resources/lang/ar`.
+
+## Steps
+- [ ] 0. Inventory: list every admin text per module (Filament classes, admin views, enums, service messages); decide the file per area and the key names.
+- [ ] 1. Base:
+  - `resources/lang/{en,ar}`;
+  - the `admin-locales` config;
+  - the `users.locale` column;
+  - the language switcher in the user menu of both panels;
+  - the `SetAdminLocale` middleware;
+  - an Arabic font;
+  - an RTL check of the layout and the theme toggle.
+- [ ] 2. Sidebar of both panels: groups, labels and badges (`nav.php`); the site switcher; the user menu.
+- [ ] 3. Enums shown in the admin (statuses, roles, niches, article types, ...): `getLabel()` reads `enums.php`.
+- [ ] 4. Platform admin: Sites, Admins, Platform health, Search all sites, Activity, Integrations.
+- [ ] 5. Site dashboard, content: Articles, Categories, Tags, Authors, Pages and menus, Media, Comments, Editorial calendar, Write with AI, Story ideas.
+- [ ] 6. Site dashboard, SEO: settings, health, overview, redirects, 404s, robots, IndexNow, index rules, previews.
+- [ ] 7. Site dashboard, analytics: every report page, widget, chart, map and CSV header.
+- [ ] 8. Site dashboard, settings and the rest: site settings tabs, header and footer, newsletter, markets, newsroom settings.
+- [ ] 9. Messages from services that admins see (validation errors, notifications); dates and numbers through Laravel/Filament formatting.
+- [ ] 10. `lang:check` command; every key in both languages; no direct text left in admin code.
+- [ ] 11. Tests: switching language, Arabic pages render (RTL, no missing keys) for the main screens, and `lang:check` passes. Docs (README, AGENTS.md rule, CLAUDE.md).
+
+## Done when
+An admin switches to Arabic from the user menu. Every screen of both panels then shows Arabic, right to left, with no English text left except proper names and the content itself. Switching back shows English. Adding a third language means adding a new folder of files and one config line, with no code changes.

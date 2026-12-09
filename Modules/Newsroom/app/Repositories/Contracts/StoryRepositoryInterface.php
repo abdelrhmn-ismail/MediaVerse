@@ -15,4 +15,12 @@ interface StoryRepositoryInterface extends RepositoryInterface
 {
     /** @return Collection<int, Story> the latest stories, newest first, with their article */
     public function latest(int $limit): Collection;
+
+    /** @return Collection<int, Story> stories found or seen since then, to match new items against */
+    public function seenSince(\Carbon\CarbonInterface $since): Collection;
+
+    /** Marks found stories not seen since then as skipped; returns how many. */
+    public function skipUnseenSince(\Carbon\CarbonInterface $since, string $reason): int;
+
+    public function findByFingerprint(string $fingerprint): ?Story;
 }

@@ -139,6 +139,15 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
     }
 
     /** Live articles, newest first, with what cards need. */
+    public function titlesSince(\Carbon\CarbonInterface $since): array
+    {
+        return $this->query()
+            ->where('status', '!=', ArticleStatus::Archived)
+            ->where(fn (Builder $q) => $q->where('created_at', '>=', $since)->orWhere('published_at', '>=', $since))
+            ->pluck('title', 'id')
+            ->all();
+    }
+
     protected function live(): Builder
     {
         return $this->query()->live()->with(['category.parent', 'author'])->orderByDesc('published_at');

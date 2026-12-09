@@ -23,9 +23,11 @@ class Story extends Model
         'keywords' => 'array',
         'notes' => 'array',
         'sources' => 'array',
+        'signals' => 'array',
         'plan_date' => 'date',
         'publish_at' => 'datetime',
         'found_at' => 'datetime',
+        'last_seen_at' => 'datetime',
         'source_published_at' => 'datetime',
     ];
 

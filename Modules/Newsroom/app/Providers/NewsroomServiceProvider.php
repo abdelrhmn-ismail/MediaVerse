@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Newsroom\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class NewsroomServiceProvider extends ModuleServiceProvider
@@ -23,7 +24,9 @@ class NewsroomServiceProvider extends ModuleServiceProvider
      *
      * @var string[]
      */
-    protected array $commands = [];
+    protected array $commands = [
+        \Modules\Newsroom\Console\DiscoverCommand::class,
+    ];
 
     /**
      * Repository bindings: interface => implementation.
@@ -36,4 +39,10 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\StoryRepository::class,
         \Modules\Newsroom\Repositories\Contracts\SourceRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\SourceRepository::class,
     ];
+
+    protected function configureSchedules(Schedule $schedule): void
+    {
+        // Sites with the newsroom off are passed over inside the command.
+        $schedule->command('newsroom:discover')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground();
+    }
 }

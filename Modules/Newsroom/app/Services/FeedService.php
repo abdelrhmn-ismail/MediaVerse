@@ -101,9 +101,9 @@ class FeedService
     }
 
     /**
-     * Every item of every active feed, fetched together.
+     * Every item of every active feed, fetched together; "site" is the feed's name.
      *
-     * @return list<array{title: string, summary: string, link: string, time: int}>
+     * @return list<array{title: string, summary: string, link: string, time: int, site: string}>
      */
     public function items(): array
     {
@@ -129,7 +129,9 @@ class FeedService
                 'last_error' => $ok ? ($parsed === [] ? 'No items' : null) : ($response instanceof Response ? 'HTTP '.$response->status() : 'No answer'),
             ]);
 
-            $items = [...$items, ...$parsed];
+            foreach ($parsed as $item) {
+                $items[] = $item + ['site' => $feed->name];
+            }
         }
 
         return $items;

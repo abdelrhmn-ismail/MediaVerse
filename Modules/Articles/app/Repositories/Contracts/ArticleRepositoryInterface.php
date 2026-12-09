@@ -112,4 +112,7 @@ interface ArticleRepositoryInterface extends RepositoryInterface
      * @return array<int, array{category_id: ?int, category: ?string, author_id: ?int, author: ?string}> keyed by article id
      */
     public function categoryAndAuthorOf(array $ids): array;
+
+    /** @return array<int, string> id => title of articles created or published since then (archived ones left out) */
+    public function titlesSince(\Carbon\CarbonInterface $since): array;
 }

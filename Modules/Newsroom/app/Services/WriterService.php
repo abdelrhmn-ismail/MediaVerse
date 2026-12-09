@@ -57,11 +57,39 @@ class WriterService
             'category_id' => $categoryId,
         ]);
 
+        return $this->run($story, $topic, $type, $links, $categoryId, $instructions, $adminUserId, false);
+    }
+
+    /**
+     * Writes a story found by discovery: its own items are the first sources, then the feeds and
+     * GDELT fill up to the number of sources needed.
+     *
+     * @return array{story: Story, article: Article|null, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
+     */
+    public function writeStory(Story $story, ?ArticleType $type = null, ?int $adminUserId = null): array
+    {
+        $type ??= $story->type ?? ArticleType::News;
+        $links = array_values(array_unique(array_filter(array_column((array) $story->signals, 'url'), 'is_string')));
+        $topic = trim($story->title.($story->angle ? ". Angle: {$story->angle}" : ''));
+
+        $this->stories->update($story, ['status' => StoryStatus::Writing, 'type' => $type, 'error' => null]);
+
+        return $this->run($story, $topic, $type, array_slice($links, 0, 8), $story->category_id, '', $adminUserId, true);
+    }
+
+    /**
+     * Research → write → check (→ one revision) → draft.
+     *
+     * @param  list<string>  $links
+     * @return array{story: Story, article: Article|null, words: int, tokens: int, models: list<string>, problems: list<string>, error: string|null}
+     */
+    protected function run(Story $story, string $topic, ArticleType $type, array $links, ?int $categoryId, string $instructions, ?int $adminUserId, bool $searchMore): array
+    {
         $tokens = 0;
         $models = [];
 
         try {
-            $research = $this->research->research($topic, $links, ['story_id' => $story->id]);
+            $research = $this->research->research($topic, $links, ['story_id' => $story->id], $searchMore);
             $tokens += $research['tokens'];
             $models = [...$models, ...$research['models']];
 

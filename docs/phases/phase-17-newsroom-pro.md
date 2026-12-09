@@ -2,7 +2,7 @@
 
 Branch `phase-17-newsroom-pro`. Asked by the owner (Dec 9, 2026): "look at the platform (admin and the sites) and plan advanced things that make the work faster, make publishing automatic, improve SEO, and make the automatic AI find more trending stories."
 
-**Status: plan only, waiting for the owner to pick the order.** It builds on phase 15. Phase 15 steps 3–8 (discovery, planner, writer, quality gate, images, publishing) come first, because most items here extend them.
+**Status: the owner approved the suggested order (Dec 9, 2026).** It builds on phase 15. Phase 15 steps 3–8 (discovery, planner, writer, quality gate, images, publishing) come first, because most items here extend them.
 
 ## Where the platform stands (Dec 9, 2026)
 - **Admin:** one dashboard per site, with content, media, comments, pages and menus. It also has SEO tools (redirects, 404s, robots, IndexNow, index rules, SEO score per article), full analytics, Integrations, and Write with AI (one article from a topic, checked, saved as a draft).
@@ -179,7 +179,7 @@ The goal is to find the story early, while search interest is rising, not after 
 | 10 | Smarter writer, learning loop, control room, cleanup (D, E, C5–C8) | Keeps quality rising as volume grows |
 
 ## Steps
-- [ ] 0. Owner picks the order and what to drop (default: the table above)
+- [x] 0. Owner picks the order and what to drop: the table above, as is (Dec 9, 2026)
 - [ ] 1. Trend radar: new signal readers, snapshots and growth scoring, story grouping, radar screen
 - [ ] 2. Fast lane for breaking stories and article updates ("Developing", `LiveBlogPosting`, `dateModified`)
 - [ ] 3. Google Search Console integration: data per article, headline, striking-distance and decay suggestions, index status

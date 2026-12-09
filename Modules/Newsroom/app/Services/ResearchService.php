@@ -29,15 +29,16 @@ class ResearchService
     /**
      * @param  list<string>  $links  the editor's source links (may be empty)
      * @param  array{story_id?: int|null}  $context
+     * @param  bool  $searchMore  also look in the feeds and GDELT after the links (stories found by discovery)
      * @return array{sources: list<array{url: string, title: string, site: string, text: string}>, notes: array<string, mixed>, models: list<string>, tokens: int, skipped: list<string>}
      *
      * @throws \RuntimeException when no source can be read
      */
-    public function research(string $topic, array $links, array $context = []): array
+    public function research(string $topic, array $links, array $context = [], bool $searchMore = false): array
     {
         $skipped = [];
         $sources = [];
-        $candidates = $links !== [] ? $links : $this->candidates($topic);
+        $candidates = $links === [] ? $this->candidates($topic) : ($searchMore ? array_values(array_unique([...$links, ...$this->candidates($topic)])) : $links);
 
         foreach ($candidates as $url) {
             if (count($sources) >= self::MAX_SOURCES) {
@@ -56,7 +57,7 @@ class ResearchService
         }
 
         if ($sources === []) {
-            throw new \RuntimeException($links !== []
+            throw new \RuntimeException($links !== [] && ! $searchMore
                 ? 'None of the links could be read (blocked, not an article, or not public). Try other links.'
                 : 'No recent articles about this topic were found in the site\'s news feeds or the GDELT news index. Try other words, or add one or more source links.');
         }
