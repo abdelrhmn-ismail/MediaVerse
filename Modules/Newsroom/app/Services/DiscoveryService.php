@@ -15,13 +15,15 @@ use Modules\Newsroom\Support\Headline;
 use Throwable;
 
 /**
- * Finds the day's stories for the current site, for free:
- *   1. reads the site's news feeds and Google Trends "Trending now" for the site's country;
+ * Finds the day's stories for the current site, for free (the trend radar):
+ *   1. reads the site's news feeds and Google Trends "Trending now" for the site's countries;
  *   2. groups items about the same story (shared headline words);
  *   3. matches them with stories already found (adds the new items) and with the site's own
  *      articles (already covered: skipped);
  *   4. asks the AI once how well each new story fits the site (0-10; off-topic ones are skipped);
- *   5. scores each story (fresh, how many outlets, search volume, fit) for the planner.
+ *   5. scores each story for the planner: fresh, how many outlets, how fast it grows (outlets
+ *      with an item in the last two hours), how much people look it up (Google Trends volume,
+ *      Wikipedia views, the site's own searches) and fit. A fast-growing story is marked rising.
  */
 class DiscoveryService
 {
@@ -43,6 +45,15 @@ class DiscoveryService
     /** Items kept per story. */
     public const MAX_SIGNALS = 15;
 
+    /** Growth counts outlets with an item this recent. */
+    public const GROWTH_HOURS = 2;
+
+    /** A story is rising when at least this many outlets covered it in the last GROWTH_HOURS... */
+    public const RISING_GROWTH = 3;
+
+    /** ...and its fit (when rated) is at least this. */
+    public const RISING_FIT = 6;
+
     public function __construct(
         protected FeedService $feeds,
         protected TrendsService $trends,
@@ -51,6 +62,7 @@ class DiscoveryService
         protected StoryRepositoryInterface $stories,
         protected ArticleRepositoryInterface $articles,
         protected CategoryRepositoryInterface $categories,
+        protected InterestService $interest,
     ) {
     }
 
@@ -68,6 +80,8 @@ class DiscoveryService
         ])->all();
 
         $covered = array_map(Headline::words(...), $this->articles->titlesSince($since));
+        $terms = $this->interest->terms();
+        $merged = [];
 
         $summary = ['items' => array_sum(array_map(static fn (array $c): int => count($c['signals']), $clusters)), 'stories' => count($clusters), 'new' => 0, 'updated' => 0, 'covered' => 0, 'off_topic' => 0, 'dropped' => 0, 'rated' => false];
         $fresh = [];
@@ -76,13 +90,16 @@ class DiscoveryService
             $story = $this->matchStory($cluster, $known) ?? $this->stories->findByFingerprint(Headline::fingerprint($cluster['words']));
 
             if ($story !== null) {
-                $this->merge($story, $cluster);
+                $this->merge($story, $cluster, $terms);
+                $merged[$story->id] = true;
                 $summary['updated']++;
 
                 continue;
             }
 
             $cluster['covered'] = $this->coveredBy($cluster, $covered);
+            $cluster['growth'] = self::growthOf($cluster['signals']);
+            $cluster['interest'] = InterestService::interestOf(array_merge(...$cluster['members']), $terms);
             $fresh[] = $cluster;
         }
 
@@ -115,6 +132,7 @@ class DiscoveryService
             $fingerprints[$fingerprint] = true;
             $fit = $fits[$cluster['title']] ?? null;
             [$status, $reason] = $this->verdict($cluster, $fit);
+            $score = $this->score($cluster, $fit);
 
             $this->stories->create([
                 'fingerprint' => $fingerprint,
@@ -127,8 +145,11 @@ class DiscoveryService
                 'signals' => array_slice($cluster['signals'], 0, self::MAX_SIGNALS),
                 'source_count' => count($cluster['sites']),
                 'search_volume' => $cluster['volume'],
+                'growth' => $cluster['growth'],
+                'interest' => $cluster['interest'],
+                'rising_at' => $status === StoryStatus::New && self::isRising($cluster['growth'], $fit) ? now() : null,
                 'niche_fit' => $fit,
-                'score' => $this->score($cluster, $fit),
+                'score' => $score,
                 'status' => $status,
                 'error' => $reason,
             ]);
@@ -140,6 +161,13 @@ class DiscoveryService
             }]++;
         }
 
+        // Stories that got no new item this run slow down: their growth and score are worked out again.
+        foreach (array_column($known, 'story') as $story) {
+            if (! isset($merged[$story->id]) && $story->growth > 0) {
+                $this->rescore($story);
+            }
+        }
+
         $summary['dropped'] = $this->stories->skipUnseenSince(now()->subHours(self::STALE_HOURS), 'No longer in the news.');
 
         return $summary;
@@ -148,17 +176,63 @@ class DiscoveryService
     /** Stores the AI's fit for a story found earlier, scores it again, and skips it when off-topic. */
     protected function applyFit(Story $story, int $fit): void
     {
-        $cluster = [
+        $this->stories->update($story, [
+            'niche_fit' => $fit,
+            'score' => $this->score($this->storyCluster($story), $fit),
+            ...($fit < self::MIN_FIT ? ['status' => StoryStatus::Skipped, 'error' => "Off-topic for the site (fit {$fit}/10)."] : []),
+            ...($fit >= self::MIN_FIT && $story->rising_at === null && self::isRising((int) $story->growth, $fit) ? ['rising_at' => now()] : []),
+        ]);
+    }
+
+    /** Growth and score of a known story from its own items (it got nothing new this run). */
+    protected function rescore(Story $story): void
+    {
+        $growth = self::growthOf((array) $story->signals);
+        $cluster = ['growth' => $growth] + $this->storyCluster($story);
+
+        $this->stories->update($story, ['growth' => $growth, 'score' => $this->score($cluster, $story->niche_fit)]);
+    }
+
+    /**
+     * The scoring fields of a stored story.
+     *
+     * @return array{sites: array<string, true>, volume: int, newest: int, growth: int, interest: int}
+     */
+    protected function storyCluster(Story $story): array
+    {
+        return [
             'sites' => array_fill_keys(array_unique(array_map(static fn (array $s): string => mb_strtolower((string) $s['site']), (array) $story->signals)), true),
             'volume' => (int) $story->search_volume,
             'newest' => $story->source_published_at?->getTimestamp() ?? 0,
+            'growth' => (int) $story->growth,
+            'interest' => (int) $story->interest,
         ];
+    }
 
-        $this->stories->update($story, [
-            'niche_fit' => $fit,
-            'score' => $this->score($cluster, $fit),
-            ...($fit < self::MIN_FIT ? ['status' => StoryStatus::Skipped, 'error' => "Off-topic for the site (fit {$fit}/10)."] : []),
-        ]);
+    /**
+     * Outlets with an item in the last GROWTH_HOURS: how fast the story spreads right now.
+     *
+     * @param  list<array<string, mixed>>  $signals
+     */
+    public static function growthOf(array $signals): int
+    {
+        $since = time() - self::GROWTH_HOURS * 3600;
+        $sites = [];
+
+        foreach ($signals as $signal) {
+            $time = isset($signal['time']) ? strtotime((string) $signal['time']) : false;
+
+            if ($time !== false && $time >= $since) {
+                $sites[mb_strtolower((string) ($signal['site'] ?? ''))] = true;
+            }
+        }
+
+        return min(255, count($sites));
+    }
+
+    public static function isRising(int $growth, ?int $fit): bool
+    {
+        return $growth >= self::RISING_GROWTH && ($fit === null || $fit >= self::RISING_FIT);
     }
 
     /** An editor drops a found story ("not for us"). */
@@ -174,7 +248,8 @@ class DiscoveryService
     }
 
     /**
-     * Every recent item: the site's feeds, and Google Trends (each trend with its news articles).
+     * Every recent item: the site's feeds, and Google Trends for each of the site's countries
+     * (each trend with its news articles).
      *
      * @return list<array{title: string, url: string, site: string, time: int, kind: string, volume?: int, trend?: string}>
      */
@@ -184,9 +259,18 @@ class DiscoveryService
         $oldest = now()->subHours(self::LOOKBACK_HOURS)->getTimestamp();
 
         if (config('newsroom.discovery.google_trends', true)) {
-            foreach ($this->trends->trending($this->newsroom->region()) as $trend) {
-                foreach ($trend['news'] as $news) {
-                    $items[] = ['title' => $news['title'], 'url' => $news['url'], 'site' => $news['site'], 'time' => $trend['time'], 'kind' => 'trends', 'volume' => $trend['volume'], 'trend' => $trend['term']];
+            $seen = [];
+
+            foreach ($this->newsroom->regions() as $region) {
+                foreach ($this->trends->trending($region) as $trend) {
+                    foreach ($trend['news'] as $news) {
+                        if (isset($seen[$news['url']])) {
+                            continue;
+                        }
+
+                        $seen[$news['url']] = true;
+                        $items[] = ['title' => $news['title'], 'url' => $news['url'], 'site' => $news['site'], 'time' => $trend['time'], 'kind' => 'trends', 'volume' => $trend['volume'], 'trend' => $trend['term'], 'region' => $region];
+                    }
                 }
             }
         }
@@ -302,7 +386,8 @@ class DiscoveryService
      *
      * @param  array<string, mixed>  $cluster
      */
-    protected function merge(Story $story, array $cluster): void
+    /** @param  list<array{term: string, words: list<string>, views: int, kind: string}>  $terms */
+    protected function merge(Story $story, array $cluster, array $terms = []): void
     {
         $signals = (array) $story->signals;
         $urls = array_column($signals, 'url');
@@ -320,15 +405,21 @@ class DiscoveryService
             'sites' => array_fill_keys($sites, true),
             'volume' => max((int) $story->search_volume, $cluster['volume']),
             'newest' => max($story->source_published_at?->getTimestamp() ?? 0, $cluster['newest']),
+            'growth' => self::growthOf($signals),
+            'interest' => max((int) $story->interest, InterestService::interestOf(array_merge(...$this->membersOf($story), ...$cluster['members']), $terms)),
         ];
+        $rising = $story->rising_at === null && $story->status === StoryStatus::New && self::isRising($merged['growth'], $story->niche_fit);
 
         $this->stories->update($story, [
             'signals' => $signals,
             'source_count' => count($sites),
             'search_volume' => $merged['volume'],
+            'growth' => $merged['growth'],
+            'interest' => $merged['interest'],
             'source_published_at' => $merged['newest'] > 0 ? date('Y-m-d H:i:s', $merged['newest']) : null,
             'last_seen_at' => now(),
             'score' => $this->score($merged, $story->niche_fit),
+            ...($rising ? ['rising_at' => now()] : []),
         ]);
     }
 
@@ -382,28 +473,35 @@ class DiscoveryService
     }
 
     /**
-     * 0-100: fresh (30), outlets covering it (25), search volume (25), fit with the site (20; 10
-     * when not rated yet).
+     * 0-100: fresh (25), outlets covering it (20), growth: outlets in the last two hours (20),
+     * interest: Google Trends volume, Wikipedia views or the site's own searches (20), fit with
+     * the site (15; 7 when not rated yet).
      *
-     * @param  array{sites: array<string, true>, volume: int, newest: int}  $cluster
+     * @param  array{sites: array<string, true>, volume: int, newest: int, growth?: int, interest?: int}  $cluster
      */
     public function score(array $cluster, ?int $fit): int
     {
         $hours = $cluster['newest'] > 0 ? (time() - $cluster['newest']) / 3600 : 24;
 
         $fresh = match (true) {
-            $hours <= 3 => 30,
-            $hours <= 6 => 24,
-            $hours <= 12 => 16,
-            $hours <= 24 => 8,
-            default => 3,
+            $hours <= 3 => 25,
+            $hours <= 6 => 20,
+            $hours <= 12 => 13,
+            $hours <= 24 => 7,
+            default => 2,
         };
 
-        $outlets = min(count($cluster['sites']), 5) * 5;
-        $search = $cluster['volume'] > 0 ? min(25, 10 + (int) round(log10(max(100, $cluster['volume'])) * 3)) : 0;
-        $niche = $fit === null ? 10 : max(0, min(10, $fit)) * 2;
+        $outlets = min(count($cluster['sites']), 5) * 4;
+        $growth = min(20, (int) ($cluster['growth'] ?? 0) * 5);
+        $volume = (int) $cluster['volume'];
+        $views = (int) ($cluster['interest'] ?? 0);
+        $interest = max(
+            $volume > 0 ? min(20, 8 + (int) round(log10(max(100, $volume)) * 2.5)) : 0,
+            $views > 0 ? min(20, 4 + (int) round(log10(max(100, $views)) * 2.5)) : 0,
+        );
+        $niche = $fit === null ? 7 : (int) round(max(0, min(10, $fit)) * 1.5);
 
-        return min(100, $fresh + $outlets + $search + $niche);
+        return min(100, $fresh + $outlets + $growth + $interest + $niche);
     }
 
     /**

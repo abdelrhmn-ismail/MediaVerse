@@ -16,6 +16,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
@@ -32,8 +33,9 @@ use UnitEnum;
 use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
- * The stories the newsroom found for the selected site (news feeds + Google Trends), best first.
- * An editor can write one now, skip it, or look for new stories.
+ * The trend radar of the selected site: the stories the newsroom found (news feeds, Google
+ * Trends), best first, with how fast each one grows and how much people look it up. An editor
+ * can write one now, add it to today's plan, skip it, or look for new stories.
  */
 class StoryIdeas extends Page implements HasTable
 {
@@ -94,12 +96,27 @@ class StoryIdeas extends Page implements HasTable
                     ->label(__('newsroom.story_ideas.story'))
                     ->wrap()
                     ->searchable()
+                    ->icon(fn (Story $story): ?Heroicon => $story->rising_at !== null ? Heroicon::OutlinedArrowTrendingUp : null)
+                    ->iconColor('danger')
+                    ->tooltip(fn (Story $story): ?string => $story->rising_at !== null ? __('newsroom.story_ideas.rising_since', ['time' => $story->rising_at->diffForHumans()]) : null)
                     ->description(fn (Story $story): string => $this->details($story)),
                 TextColumn::make('score')
                     ->badge()
                     ->color(fn (int $state): string => $state >= 60 ? 'success' : ($state >= 40 ? 'warning' : 'gray'))
                     ->sortable(),
                 TextColumn::make('source_count')->label(__('newsroom.story_ideas.outlets'))->numeric()->sortable()->alignEnd(),
+                TextColumn::make('growth')
+                    ->label(__('newsroom.story_ideas.growth'))
+                    ->tooltip(__('newsroom.story_ideas.growth_help'))
+                    ->formatStateUsing(fn (int $state): string => $state > 0 ? '+'.$state : '—')
+                    ->badge()
+                    ->color(fn (int $state): string => $state >= 3 ? 'danger' : ($state > 0 ? 'warning' : 'gray'))
+                    ->sortable()->alignEnd(),
+                TextColumn::make('interest')
+                    ->label(__('newsroom.story_ideas.interest'))
+                    ->tooltip(__('newsroom.story_ideas.interest_help'))
+                    ->formatStateUsing(fn (int $state): string => $state > 0 ? Number::abbreviate($state) : '—')
+                    ->sortable()->alignEnd(),
                 TextColumn::make('search_volume')
                     ->label(__('newsroom.story_ideas.searches'))
                     ->formatStateUsing(fn (int $state): string => $state > 0 ? Number::abbreviate($state).'+' : '—')
@@ -117,6 +134,10 @@ class StoryIdeas extends Page implements HasTable
                 SelectFilter::make('status')
                     ->options(StoryStatus::class)
                     ->default(StoryStatus::New->value),
+                TernaryFilter::make('rising')
+                    ->label(__('newsroom.story_ideas.rising'))
+                    ->nullable()
+                    ->attribute('rising_at'),
             ])
             ->recordActions([
                 Action::make('sources')

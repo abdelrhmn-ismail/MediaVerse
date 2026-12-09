@@ -180,7 +180,16 @@ The goal is to find the story early, while search interest is rising, not after 
 
 ## Steps
 - [x] 0. Owner picks the order and what to drop: the table above, as is (Dec 9, 2026)
-- [ ] 1. Trend radar: new signal readers, snapshots and growth scoring, story grouping, radar screen
+- [x] 1. Trend radar: new signal readers, snapshots and growth scoring, story grouping, radar screen
+  - Built (Dec 9, 2026, branch `phase-17-newsroom-pro`, on top of phase 15):
+    - **More signals:** Google Trends for the site's country plus up to four more (Settings › Newsroom › More countries for trends); Wikipedia's most-read English pages of the last full day (Wikimedia API, free, switch in Integrations › Trend sources); the site's own internal searches without results (last 7 days, 1,000 views each). Market movers and event calendars come with step 5 (data articles and events).
+    - **Growth instead of volume alone:** each run (every 30 minutes) counts the outlets with an item about the story in the last two hours (`growth`), and adds up the views of every looked-up topic whose words all appear in the story's headlines (`interest`). Stories that get nothing new slow down on the next run.
+    - **Score (0–100):** fresh 25, outlets 20, growth 20 (5 per outlet), interest 20 (Trends volume or views), fit 15.
+    - **Rising:** 3+ outlets in two hours and a fit of 6+ (or not rated yet) marks the story rising (`rising_at`), for the fast lane (step 2).
+    - **Grouping:** stays on shared headline words (it groups well in the trials); a story's newest items are kept. Embeddings only if duplicates show up.
+    - **Radar screen:** Story ideas now shows growth (+N, red from 3), "Looked up" views, a rising arrow with "Rising since", and a Rising filter, next to Write now, Add to today's plan and Skip.
+    - First run on finance: 500 Wikipedia pages read; 2 stories rising (Rivian, a San Francisco building sale: 3 outlets in two hours); 14 stories with looked-up interest (Warren Buffett 49k, Jensen Huang 36k, Rivian 21k).
+    - Tests written, not run (`RadarTest`).
 - [ ] 2. Fast lane for breaking stories and article updates ("Developing", `LiveBlogPosting`, `dateModified`)
 - [ ] 3. Google Search Console integration: data per article, headline, striking-distance and decay suggestions, index status
 - [ ] 4. Auto-publish by confidence, review queue upgrade, Telegram bot

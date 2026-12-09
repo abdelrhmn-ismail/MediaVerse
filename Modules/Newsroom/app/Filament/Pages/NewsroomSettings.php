@@ -72,6 +72,11 @@ class NewsroomSettings extends SettingsPage
                                 ->label(__('newsroom.newsroom_settings.country_trends'))
                                 ->length(2)->placeholder(__('newsroom.newsroom_settings.us'))->required()
                                 ->helperText(__('newsroom.newsroom_settings.two_letter_code_google_trends_us')),
+                            TextInput::make('newsroom.more_regions')
+                                ->label(__('newsroom.newsroom_settings.more_regions'))
+                                ->placeholder('GB, CA, AU')
+                                ->regex('/^\s*([A-Za-z]{2}\s*(,\s*[A-Za-z]{2}\s*)*)?$/')
+                                ->helperText(__('newsroom.newsroom_settings.more_regions_help')),
                             TextInput::make('newsroom.new_categories_per_day')
                                 ->label(__('newsroom.newsroom_settings.new_categories_day_most'))
                                 ->integer()->minValue(0)->maxValue(5)->required(),

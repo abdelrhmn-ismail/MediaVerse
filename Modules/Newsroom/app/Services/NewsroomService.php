@@ -87,6 +87,20 @@ class NewsroomService
         return strtoupper((string) $this->settings->get('newsroom.region', 'US')) ?: 'US';
     }
 
+    /**
+     * Countries whose Google Trends the radar reads: the main one first, then the extra ones
+     * (Settings › Newsroom), at most five.
+     *
+     * @return list<string>
+     */
+    public function regions(): array
+    {
+        $more = preg_split('/[\s,]+/', strtoupper((string) $this->settings->get('newsroom.more_regions', ''))) ?: [];
+        $more = array_filter($more, static fn (string $code): bool => (bool) preg_match('/^[A-Z]{2}$/', $code));
+
+        return array_slice(array_values(array_unique([$this->region(), ...$more])), 0, 5);
+    }
+
     public function newCategoriesPerDay(): int
     {
         return max(0, min(5, (int) $this->settings->get('newsroom.new_categories_per_day', 2)));

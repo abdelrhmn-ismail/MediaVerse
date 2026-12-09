@@ -95,5 +95,6 @@ return [
     'discovery' => [
         'google_trends' => true,
         'gdelt' => true,
+        'wikipedia' => true,
     ],
 ];
