@@ -2,7 +2,7 @@
 
 Multi-tenant Laravel platform that runs several English news sites (Finance, Gaming, General News) from one codebase. One database per site, managed from a single Filament admin panel. Full plan: [docs/PLAN.md](docs/PLAN.md).
 
-The owner talks in Egyptian Arabic; everything in the product (UI, content, code, docs) is English.
+The owner talks in Egyptian Arabic; everything in the product (UI, content, code, docs) is English, except the admin panel, which each admin can switch to Arabic (phase 18).
 
 **Mandatory coding rules (backend service + repository, frontend theme structure):**
 @AGENTS.md
@@ -57,6 +57,7 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 13 (branch `phase-13-r2-media`, merged): site media on Cloudflare R2, live since Dec 9, 2026 (read & write token, public r2.dev URL; custom domain once the domain is chosen). Tests written, not run yet
 - [x] Phase 14 (branch `phase-14-analytics-pro`, merged): full visitor analysis per site (overview with compare, geography map, time on site, behaviour, sources incl. AI assistants, technology, hour × weekday, article report, goals via `GoalReached` + `/_mv/event`, real time, CSV everywhere, weekly email `analytics:weekly-report`, platform side by side). Reports read roll-ups; tests written, not run. After pulling: `tenants:migrate`, `analytics:rollup --days=400`, `npm run build`
 - [x] Phase 16 (branch `phase-16-integrations`, built on phase 15): `Integrations` module. Keys and settings of outside services (AI providers, Cloudflare R2 + media disk, email, Unsplash, trend sources, market prices) are entered in the platform admin (Integrations menu: one page per group, one tab per service, Save and test), stored encrypted in the central `integration_settings` table and copied into `config()` on every request. **Not in `.env`** (owner's rule): config files hold defaults only. `integrations:import-env` moves old keys once. Tests written, not run
+- [x] Phase 18 (branch `phase-15-ai-newsroom`, done between newsroom steps 3 and 4): admin in English (default) and Arabic. Each admin picks the language in the user menu (`users.locale`, `SetAdminLocale` middleware, RTL and Arabic font by Filament). All admin texts are keys in `resources/lang/{en,ar}` (rules in AGENTS.md section 5); `php artisan lang:check` checks them. Public sites, content, AI prompts, CSV and emails stay English. Tests written, not run
 
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 

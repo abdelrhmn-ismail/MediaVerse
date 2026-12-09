@@ -99,6 +99,7 @@ The demo command refuses to run in production.
 | `php artisan analytics:weekly-report` | Email each site's weekly analytics summary to its editors (Mondays 07:00) |
 | `php artisan seo:rescore` | Recalculate the SEO score of every article |
 | `php artisan tenants:migrate` | Run new site migrations on every site database |
+| `php artisan lang:check` | Check the admin translations (same keys in English and Arabic, no direct text in admin code) |
 
 ## Tests
 
@@ -128,6 +129,10 @@ CREATE DATABASE mediaverse_testing;
 - **Caching.**
   - What the home page shows, "most read", sitemaps and RSS feeds are cached per site (`Modules\Core\Support\ContentCache`).
   - The cache is rebuilt as soon as an article, category, tag, author or SEO setting is saved.
+
+- **Admin languages.**
+  - The admin is in English by default. Each admin can switch to Arabic (right to left) from the user menu; the choice is saved on the admin.
+  - Texts live in `resources/lang/{en,ar}`. To add a language, add a folder there and one line in `config/admin-locales.php`. Public sites stay English.
 
 - **Newsletter.**
   - Readers sign up with the box in every theme's footer, or on `/newsletter`. Each site has its own list.
