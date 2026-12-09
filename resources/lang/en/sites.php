@@ -8,6 +8,13 @@ return [
         'plural' => 'sites',
     ],
     'site_settings' => [
+        'speed' => 'Speed',
+        'page_cache' => 'Page cache',
+        'page_cache_help' => 'Pages are kept for a few minutes and sent at once to visitors who are not signed in, so the site stays fast under traffic. Any change to articles, categories, pages or settings clears them. Visits are still counted.',
+        'page_cache_on' => 'Keep pages for visitors',
+        'page_cache_minutes' => 'Keep each page for',
+        'page_cache_minutes_help' => 'Between 1 and 60. Scheduled articles appear on the home page within this time.',
+        'minutes' => 'minutes',
         'title' => 'General settings',
         'nav' => 'General',
         'comment_form_under_posts_each_post' => 'The comment form under posts. Each post also has its own "Comments" switch. Comments are moderated in Community → Comments.',

@@ -35,5 +35,9 @@ class CommentsServiceProvider extends ModuleServiceProvider
 
         // Every theme's article page gets $comments (approved comments and the form settings).
         View::composer('theme::pages.article', CommentsComposer::class);
+
+        // A comment approved, edited or removed: cached article pages are built again (page cache).
+        \Illuminate\Support\Facades\Event::listen('eloquent.saved: '.\Modules\Comments\Models\Comment::class, \Modules\Core\Listeners\FlushContentCache::class);
+        \Illuminate\Support\Facades\Event::listen('eloquent.deleted: '.\Modules\Comments\Models\Comment::class, \Modules\Core\Listeners\FlushContentCache::class);
     }
 }

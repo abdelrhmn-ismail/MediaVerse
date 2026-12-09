@@ -46,6 +46,13 @@ return [
         'no_properties' => 'The key works, but no property is shared with this account yet. Add its email as a user in Search Console.',
         'properties' => '{1} Reads :count property: :list|[2,*] Reads :count properties: :list',
     ],
+    'pagespeed_integration' => [
+        'name' => 'Core Web Vitals (PageSpeed & CrUX)',
+        'description' => 'Real visitors\' speed (LCP, INP, CLS) of each site from the Chrome UX Report, and PageSpeed tests on demand (SEO tools › Core Web Vitals). One free Google API key; the test asks CrUX about a known site.',
+        'key_help' => 'Google Cloud console › APIs & Services › Credentials › Create credentials › API key (:link). Turn on the <b>Chrome UX Report API</b> and the <b>PageSpeed Insights API</b> in the same project.',
+        'answered' => 'Google answered :status',
+        'works' => 'The key works: Chrome UX Report answered.',
+    ],
     'twelve_data_integration' => [
         'prices' => 'Prices from',
         'refresh_every_minutes' => 'Refresh every (minutes)',

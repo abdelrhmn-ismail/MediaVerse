@@ -46,6 +46,13 @@ return [
         'no_properties' => 'المفتاح يعمل، لكن لا توجد خاصية مشاركة مع هذا الحساب بعد. أضف بريده كمستخدم في Search Console.',
         'properties' => '{1} يقرأ :count خاصية: :list|[2,*] يقرأ :count خصائص: :list',
     ],
+    'pagespeed_integration' => [
+        'name' => 'مؤشرات أداء الويب (PageSpeed و CrUX)',
+        'description' => 'سرعة الزوار الحقيقيين (LCP و INP و CLS) لكل موقع من تقرير Chrome UX، واختبارات PageSpeed عند الطلب (أدوات SEO › مؤشرات أداء الويب). مفتاح Google API مجاني واحد؛ الاختبار يسأل CrUX عن موقع معروف.',
+        'key_help' => 'Google Cloud console › APIs & Services › Credentials › Create credentials › API key (:link). فعّل <b>Chrome UX Report API</b> و <b>PageSpeed Insights API</b> في المشروع نفسه.',
+        'answered' => 'ردت Google بالرمز :status',
+        'works' => 'المفتاح يعمل: ردّ تقرير Chrome UX.',
+    ],
     'twelve_data_integration' => [
         'prices' => 'مصدر الأسعار',
         'refresh_every_minutes' => 'التحديث كل (دقيقة)',

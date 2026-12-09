@@ -61,6 +61,28 @@ class ImageOptimizer
         return ['contents' => $webp, 'width' => $image->width(), 'height' => $image->height()];
     }
 
+    /**
+     * A smaller WebP copy of an image, $width pixels wide at most (never upscaled), for srcset.
+     *
+     * @return array{contents: string, width: int, height: int}|null null when the file is not a readable image
+     */
+    public function resizedWebp(string $contents, int $width): ?array
+    {
+        try {
+            $image = $this->manager()->read($contents);
+        } catch (Throwable) {
+            return null;
+        }
+
+        $image->scaleDown(width: $width);
+
+        return [
+            'contents' => (string) $image->toWebp(quality: (int) config('media.images.sizes_quality', 80), strip: true),
+            'width' => $image->width(),
+            'height' => $image->height(),
+        ];
+    }
+
     /** @return array{width: int, height: int}|null */
     public function size(string $contents): ?array
     {
