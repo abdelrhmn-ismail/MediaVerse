@@ -100,7 +100,7 @@ class ArticleResource extends Resource
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Pending review';
+        return __('articles.article.pending_review');
     }
 
     /** Writers open only their own drafts and articles waiting for review. */

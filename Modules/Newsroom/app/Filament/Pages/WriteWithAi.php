@@ -60,7 +60,7 @@ class WriteWithAi extends Page
 
     public function getSubheading(): string
     {
-        return 'Give a topic. The AI reads recent articles about it (or your links), writes from short notes, a second AI checks the facts, and the article is saved as a draft for you to review. It takes one to three minutes.';
+        return __('newsroom.write_with_ai.give_topic_ai_reads_recent_articles');
     }
 
     public function mount(): void
@@ -74,29 +74,29 @@ class WriteWithAi extends Page
             ->statePath('data')
             ->components([
                 Textarea::make('topic')
-                    ->label('Topic')
+                    ->label(__('newsroom.write_with_ai.topic'))
                     ->required()->maxLength(300)->rows(2)
-                    ->placeholder('e.g. The Federal Reserve\'s latest interest rate decision and what it means for mortgages'),
+                    ->placeholder(__('newsroom.write_with_ai.e_g_federal_reserve_s_latest')),
                 Grid::make(2)->schema([
                     Select::make('type')
-                        ->label('Article type')
+                        ->label(__('newsroom.write_with_ai.article_type'))
                         ->options(collect(ArticleType::cases())->mapWithKeys(fn (ArticleType $type): array => [$type->value => $type->getLabel().' — '.$type->purpose()])->all())
                         ->required()->native(false),
                     Select::make('category_id')
-                        ->label('Category')
+                        ->label(__('newsroom.write_with_ai.category'))
                         ->options(fn (): array => app(WriterService::class)->categoryOptions())
-                        ->placeholder('Let the AI choose')
+                        ->placeholder(__('newsroom.write_with_ai.let_ai_choose'))
                         ->searchable(),
                 ]),
                 Textarea::make('links')
-                    ->label('Source links (optional)')
+                    ->label(__('newsroom.write_with_ai.source_links_optional'))
                     ->rows(3)->maxLength(3000)
                     ->placeholder("https://...\nhttps://...")
-                    ->helperText('One per line, up to 4. Leave empty and the newsroom finds recent articles itself (GDELT news index).'),
+                    ->helperText(__('newsroom.write_with_ai.one_per_line_up_4_leave')),
                 Textarea::make('instructions')
-                    ->label('Notes for the writer (optional)')
+                    ->label(__('newsroom.write_with_ai.notes_writer_optional'))
                     ->rows(2)->maxLength(1000)
-                    ->placeholder('e.g. Focus on first-time buyers. Explain the terms simply.'),
+                    ->placeholder(__('newsroom.write_with_ai.e_g_focus_first_time_buyers')),
             ]);
     }
 
@@ -107,7 +107,7 @@ class WriteWithAi extends Page
                 ->visible(fn (): bool => ! app(AiService::class)->isConfigured())
                 ->schema([
                     TextEntry::make('no_ai')->hiddenLabel()
-                        ->state('No AI provider is set up yet. A Super Admin adds the keys in the platform admin: Integrations › AI providers.'),
+                        ->state(__('newsroom.write_with_ai.no_ai')),
                 ]),
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
@@ -115,18 +115,18 @@ class WriteWithAi extends Page
                 ->footer([
                     Actions::make([
                         Action::make('write')
-                            ->label('Write the article')
+                            ->label(__('newsroom.write_with_ai.write_article'))
                             ->icon(Heroicon::OutlinedSparkles)
                             ->submit('write'),
                     ]),
                 ]),
-            Section::make('Result')
+            Section::make(__('newsroom.write_with_ai.result'))
                 ->visible(fn (): bool => $this->result !== null)
                 ->schema([
                     TextEntry::make('result')->hiddenLabel()->html()
                         ->state(fn (): HtmlString => $this->resultHtml()),
                 ]),
-            Section::make('Latest from the newsroom')
+            Section::make(__('newsroom.write_with_ai.latest_newsroom'))
                 ->schema([
                     TextEntry::make('recent')->hiddenLabel()->html()
                         ->state(fn (): HtmlString => $this->recentHtml()),
@@ -165,7 +165,7 @@ class WriteWithAi extends Page
 
         Notification::make()
             ->status($this->result['ok'] ? 'success' : 'danger')
-            ->title($this->result['ok'] ? 'Draft saved' : 'The article could not be written')
+            ->title($this->result['ok'] ? __('newsroom.common.draft_saved') : __('newsroom.common.not_written'))
             ->body($this->result['ok'] ? $this->result['title'] : $this->result['error'])
             ->send();
     }
@@ -176,18 +176,18 @@ class WriteWithAi extends Page
 
         if (! ($r['ok'] ?? false)) {
             return new HtmlString('<p style="color:#dc2626">'.e((string) ($r['error'] ?? '')).'</p>'
-                .(($r['models'] ?? []) !== [] ? '<p style="color:#6b7280">Models used: '.e(implode(', ', $r['models'])).'</p>' : ''));
+                .(($r['models'] ?? []) !== [] ? '<p style="color:#6b7280">'.e(__('newsroom.write_with_ai.models_used', ['models' => implode(', ', $r['models'])])).'</p>' : ''));
         }
 
         $problems = $r['problems'] === []
-            ? '<p style="color:#16a34a">The fact check found no problems.</p>'
-            : '<p style="color:#d97706;font-weight:600">Check these before publishing:</p><ul style="list-style:disc;padding-left:20px">'
+            ? '<p style="color:#16a34a">'.e(__('newsroom.write_with_ai.no_problems')).'</p>'
+            : '<p style="color:#d97706;font-weight:600">'.e(__('newsroom.write_with_ai.check_these')).'</p><ul style="list-style:disc;padding-inline-start:20px">'
                 .implode('', array_map(static fn (string $p): string => '<li>'.e($p).'</li>', $r['problems'])).'</ul>';
 
         return new HtmlString('<p style="font-size:16px;font-weight:600">'.e((string) $r['title']).'</p>'
-            .'<p style="color:#6b7280">'.number_format($r['words']).' words · '.$r['sources'].' sources · '.number_format($r['tokens']).' AI tokens · '.e(implode(', ', array_unique($r['models']))).'</p>'
+            .'<p style="color:#6b7280">'.e(__('newsroom.write_with_ai.stats', ['words' => number_format($r['words']), 'sources' => $r['sources'], 'tokens' => number_format($r['tokens'])])).' · '.e(implode(', ', array_unique($r['models']))).'</p>'
             .$problems
-            .'<p style="margin-top:8px"><a href="'.e((string) $r['edit_url']).'" style="text-decoration:underline;font-weight:600">Open the draft to review and publish →</a></p>');
+            .'<p style="margin-top:8px"><a href="'.e((string) $r['edit_url']).'" style="text-decoration:underline;font-weight:600">'.e(__('newsroom.write_with_ai.open_draft')).'</a></p>');
     }
 
     protected function recentHtml(): HtmlString
@@ -201,7 +201,7 @@ class WriteWithAi extends Page
                 : e($story->title);
             $problems = count((array) ($story->notes['problems'] ?? []));
             $detail = match ($story->status) {
-                StoryStatus::Done => number_format((int) ($article->word_count ?? 0)).' words'.($problems > 0 ? ' · <span style="color:#d97706">'.$problems.' to check</span>' : ''),
+                StoryStatus::Done => e(__('newsroom.common.words', ['count' => number_format((int) ($article->word_count ?? 0))])).($problems > 0 ? ' · <span style="color:#d97706">'.e(__('newsroom.common.to_check', ['count' => $problems])).'</span>' : ''),
                 StoryStatus::Failed => '<span style="color:#dc2626">'.e(\Illuminate\Support\Str::limit((string) $story->error, 120)).'</span>',
                 default => '',
             };
@@ -215,11 +215,11 @@ class WriteWithAi extends Page
         }
 
         if ($rows === '') {
-            return new HtmlString('<p style="color:#9ca3af">Nothing yet.</p>');
+            return new HtmlString('<p style="color:#9ca3af">'.e(__('newsroom.write_with_ai.nothing_yet')).'</p>');
         }
 
-        return new HtmlString('<table style="width:100%;font-size:14px"><thead><tr style="text-align:left">'
-            .'<th style="padding:6px 8px">When</th><th style="padding:6px 8px">Article</th><th style="padding:6px 8px">Status</th><th style="padding:6px 8px"></th>'
+        return new HtmlString('<table style="width:100%;font-size:14px"><thead><tr style="text-align:start">'
+            .'<th style="padding:6px 8px">'.e(__('newsroom.write_with_ai.when')).'</th><th style="padding:6px 8px">'.e(__('newsroom.write_with_ai.article')).'</th><th style="padding:6px 8px">'.e(__('fields.status')).'</th><th style="padding:6px 8px"></th>'
             .'</tr></thead><tbody>'.$rows.'</tbody></table>');
     }
 }

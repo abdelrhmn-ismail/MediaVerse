@@ -28,21 +28,21 @@ class PagesTable
                     ->sortable(),
                 TextColumn::make('status')->badge()->sortable(),
                 TextColumn::make('template')->badge()->color('gray')->toggleable(),
-                TextColumn::make('published_at')->label('Published')->date()->placeholder('—')->sortable()->toggleable(),
-                TextColumn::make('updated_at')->label('Updated')->since()->sortable(),
+                TextColumn::make('published_at')->label(__('pages.pages_table.published'))->date()->placeholder('—')->sortable()->toggleable(),
+                TextColumn::make('updated_at')->label(__('pages.pages_table.updated'))->since()->sortable(),
             ])
             ->defaultSort('title')
             ->filters([
                 SelectFilter::make('status')->options(PageStatus::class),
             ])
-            ->emptyStateHeading('No pages yet')
-            ->emptyStateDescription('Add the pages every site needs: About, Contact, Privacy policy, Terms of use.')
+            ->emptyStateHeading(__('pages.pages_table.no_pages_yet'))
+            ->emptyStateDescription(__('pages.pages_table.add_pages_every_site_needs_about'))
             ->recordActions([
                 TableActions::menu([
                     EditAction::make(),
 
                     Action::make('view')
-                        ->label('View on site')
+                        ->label(__('pages.pages_table.view_site'))
                         ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                         ->url(fn (Page $record): ?string => tenant()?->url($record->path()))
                         ->openUrlInNewTab()

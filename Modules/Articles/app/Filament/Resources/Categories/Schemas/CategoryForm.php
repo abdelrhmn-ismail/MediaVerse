@@ -30,7 +30,7 @@ class CategoryForm
     {
         return $schema->columns(1)->components([
             Tabs::make()->persistTabInQueryString()->tabs([
-                Tab::make('Details')->icon(Heroicon::OutlinedFolder)->schema([
+                Tab::make('Details')->label(__('articles.category_form.details'))->icon(Heroicon::OutlinedFolder)->schema([
                     Section::make()->columns(2)->schema([
                         TextInput::make('name')
                             ->required()
@@ -43,23 +43,23 @@ class CategoryForm
                             }),
 
                         TextInput::make('slug')
-                            ->helperText('Used in the URL. Made unique automatically.')
+                            ->helperText(__('articles.category_form.used_url_made_unique_automatically'))
                             ->maxLength(100)
                             ->alphaDash()
                             ->live(onBlur: true),
 
                         Select::make('parent_id')
-                            ->label('Parent category')
-                            ->helperText('Empty = main category. Pick one to make this a sub-category.')
+                            ->label(__('articles.category_form.parent_category'))
+                            ->helperText(__('articles.category_form.empty_main_category_pick_one_make'))
                             ->options(fn (?Category $record) => app(CategoryRepositoryInterface::class)->roots($record?->id)->pluck('name', 'id'))
                             ->searchable()
                             ->live(),
 
                         TextInput::make('sort_order')
-                            ->label('Order')
+                            ->label(__('articles.category_form.order'))
                             ->numeric()
                             ->minValue(0)
-                            ->helperText('Lower numbers come first. Empty = last.'),
+                            ->helperText(__('articles.category_form.lower_numbers_come_first_empty_last')),
 
                         Textarea::make('description')->rows(3)->maxLength(1000)->columnSpanFull(),
 
@@ -67,13 +67,13 @@ class CategoryForm
 
                         LibraryPicker::on(MediaUpload::image('image', MediaFolder::Categories, name: fn (Get $get) => $get('name'))),
 
-                        Toggle::make('is_active')->label('Active')->default(true),
-                        Toggle::make('show_in_menu')->label('Show in menu')->default(true),
-                        Toggle::make('is_featured')->label('Featured on the home page'),
+                        Toggle::make('is_active')->label(__('articles.category_form.active'))->default(true),
+                        Toggle::make('show_in_menu')->label(__('articles.category_form.show_menu'))->default(true),
+                        Toggle::make('is_featured')->label(__('articles.category_form.featured_home_page')),
                     ]),
                 ]),
 
-                Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+                Tab::make('SEO')->label(__('articles.category_form.seo'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
                     SeoFields::make(
                         path: function (Get $get): string {
                             $parent = filled($get('parent_id')) ? app(CategoryRepositoryInterface::class)->find((int) $get('parent_id')) : null;

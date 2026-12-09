@@ -57,14 +57,14 @@ class StoryIdeas extends Page implements HasTable
 
     public function getSubheading(): string
     {
-        return 'Found every 30 minutes in the site\'s news feeds and Google Trends (when the newsroom is on). Items about the same story are grouped; stories the site already covered or that do not fit it are skipped. Score: fresh (30) + outlets covering it (25) + search volume (25) + fit with the site (20).';
+        return __('newsroom.story_ideas.found_every_30_minutes_site_s');
     }
 
     protected function getHeaderActions(): array
     {
         return [
             Action::make('discover')
-                ->label('Look for stories now')
+                ->label(__('newsroom.story_ideas.look_stories_now'))
                 ->icon(Heroicon::OutlinedMagnifyingGlass)
                 ->action(function (DiscoveryService $discovery): void {
                     set_time_limit(300);
@@ -72,8 +72,8 @@ class StoryIdeas extends Page implements HasTable
 
                     Notification::make()
                         ->success()
-                        ->title("{$r['new']} new stories")
-                        ->body("{$r['items']} items in {$r['stories']} stories: {$r['updated']} updated, {$r['covered']} already covered, {$r['off_topic']} off-topic.".($r['rated'] ? '' : ' Not rated by AI (no provider answered).'))
+                        ->title(__('newsroom.story_ideas.found_new', ['count' => $r['new']]))
+                        ->body(__('newsroom.story_ideas.found_summary', ['items' => $r['items'], 'stories' => $r['stories'], 'updated' => $r['updated'], 'covered' => $r['covered'], 'off_topic' => $r['off_topic']]).($r['rated'] ? '' : ' '.__('newsroom.story_ideas.not_rated')))
                         ->send();
                 }),
         ];
@@ -90,7 +90,7 @@ class StoryIdeas extends Page implements HasTable
             ->query(fn (): Builder => Story::query()->whereNotNull('signals')->with('article'))
             ->columns([
                 TextColumn::make('title')
-                    ->label('Story')
+                    ->label(__('newsroom.story_ideas.story'))
                     ->wrap()
                     ->searchable()
                     ->description(fn (Story $story): string => $this->details($story)),
@@ -98,16 +98,16 @@ class StoryIdeas extends Page implements HasTable
                     ->badge()
                     ->color(fn (int $state): string => $state >= 60 ? 'success' : ($state >= 40 ? 'warning' : 'gray'))
                     ->sortable(),
-                TextColumn::make('source_count')->label('Outlets')->numeric()->sortable()->alignEnd(),
+                TextColumn::make('source_count')->label(__('newsroom.story_ideas.outlets'))->numeric()->sortable()->alignEnd(),
                 TextColumn::make('search_volume')
-                    ->label('Searches')
+                    ->label(__('newsroom.story_ideas.searches'))
                     ->formatStateUsing(fn (int $state): string => $state > 0 ? Number::abbreviate($state).'+' : '—')
                     ->sortable()->alignEnd(),
                 TextColumn::make('niche_fit')
-                    ->label('Fit')
+                    ->label(__('newsroom.story_ideas.fit'))
                     ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : "{$state}/10")
                     ->sortable()->alignEnd(),
-                TextColumn::make('source_published_at')->label('Latest item')->since()->sortable(),
+                TextColumn::make('source_published_at')->label(__('newsroom.story_ideas.latest_item'))->since()->sortable(),
                 TextColumn::make('status')
                     ->badge()
                     ->description(fn (Story $story): ?string => $story->status === StoryStatus::Skipped || $story->status === StoryStatus::Failed ? $story->error : null),
@@ -119,26 +119,26 @@ class StoryIdeas extends Page implements HasTable
             ])
             ->recordActions([
                 Action::make('sources')
-                    ->label('Items')
+                    ->label(__('newsroom.story_ideas.items'))
                     ->icon(Heroicon::OutlinedNewspaper)
                     ->color('gray')
                     ->modalHeading(fn (Story $story): string => $story->title)
                     ->modalContent(fn (Story $story): HtmlString => $this->signalsHtml($story))
                     ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Close'),
+                    ->modalCancelActionLabel(__('newsroom.story_ideas.close')),
                 Action::make('write')
-                    ->label('Write now')
+                    ->label(__('newsroom.story_ideas.write_now'))
                     ->icon(Heroicon::OutlinedSparkles)
                     ->visible(fn (Story $story): bool => in_array($story->status, [StoryStatus::New, StoryStatus::Planned, StoryStatus::Failed, StoryStatus::Skipped], true))
                     ->schema([
                         Select::make('type')
-                            ->label('Article type')
+                            ->label(__('newsroom.story_ideas.article_type'))
                             ->options(collect(ArticleType::cases())->mapWithKeys(fn (ArticleType $type): array => [$type->value => $type->getLabel().' — '.$type->purpose()])->all())
                             ->default(ArticleType::News->value)
                             ->required()->native(false),
                     ])
-                    ->modalDescription('The AI reads this story\'s articles, writes, checks the facts and saves a draft for you to review. It takes one to three minutes.')
-                    ->modalSubmitActionLabel('Write the article')
+                    ->modalDescription(__('newsroom.story_ideas.ai_reads_story_s_articles_writes'))
+                    ->modalSubmitActionLabel(__('newsroom.story_ideas.write_article'))
                     ->action(function (Story $story, array $data, WriterService $writer): void {
                         set_time_limit(600);
                         $result = $writer->writeStory($story, ArticleType::from((string) $data['type']), auth()->id());
@@ -146,35 +146,35 @@ class StoryIdeas extends Page implements HasTable
 
                         Notification::make()
                             ->status($article ? 'success' : 'danger')
-                            ->title($article ? 'Draft saved' : 'The article could not be written')
+                            ->title($article ? __('newsroom.common.draft_saved') : __('newsroom.common.not_written'))
                             ->body($article
-                                ? $article->title.' · '.number_format($result['words']).' words'.($result['problems'] !== [] ? ' · '.count($result['problems']).' things to check' : '')
+                                ? $article->title.' · '.__('newsroom.common.words', ['count' => number_format($result['words'])]).($result['problems'] !== [] ? ' · '.__('newsroom.common.to_check', ['count' => count($result['problems'])]) : '')
                                 : $result['error'])
-                            ->actions($article ? [Action::make('open')->label('Open the draft')->url(ArticleResource::getUrl('edit', ['record' => $article]))] : [])
+                            ->actions($article ? [Action::make('open')->label(__('newsroom.story_ideas.open_draft'))->url(ArticleResource::getUrl('edit', ['record' => $article]))] : [])
                             ->persistent()
                             ->send();
                     }),
                 Action::make('open')
-                    ->label('Article')
+                    ->label(__('newsroom.story_ideas.article'))
                     ->icon(Heroicon::OutlinedDocumentText)
                     ->visible(fn (Story $story): bool => $story->article !== null)
                     ->url(fn (Story $story): string => ArticleResource::getUrl('edit', ['record' => $story->article])),
                 Action::make('skip')
-                    ->label('Skip')
+                    ->label(__('newsroom.story_ideas.skip'))
                     ->icon(Heroicon::OutlinedXMark)
                     ->color('gray')
                     ->visible(fn (Story $story): bool => $story->status === StoryStatus::New)
                     ->action(fn (Story $story, DiscoveryService $discovery) => $discovery->skip($story)),
                 Action::make('restore')
-                    ->label('Bring back')
+                    ->label(__('newsroom.story_ideas.bring_back'))
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->color('gray')
                     ->visible(fn (Story $story): bool => $story->status === StoryStatus::Skipped)
                     ->action(fn (Story $story, DiscoveryService $discovery) => $discovery->restore($story)),
             ])
             ->defaultSort('score', 'desc')
-            ->emptyStateHeading('No stories found yet')
-            ->emptyStateDescription('Press "Look for stories now", or turn the newsroom on in Settings › Newsroom so it looks every 30 minutes.')
+            ->emptyStateHeading(__('newsroom.story_ideas.no_stories_found_yet'))
+            ->emptyStateDescription(__('newsroom.story_ideas.press_look_stories_now_turn_newsroom'))
             ->paginated([25, 50, 100]);
     }
 
@@ -184,7 +184,7 @@ class StoryIdeas extends Page implements HasTable
         $sites = array_values(array_unique(array_filter(array_column($signals, 'site'))));
         $trend = in_array('trends', array_column($signals, 'kind'), true) ? 'Google Trends · ' : '';
 
-        return $trend.count($signals).' items: '.implode(', ', array_slice($sites, 0, 4)).(count($sites) > 4 ? ' +'.(count($sites) - 4) : '');
+        return $trend.__('newsroom.story_ideas.items_from', ['count' => count($signals), 'sites' => implode(', ', array_slice($sites, 0, 4)).(count($sites) > 4 ? ' +'.(count($sites) - 4) : '')]);
     }
 
     protected function signalsHtml(Story $story): HtmlString

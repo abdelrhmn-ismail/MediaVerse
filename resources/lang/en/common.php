@@ -13,4 +13,10 @@ return [
     ],
     'yes' => 'Yes',
     'no' => 'No',
+    'periods' => [
+        'last_7_days' => 'Last 7 days',
+        'last_30_days' => 'Last 30 days',
+        'last_90_days' => 'Last 90 days',
+        'last_12_months' => 'Last 12 months',
+    ],
 ];

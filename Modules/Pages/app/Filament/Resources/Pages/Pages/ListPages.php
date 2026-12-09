@@ -14,6 +14,6 @@ class ListPages extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Add page')];
+        return [CreateAction::make()->label(__('pages.list_pages.add_page'))];
     }
 }

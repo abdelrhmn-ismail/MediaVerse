@@ -53,7 +53,7 @@ class CommentResource extends Resource
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Waiting for moderation';
+        return __('comments.comment.waiting_moderation');
     }
 
     public static function form(Schema $schema): Schema

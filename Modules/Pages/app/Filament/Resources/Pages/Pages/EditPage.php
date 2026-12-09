@@ -26,7 +26,7 @@ class EditPage extends EditRecord
     {
         return [
             Action::make('view')
-                ->label('View on site')
+                ->label(__('pages.edit_page.view_site'))
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->color('gray')
                 ->url(fn (): ?string => tenant()?->url($this->record->path()))

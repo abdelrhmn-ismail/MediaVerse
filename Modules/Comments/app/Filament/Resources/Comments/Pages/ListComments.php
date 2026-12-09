@@ -32,6 +32,6 @@ class ListComments extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', $status));
         }
 
-        return $tabs + ['all' => Tab::make('All')];
+        return $tabs + ['all' => Tab::make('All')->label(__('comments.list_comments.all'))];
     }
 }

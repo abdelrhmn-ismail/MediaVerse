@@ -24,8 +24,8 @@ class MediaDeleteAction
                 $usages = $library->usages($record->path);
 
                 return $usages === []
-                    ? 'The file is not used anywhere. It will be removed from the site for good.'
-                    : 'This file is used by '.$library->describeUsages($usages).', so it cannot be deleted. Replace it there first.';
+                    ? __('media.delete.unused')
+                    : __('media.delete.used', ['usages' => $library->describeUsages($usages)]);
             })
             ->using(function (Media $record, DeleteAction $action): bool {
                 try {
@@ -33,7 +33,7 @@ class MediaDeleteAction
                 } catch (ValidationException $e) {
                     Notification::make()
                         ->danger()
-                        ->title('File not deleted')
+                        ->title(__('media.media_delete_action.file_not_deleted'))
                         ->body((string) collect($e->errors())->flatten()->first())
                         ->send();
 

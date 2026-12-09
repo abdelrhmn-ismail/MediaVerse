@@ -27,7 +27,7 @@ class AuthorForm
     {
         return $schema->columns(1)->components([
             Tabs::make()->persistTabInQueryString()->tabs([
-                Tab::make('Profile')->icon(Heroicon::OutlinedUserCircle)->schema([
+                Tab::make('Profile')->label(__('authors.author_form.profile'))->icon(Heroicon::OutlinedUserCircle)->schema([
                     Section::make()->columns(2)->schema([
                         TextInput::make('name')
                             ->required()
@@ -40,11 +40,11 @@ class AuthorForm
                             }),
 
                         TextInput::make('slug')
-                            ->helperText('Used in the author page URL. Made unique automatically.')
+                            ->helperText(__('authors.author_form.used_author_page_url_made_unique'))
                             ->maxLength(120)
                             ->alphaDash(),
 
-                        TextInput::make('job_title')->label('Job title')->placeholder('Markets Editor')->maxLength(120),
+                        TextInput::make('job_title')->label(__('authors.author_form.job_title'))->placeholder(__('authors.author_form.markets_editor'))->maxLength(120),
 
                         TextInput::make('email')->email()->maxLength(255),
 
@@ -52,12 +52,12 @@ class AuthorForm
                             ->avatar()
                             ->imageEditor()),
 
-                        Toggle::make('is_active')->label('Active')->default(true)->inline(false),
+                        Toggle::make('is_active')->label(__('authors.author_form.active'))->default(true)->inline(false),
 
                         Textarea::make('bio')->rows(4)->maxLength(2000)->columnSpanFull(),
                     ]),
 
-                    Section::make('Social profiles')->schema([
+                    Section::make(__('authors.author_form.social_profiles'))->schema([
                         Grid::make(2)->schema(collect(['website' => 'Website', 'x' => 'X (Twitter)', 'linkedin' => 'LinkedIn', 'facebook' => 'Facebook', 'instagram' => 'Instagram'])
                             ->map(fn (string $label, string $key) => TextInput::make("social.{$key}")->label($label)->url()->maxLength(255))
                             ->values()
@@ -65,7 +65,7 @@ class AuthorForm
                     ]),
                 ]),
 
-                Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+                Tab::make('SEO')->label(__('authors.author_form.seo'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
                     SeoFields::make(
                         path: fn (Get $get) => 'author/'.$get('slug'),
                         titleField: 'name',

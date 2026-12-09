@@ -32,22 +32,22 @@ class MediaForm
     {
         return $schema->columns(3)->components([
             Group::make()->columnSpan(['lg' => 2])->schema([
-                Section::make('Texts')->schema([
+                Section::make(__('media.media_form.texts'))->schema([
                     TextInput::make('title')
-                        ->helperText('For finding the file in the library.')
+                        ->helperText(__('media.media_form.finding_file_library'))
                         ->maxLength(255),
 
                     TextInput::make('alt')
-                        ->label('Alt text')
-                        ->helperText('Describe the image for screen readers and image search. Filled in when the image is picked for an article.')
+                        ->label(__('media.media_form.alt_text'))
+                        ->helperText(__('media.media_form.describe_image_screen_readers_image_search'))
                         ->maxLength(255),
 
                     Textarea::make('caption')->rows(2)->maxLength(255),
 
-                    TextInput::make('credit')->placeholder('Photo: Reuters')->maxLength(255),
+                    TextInput::make('credit')->placeholder(__('media.media_form.photo_reuters'))->maxLength(255),
                 ]),
 
-                Section::make('Where used')
+                Section::make(__('media.media_form.where_used'))
                     ->icon(Heroicon::OutlinedLink)
                     ->schema([
                         TextEntry::make('usages')
@@ -57,7 +57,7 @@ class MediaForm
                     ]),
             ]),
 
-            Section::make('File')->columnSpan(['lg' => 1])->schema([
+            Section::make(__('media.media_form.file'))->columnSpan(['lg' => 1])->schema([
                 ImageEntry::make('preview')
                     ->hiddenLabel()
                     ->state(fn (Media $record): ?string => $record->url())
@@ -67,14 +67,14 @@ class MediaForm
                     ->visible(fn (?Media $record): bool => (bool) $record?->isImage()),
 
                 TextEntry::make('url')
-                    ->label('URL')
+                    ->label(__('media.media_form.url'))
                     ->state(fn (Media $record): ?string => $record->url())
                     ->copyable()
                     ->copyMessage('URL copied')
                     ->url(fn (Media $record): ?string => $record->url(), shouldOpenInNewTab: true)
                     ->extraAttributes(['style' => 'word-break: break-all;']),
 
-                TextEntry::make('mime')->label('Type'),
+                TextEntry::make('mime')->label(__('media.media_form.type')),
 
                 TextEntry::make('dimensions')
                     ->state(fn (Media $record): ?string => $record->dimensions())
@@ -85,7 +85,7 @@ class MediaForm
 
                 TextEntry::make('folder')->placeholder('—'),
 
-                TextEntry::make('created_at')->label('Uploaded')->dateTime(),
+                TextEntry::make('created_at')->label(__('media.media_form.uploaded'))->dateTime(),
             ]),
         ]);
     }

@@ -46,28 +46,28 @@ class ArticlesTable
 
                 TextColumn::make('status')->badge()->sortable(),
 
-                TextColumn::make('author.name')->label('Author')->toggleable(),
+                TextColumn::make('author.name')->label(__('articles.articles_table.author'))->toggleable(),
 
                 TextColumn::make('published_at')
-                    ->label('Published')
+                    ->label(__('articles.articles_table.published'))
                     ->dateTime('M j, Y H:i')
                     ->sortable()
                     ->placeholder('—'),
 
-                TextColumn::make('views_count')->label('Views')->numeric()->sortable()->toggleable(),
+                TextColumn::make('views_count')->label(__('articles.articles_table.views'))->numeric()->sortable()->toggleable(),
 
-                IconColumn::make('is_featured')->label('Featured')->boolean()->toggleable(),
-                IconColumn::make('is_breaking')->label('Breaking')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('is_featured')->label(__('articles.articles_table.featured'))->boolean()->toggleable(),
+                IconColumn::make('is_breaking')->label(__('articles.articles_table.breaking'))->boolean()->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('updated_at')->label('Updated')->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->label(__('articles.articles_table.updated'))->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->options(ArticleStatus::class)->multiple(),
-                SelectFilter::make('category_id')->label('Category')->relationship('category', 'name')->searchable()->preload(),
-                SelectFilter::make('author_id')->label('Author')->relationship('author', 'name')->searchable()->preload(),
-                TernaryFilter::make('is_featured')->label('Featured'),
-                TernaryFilter::make('is_breaking')->label('Breaking'),
+                SelectFilter::make('category_id')->label(__('articles.articles_table.category'))->relationship('category', 'name')->searchable()->preload(),
+                SelectFilter::make('author_id')->label(__('articles.articles_table.author'))->relationship('author', 'name')->searchable()->preload(),
+                TernaryFilter::make('is_featured')->label(__('articles.articles_table.featured')),
+                TernaryFilter::make('is_breaking')->label(__('articles.articles_table.breaking')),
                 TrashedFilter::make(),
             ])
             ->recordActions([
@@ -75,14 +75,14 @@ class ArticlesTable
                     EditAction::make(),
 
                     Action::make('view')
-                        ->label('View on site')
+                        ->label(__('articles.articles_table.view_site'))
                         ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                         ->url(fn (Article $record) => tenant()?->url($record->path()))
                         ->openUrlInNewTab()
                         ->visible(fn (Article $record) => $record->isLive() && ! $record->trashed()),
 
                     Action::make('submit')
-                        ->label('Submit for review')
+                        ->label(__('articles.articles_table.submit_review'))
                         ->icon(Heroicon::OutlinedPaperAirplane)
                         ->color('primary')
                         ->requiresConfirmation()
@@ -90,7 +90,7 @@ class ArticlesTable
                         ->action(fn (Article $record) => app(ArticleService::class)->submitForReview($record, auth()->id())),
 
                     Action::make('publish')
-                        ->label(fn (Article $record) => $record->status === ArticleStatus::Pending ? 'Approve & publish' : 'Publish')
+                        ->label(fn (Article $record) => $record->status === ArticleStatus::Pending ? __('articles.articles_table.approve_publish') : __('actions.publish'))
                         ->icon(Heroicon::OutlinedCheckCircle)
                         ->color('success')
                         ->requiresConfirmation()
@@ -98,13 +98,13 @@ class ArticlesTable
                         ->action(fn (Article $record) => app(ArticleService::class)->publish($record, auth()->id())),
 
                     Action::make('unpublish')
-                        ->label(fn (Article $record) => $record->status === ArticleStatus::Pending ? 'Send back to draft' : 'Move to drafts')
+                        ->label(fn (Article $record) => $record->status === ArticleStatus::Pending ? __('articles.articles_table.back_to_draft') : __('articles.articles_table.to_drafts'))
                         ->icon(Heroicon::OutlinedPencilSquare)
                         ->requiresConfirmation()
                         ->visible(fn (Article $record) => ! $record->trashed() && auth()->user()?->canPublish() && in_array($record->status, [ArticleStatus::Published, ArticleStatus::Scheduled, ArticleStatus::Pending], true))
                         ->action(fn (Article $record) => app(ArticleService::class)->unpublish($record, auth()->id())),
 
-                    DeleteAction::make()->label('Move to trash')->using(fn (Article $record) => app(ArticleService::class)->delete($record)),
+                    DeleteAction::make()->label(__('articles.articles_table.move_trash'))->using(fn (Article $record) => app(ArticleService::class)->delete($record)),
                     RestoreAction::make()->using(fn (Article $record) => app(ArticleService::class)->restore($record)),
                     ForceDeleteAction::make()->using(fn (Article $record) => app(ArticleService::class)->forceDelete($record)),
                 ]),
@@ -124,11 +124,11 @@ class ArticlesTable
                         ->action(fn (Collection $records) => self::eachArticle($records, fn (ArticleService $s, Article $a) => $s->archive($a, auth()->id()), 'archived')),
 
                     BulkAction::make('trash')
-                        ->label('Move to trash')
+                        ->label(__('articles.articles_table.move_trash'))
                         ->icon(Heroicon::OutlinedTrash)
                         ->color('danger')
                         ->requiresConfirmation()
-                        ->action(fn (Collection $records) => self::eachArticle($records, fn (ArticleService $s, Article $a) => $s->delete($a), 'moved to trash')),
+                        ->action(fn (Collection $records) => self::eachArticle($records, fn (ArticleService $s, Article $a) => $s->delete($a), 'trashed')),
                 ]),
             ]);
     }
@@ -139,6 +139,6 @@ class ArticlesTable
 
         $records->each(fn (Article $article) => $callback($service, $article));
 
-        Notification::make()->success()->title($records->count().' articles '.$done)->send();
+        Notification::make()->success()->title(__('articles.articles_table.bulk_done.'.$done, ['count' => $records->count()]))->send();
     }
 }

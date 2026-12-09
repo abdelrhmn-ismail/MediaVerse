@@ -21,17 +21,17 @@ class SubscribersTable
             ->columns([
                 TextColumn::make('email')->searchable()->sortable()->copyable(),
                 TextColumn::make('status')->badge(),
-                TextColumn::make('source')->label('Signed up on')->placeholder('—')->limit(40)->toggleable(),
-                TextColumn::make('subscribed_at')->label('Subscribed')->since()->sortable(),
-                TextColumn::make('unsubscribed_at')->label('Unsubscribed')->since()->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('source')->label(__('newsletter.subscribers_table.signed_up'))->placeholder('—')->limit(40)->toggleable(),
+                TextColumn::make('subscribed_at')->label(__('newsletter.subscribers_table.subscribed'))->since()->sortable(),
+                TextColumn::make('unsubscribed_at')->label(__('newsletter.subscribers_table.unsubscribed'))->since()->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('subscribed_at', 'desc')
-            ->emptyStateHeading('No subscribers yet')
-            ->emptyStateDescription('Readers sign up with the newsletter box in the footer of the site, or on /newsletter.')
+            ->emptyStateHeading(__('newsletter.subscribers_table.no_subscribers_yet'))
+            ->emptyStateDescription(__('newsletter.subscribers_table.readers_sign_up_newsletter_box_footer'))
             ->recordActions([
                 TableActions::menu([
                     Action::make('openUnsubscribeLink')
-                        ->label('Unsubscribe link')
+                        ->label(__('newsletter.subscribers_table.unsubscribe_link'))
                         ->icon(Heroicon::OutlinedLink)
                         ->color('gray')
                         ->url(fn (Subscriber $record) => app(NewsletterService::class)->unsubscribeUrl($record))

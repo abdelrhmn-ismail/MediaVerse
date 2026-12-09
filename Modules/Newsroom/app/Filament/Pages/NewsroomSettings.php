@@ -41,73 +41,73 @@ class NewsroomSettings extends SettingsPage
     protected function tabs(): array
     {
         return [
-            Tab::make('Newsroom')->icon(Heroicon::OutlinedSparkles)->schema([
-                Section::make('AI newsroom')
-                    ->description('Finds the day\'s stories in the niche, plans them, writes and checks the articles, and saves or publishes them as the "'.(tenant()?->name ?? 'Site').' Desk" author.')
+            Tab::make('Newsroom')->label(__('newsroom.newsroom_settings.newsroom'))->icon(Heroicon::OutlinedSparkles)->schema([
+                Section::make(__('newsroom.newsroom_settings.ai_newsroom'))
+                    ->description(__('newsroom.newsroom_settings.intro', ['desk' => (tenant()?->name ?? 'Site').' Desk']))
                     ->schema([
                         Toggle::make('newsroom.enabled')
-                            ->label('Turn the AI newsroom on for this site'),
+                            ->label(__('newsroom.newsroom_settings.turn_ai_newsroom_site')),
                         Select::make('newsroom.mode')
-                            ->label('When an article is ready')
+                            ->label(__('newsroom.newsroom_settings.when_article_ready'))
                             ->options(ReviewMode::class)
                             ->required()
-                            ->helperText('Start with "Review first" and switch to automatic once the articles are good.'),
+                            ->helperText(__('newsroom.newsroom_settings.start_review_first_switch_automatic_once')),
                         Grid::make(2)->schema([
                             TextInput::make('newsroom.daily_min')
-                                ->label('Articles a day: at least')
+                                ->label(__('newsroom.newsroom_settings.articles_day_least'))
                                 ->integer()->minValue(1)->maxValue(NewsroomService::MAX_PER_DAY)->required(),
                             TextInput::make('newsroom.daily_max')
-                                ->label('Articles a day: at most')
+                                ->label(__('newsroom.newsroom_settings.articles_day_most'))
                                 ->integer()->minValue(1)->maxValue(NewsroomService::MAX_PER_DAY)->required()
                                 ->gte('newsroom.daily_min')
-                                ->helperText('Up to '.NewsroomService::MAX_PER_DAY.'. Raise it slowly, week by week, while Search Console stays healthy.'),
+                                ->helperText(__('newsroom.newsroom_settings.max_help', ['max' => NewsroomService::MAX_PER_DAY])),
                             TextInput::make('newsroom.publish_from')
-                                ->label('Publish from')
+                                ->label(__('newsroom.newsroom_settings.publish'))
                                 ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')->placeholder('07:00')->required(),
                             TextInput::make('newsroom.publish_until')
-                                ->label('Publish until')
+                                ->label(__('newsroom.newsroom_settings.publish_until'))
                                 ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')->placeholder('22:00')->required()
-                                ->helperText('Articles are spread across these hours, not all at once.'),
+                                ->helperText(__('newsroom.newsroom_settings.articles_spread_across_these_hours_not')),
                             TextInput::make('newsroom.region')
-                                ->label('Country for trends')
-                                ->length(2)->placeholder('US')->required()
-                                ->helperText('Two-letter code for Google Trends (US, GB, EG, ...).'),
+                                ->label(__('newsroom.newsroom_settings.country_trends'))
+                                ->length(2)->placeholder(__('newsroom.newsroom_settings.us'))->required()
+                                ->helperText(__('newsroom.newsroom_settings.two_letter_code_google_trends_us')),
                             TextInput::make('newsroom.new_categories_per_day')
-                                ->label('New categories a day (at most)')
+                                ->label(__('newsroom.newsroom_settings.new_categories_day_most'))
                                 ->integer()->minValue(0)->maxValue(5)->required(),
                         ]),
                     ]),
             ]),
 
-            Tab::make('Writing')->icon(Heroicon::OutlinedPencilSquare)->schema([
-                Section::make('Length per article type (words)')
-                    ->description('Never under '.ArticleType::FLOOR.' words (thin content) or over '.number_format(ArticleType::CEILING).' (padding). Ad networks reject thin, copied or padded content, not long articles.')
+            Tab::make('Writing')->label(__('newsroom.newsroom_settings.writing'))->icon(Heroicon::OutlinedPencilSquare)->schema([
+                Section::make(__('newsroom.newsroom_settings.length_per_article_type_words'))
+                    ->description(__('newsroom.newsroom_settings.length_help', ['floor' => ArticleType::FLOOR, 'ceiling' => number_format(ArticleType::CEILING)]))
                     ->schema(array_map(fn (ArticleType $type): Grid => Grid::make(2)->schema([
                         TextInput::make("newsroom.lengths.{$type->value}.min")
-                            ->label("{$type->getLabel()}: from")
-                            ->helperText(ucfirst($type->purpose()))
+                            ->label(__('newsroom.newsroom_settings.length_from', ['type' => $type->getLabel()]))
+                            ->helperText(\Illuminate\Support\Str::ucfirst($type->purpose()))
                             ->integer()->minValue(ArticleType::FLOOR)->maxValue(ArticleType::CEILING)->required(),
                         TextInput::make("newsroom.lengths.{$type->value}.max")
-                            ->label("{$type->getLabel()}: to")
+                            ->label(__('newsroom.newsroom_settings.length_to', ['type' => $type->getLabel()]))
                             ->integer()->minValue(ArticleType::FLOOR)->maxValue(ArticleType::CEILING)->required()
                             ->gte("newsroom.lengths.{$type->value}.min"),
                     ]), ArticleType::cases())),
-                Section::make('Style')->schema([
+                Section::make(__('newsroom.newsroom_settings.style'))->schema([
                     Textarea::make('newsroom.style_guide')
-                        ->label('Style guide')
+                        ->label(__('newsroom.newsroom_settings.style_guide'))
                         ->rows(6)
                         ->placeholder("Tone: clear and neutral, no hype.\nReaders: everyday investors.\nSpelling: American English.")
-                        ->helperText('Given to the AI with every article.'),
+                        ->helperText(__('newsroom.newsroom_settings.given_ai_every_article')),
                     Textarea::make('newsroom.banned_topics')
-                        ->label('Topics never to cover')
+                        ->label(__('newsroom.newsroom_settings.topics_never_cover'))
                         ->rows(3)
-                        ->helperText('One per line or comma separated.'),
+                        ->helperText(__('newsroom.newsroom_settings.one_per_line_comma_separated')),
                 ]),
             ]),
 
-            Tab::make('AI providers')->icon(Heroicon::OutlinedCpuChip)->schema([
-                Section::make('Free AI chain')
-                    ->description('Shared by all sites. Keys, models and the order of the providers are set in the platform admin: Integrations › AI providers.'),
+            Tab::make('AI providers')->label(__('newsroom.newsroom_settings.ai_providers'))->icon(Heroicon::OutlinedCpuChip)->schema([
+                Section::make(__('newsroom.newsroom_settings.free_ai_chain'))
+                    ->description(__('newsroom.newsroom_settings.shared_all_sites_keys_models_order')),
             ]),
         ];
     }

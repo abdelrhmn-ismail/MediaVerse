@@ -27,14 +27,14 @@ class EditArticle extends EditRecord
     {
         return [
             Action::make('view')
-                ->label('View on site')
+                ->label(__('articles.edit_article.view_site'))
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->color('gray')
                 ->url(fn () => tenant()?->url($this->record->path()))
                 ->openUrlInNewTab()
                 ->visible(fn () => $this->record->isLive()),
 
-            DeleteAction::make()->label('Move to trash')->using(fn (Article $record) => app(ArticleService::class)->delete($record)),
+            DeleteAction::make()->label(__('articles.edit_article.move_trash'))->using(fn (Article $record) => app(ArticleService::class)->delete($record)),
             RestoreAction::make()->using(fn (Article $record) => app(ArticleService::class)->restore($record)),
             ForceDeleteAction::make()->using(fn (Article $record) => app(ArticleService::class)->forceDelete($record)),
         ];

@@ -1,7 +1,7 @@
 <x-filament-panels::page>
     <div style="display:flex;gap:1rem;font-size:.8rem;opacity:.75">
-        <span><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:2px;background:#f59e0b"></span> Scheduled</span>
-        <span><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:2px;background:#10b981"></span> Published</span>
+        <span><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:2px;background:#f59e0b"></span> {{ \Modules\Articles\Enums\ArticleStatus::Scheduled->getLabel() }}</span>
+        <span><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:2px;background:#10b981"></span> {{ \Modules\Articles\Enums\ArticleStatus::Published->getLabel() }}</span>
     </div>
 
     <div style="overflow-x:auto">

@@ -93,7 +93,7 @@ class MediaLibraryService
 
         if ($usages !== []) {
             throw ValidationException::withMessages([
-                'media' => 'This file is still used by '.$this->describeUsages($usages).'. Replace it there first.',
+                'media' => __('media.delete.still_used', ['usages' => $this->describeUsages($usages)]),
             ]);
         }
 
@@ -200,10 +200,10 @@ class MediaLibraryService
     /** @param  list<MediaUsage>  $usages */
     public function describeUsages(array $usages): string
     {
-        $names = array_map(fn (MediaUsage $usage): string => strtolower($usage->typeLabel()).' "'.$usage->label.'"', $usages);
+        $names = array_map(fn (MediaUsage $usage): string => \Illuminate\Support\Str::lower($usage->typeLabel()).' "'.$usage->label.'"', $usages);
 
         return count($names) > 3
-            ? implode(', ', array_slice($names, 0, 3)).' and '.(count($names) - 3).' more'
+            ? implode(', ', array_slice($names, 0, 3)).' '.__('media.delete.and_more', ['count' => count($names) - 3])
             : implode(', ', $names);
     }
 

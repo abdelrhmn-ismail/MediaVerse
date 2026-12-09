@@ -38,15 +38,15 @@ class ArticleStatsWidget extends StatsOverviewWidget
         $daily = $last30['series']->pluck('page_views')->values()->all();
 
         return [
-            Stat::make('Total views', Format::count((int) $this->record->views_count))
-                ->description($this->record->published_at ? 'since '.$this->record->published_at->format('M j, Y') : 'not published yet'),
-            Stat::make('Views, last 30 days', Format::count($last30['page_views']))
+            Stat::make(__('articles.article_stats_widget.total_views'), Format::count((int) $this->record->views_count))
+                ->description($this->record->published_at ? __('articles.article_stats_widget.since', ['date' => $this->record->published_at->translatedFormat('j M Y')]) : __('articles.article_stats_widget.not_published')),
+            Stat::make(__('articles.article_stats_widget.views_30'), Format::count($last30['page_views']))
                 ->chart($daily)
                 ->color('primary')
-                ->description('daily views'),
-            Stat::make('Visitors, last 30 days', Format::count($last30['visitors'])),
-            Stat::make('Avg. engaged time', Format::duration($last30['avg_engaged_seconds']))
-                ->description('per view, last 30 days'),
+                ->description(__('articles.article_stats_widget.daily_views')),
+            Stat::make(__('articles.article_stats_widget.visitors_30'), Format::count($last30['visitors'])),
+            Stat::make(__('articles.article_stats_widget.engaged'), Format::duration($last30['avg_engaged_seconds']))
+                ->description(__('articles.article_stats_widget.per_view_last_30_days')),
         ];
     }
 }

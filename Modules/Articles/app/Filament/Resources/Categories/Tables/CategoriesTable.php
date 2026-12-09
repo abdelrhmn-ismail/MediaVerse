@@ -37,25 +37,25 @@ class CategoriesTable
                     ->weight(fn (Category $record) => $record->isRoot() ? 'bold' : null)
                     ->description(fn (Category $record) => '/'.$record->path())
                     ->searchable(),
-                TextColumn::make('parent.name')->label('Parent')->placeholder('Main category'),
-                TextColumn::make('articles_count')->label('Articles'),
-                TextColumn::make('children_count')->label('Sub-categories')->toggleable(),
-                TextColumn::make('sort_order')->label('Order')->toggleable(),
-                IconColumn::make('is_active')->label('Active')->boolean(),
-                IconColumn::make('show_in_menu')->label('In menu')->boolean()->toggleable(),
+                TextColumn::make('parent.name')->label(__('articles.categories_table.parent'))->placeholder(__('articles.categories_table.main_category')),
+                TextColumn::make('articles_count')->label(__('articles.categories_table.articles')),
+                TextColumn::make('children_count')->label(__('articles.categories_table.sub_categories'))->toggleable(),
+                TextColumn::make('sort_order')->label(__('articles.categories_table.order'))->toggleable(),
+                IconColumn::make('is_active')->label(__('articles.categories_table.active'))->boolean(),
+                IconColumn::make('show_in_menu')->label(__('articles.categories_table.menu'))->boolean()->toggleable(),
             ])
             ->filters([
                 TernaryFilter::make('main')
-                    ->label('Level')
-                    ->placeholder('All')
-                    ->trueLabel('Main categories')
-                    ->falseLabel('Sub-categories')
+                    ->label(__('articles.categories_table.level'))
+                    ->placeholder(__('articles.categories_table.all'))
+                    ->trueLabel(__('articles.categories_table.main_categories'))
+                    ->falseLabel(__('articles.categories_table.sub_categories'))
                     ->queries(
                         true: fn (Builder $query) => $query->whereNull('parent_id'),
                         false: fn (Builder $query) => $query->whereNotNull('parent_id'),
                     ),
-                SelectFilter::make('parent_id')->label('Parent')->relationship('parent', 'name', fn (Builder $query) => $query->whereNull('parent_id')),
-                TernaryFilter::make('is_active')->label('Active'),
+                SelectFilter::make('parent_id')->label(__('articles.categories_table.parent'))->relationship('parent', 'name', fn (Builder $query) => $query->whereNull('parent_id')),
+                TernaryFilter::make('is_active')->label(__('articles.categories_table.active')),
             ])
             ->recordActions([
                 TableActions::menu([

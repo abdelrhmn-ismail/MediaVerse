@@ -37,15 +37,15 @@ class LibraryPicker
     public static function action(array $fill = []): Action
     {
         return Action::make(self::ACTION)
-            ->label('Choose from library')
+            ->label(__('media.library_picker.choose_library'))
             ->icon(Heroicon::OutlinedPhoto)
-            ->modalHeading('Choose from the media library')
-            ->modalDescription('The newest images are listed; type to search by title, alt text or file name.')
-            ->modalSubmitActionLabel('Use this image')
+            ->modalHeading(__('media.library_picker.choose_media_library'))
+            ->modalDescription(__('media.library_picker.newest_images_listed_type_search_title'))
+            ->modalSubmitActionLabel(__('media.library_picker.use_image'))
             ->modalWidth('2xl')
             ->schema([
                 Select::make('path')
-                    ->label('Image')
+                    ->label(__('media.library_picker.image'))
                     ->required()
                     ->searchable()
                     ->allowHtml()
@@ -53,7 +53,7 @@ class LibraryPicker
                     ->options(fn (): array => self::options(app(MediaLibraryService::class)->images()))
                     ->getSearchResultsUsing(fn (string $search): array => self::options(app(MediaLibraryService::class)->images($search)))
                     ->getOptionLabelUsing(fn ($value): ?string => ($media = app(MediaLibraryService::class)->findByPath((string) $value)) ? self::label($media) : null)
-                    ->noSearchResultsMessage('No library image matches.'),
+                    ->noSearchResultsMessage(__('media.library_picker.no_library_image_matches')),
             ])
             ->action(function (array $data, FileUpload $component, Set $set) use ($fill): void {
                 $media = app(MediaLibraryService::class)->findByPath((string) ($data['path'] ?? ''));

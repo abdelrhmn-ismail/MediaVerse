@@ -25,26 +25,26 @@ class ListSubscribers extends ListRecords
         return [
             ActionGroup::make([
                 Action::make('exportSubscribed')
-                    ->label('Subscribed only')
+                    ->label(__('newsletter.list_subscribers.subscribed_only'))
                     ->action(fn (NewsletterService $newsletter) => $newsletter->csv()),
                 Action::make('exportAll')
-                    ->label('Everyone (with unsubscribed)')
+                    ->label(__('newsletter.list_subscribers.everyone_unsubscribed'))
                     ->action(fn (NewsletterService $newsletter) => $newsletter->csv(all: true)),
             ])
-                ->label('Export CSV')
+                ->label(__('newsletter.list_subscribers.export_csv'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 ->button(),
 
             Action::make('add')
-                ->label('Add subscriber')
+                ->label(__('newsletter.list_subscribers.add_subscriber'))
                 ->icon(Heroicon::OutlinedPlus)
                 ->schema([
-                    TextInput::make('email')->label('Email')->email()->required()->maxLength(254),
+                    TextInput::make('email')->label(__('newsletter.list_subscribers.email'))->email()->required()->maxLength(254),
                 ])
                 ->action(function (array $data, NewsletterService $newsletter): void {
                     $newsletter->subscribe($data['email'], 'admin');
-                    Notification::make()->success()->title('Subscriber added')->send();
+                    Notification::make()->success()->title(__('newsletter.list_subscribers.subscriber_added'))->send();
                 }),
         ];
     }
@@ -58,13 +58,13 @@ class ListSubscribers extends ListRecords
         $count = fn (string $status): int => ($this->counts ??= app(NewsletterService::class)->counts())[$status];
 
         return [
-            'subscribed' => Tab::make('Subscribed')
+            'subscribed' => Tab::make('Subscribed')->label(__('newsletter.list_subscribers.subscribed'))
                 ->badge(fn (): int => $count('subscribed'))
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', SubscriberStatus::Subscribed)),
-            'unsubscribed' => Tab::make('Unsubscribed')
+            'unsubscribed' => Tab::make('Unsubscribed')->label(__('newsletter.list_subscribers.unsubscribed'))
                 ->badge(fn (): int => $count('unsubscribed'))
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', SubscriberStatus::Unsubscribed)),
-            'all' => Tab::make('All'),
+            'all' => Tab::make('All')->label(__('newsletter.list_subscribers.all')),
         ];
     }
 }

@@ -1,7 +1,7 @@
 <x-filament-widgets::widget>
-    <x-filament::section heading="Content queue" compact>
+    <x-filament::section :heading="__('articles.content_queue.heading')" compact>
         <x-slot name="afterHeader">
-            <x-filament::link :href="$createUrl" icon="heroicon-m-plus" size="sm">New article</x-filament::link>
+            <x-filament::link :href="$createUrl" icon="heroicon-m-plus" size="sm">{{ __('articles.content_queue.new_article') }}</x-filament::link>
         </x-slot>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.5rem">

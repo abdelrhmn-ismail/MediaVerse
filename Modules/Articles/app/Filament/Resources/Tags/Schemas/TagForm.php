@@ -22,7 +22,7 @@ class TagForm
     {
         return $schema->columns(1)->components([
             Tabs::make()->persistTabInQueryString()->tabs([
-                Tab::make('Details')->icon(Heroicon::OutlinedTag)->schema([
+                Tab::make('Details')->label(__('articles.tag_form.details'))->icon(Heroicon::OutlinedTag)->schema([
                     Section::make()->columns(2)->schema([
                         TextInput::make('name')
                             ->required()
@@ -37,7 +37,7 @@ class TagForm
                         Textarea::make('description')->rows(3)->maxLength(1000)->columnSpanFull(),
                     ]),
                 ]),
-                Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+                Tab::make('SEO')->label(__('articles.tag_form.seo'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
                     SeoFields::make(path: fn (Get $get) => 'tag/'.$get('slug'), titleField: 'name', descriptionField: 'description', bodyField: null),
                 ]),
             ]),

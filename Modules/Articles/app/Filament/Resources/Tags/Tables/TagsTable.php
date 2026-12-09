@@ -20,7 +20,7 @@ class TagsTable
             ->modifyQueryUsing(fn ($query) => $query->withCount('articles'))
             ->columns([
                 TextColumn::make('name')->description(fn (Tag $record) => '/tag/'.$record->slug)->searchable()->sortable(),
-                TextColumn::make('articles_count')->label('Articles')->sortable(),
+                TextColumn::make('articles_count')->label(__('articles.tags_table.articles'))->sortable(),
                 TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('name')

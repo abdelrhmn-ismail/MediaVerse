@@ -84,14 +84,14 @@ class MediaTable
                         ? $query->where(fn (Builder $query) => $query->where('folder', $data['value'])->orWhere('folder', 'like', $data['value'].'/%'))
                         : $query),
             ])
-            ->emptyStateHeading('No media yet')
-            ->emptyStateDescription('Images uploaded anywhere in this dashboard appear here. Use "Upload" to add files straight to the library.')
+            ->emptyStateHeading(__('media.media_table.no_media_yet'))
+            ->emptyStateDescription(__('media.media_table.images_uploaded_anywhere_dashboard_appear_here'))
             ->emptyStateIcon(Heroicon::OutlinedPhoto)
             ->recordActions([
                 TableActions::menu([
                     EditAction::make(),
                     Action::make('open')
-                        ->label('Open file')
+                        ->label(__('media.media_table.open_file'))
                         ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                         ->color('gray')
                         ->url(fn (Media $record): ?string => $record->url())
