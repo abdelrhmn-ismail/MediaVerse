@@ -115,3 +115,81 @@ it('uses no photo when none fits or Unsplash is not set up', function () {
         ->image->toBeNull()
         ->reason->toContain('Unsplash is not set up');
 });
+
+it('falls back to later keywords when earlier specific queries return zero results', function () {
+    Http::swap(new \Illuminate\Http\Client\Factory(app('events')));
+    Http::preventStrayRequests();
+    Http::fake([
+        'api.unsplash.com/search/*' => function (Request $request) {
+            return str_contains($request->url(), 'query=commercial+real+estate') || str_contains($request->url(), 'query=commercial%20real%20estate')
+                ? Http::response(['results' => [unsplashPhoto('tower', 3000, 2000, 'downtown office tower')]])
+                : Http::response(['results' => []]);
+        },
+        'api.unsplash.com/photos/*' => Http::response(['url' => 'x']),
+    ]);
+
+    $asked = [];
+    fakeImageAi('{"choice": 1, "alt": "Downtown office tower", "caption": "An office tower (illustration)."}', $asked);
+
+    $result = app(ImageService::class)->find(
+        'Frontline Realty Capital buys historic 110 Sutter for $15.2M',
+        ['110 Sutter', 'commercial real estate'],
+        1,
+    );
+
+    expect($result['image']['url'])->toBe('https://images.unsplash.com/tower?w=1080')
+        ->and($asked)->toHaveCount(1);
+});
+
+it('asks the AI for visual stock-photo queries when all literal searches return zero photos', function () {
+    Http::swap(new \Illuminate\Http\Client\Factory(app('events')));
+    Http::preventStrayRequests();
+    Http::fake([
+        'api.unsplash.com/search/*' => function (Request $request) {
+            return str_contains($request->url(), 'san%20francisco%20office') || str_contains($request->url(), 'san+francisco+office')
+                ? Http::response(['results' => [unsplashPhoto('sf', 3200, 2000, 'San Francisco downtown office building')]])
+                : Http::response(['results' => []]);
+        },
+        'api.unsplash.com/photos/*' => Http::response(['url' => 'x']),
+    ]);
+
+    $asked = [];
+    $answers = [
+        '{"queries": ["san francisco office building", "downtown skyline"]}',
+        '{"choice": 1, "alt": "San Francisco office building", "caption": "San Francisco Financial District (illustration)."}',
+    ];
+    app()->instance(AiClientFactory::class, new class($answers, $asked) extends AiClientFactory
+    {
+        public function __construct(public array $answers, public array &$asked)
+        {
+        }
+
+        public function make(string $provider, array $config): AiClient
+        {
+            $factory = $this;
+
+            return new class($factory) implements AiClient
+            {
+                public function __construct(public object $factory)
+                {
+                }
+
+                public function chat(string $model, array $messages, int $maxTokens, bool $json): AiReply
+                {
+                    $this->factory->asked[] = $messages;
+
+                    return new AiReply((string) array_shift($this->factory->answers), 200, 40, 'stop');
+                }
+            };
+        }
+    });
+
+    $result = app(ImageService::class)->find(
+        'Frontline Realty Capital buys historic 110 Sutter for $15.2M',
+        ['110 Sutter'],
+        1,
+    );
+
+    expect($result['image']['url'])->toBe('https://images.unsplash.com/sf?w=1080')
+        ->and($asked)->toHaveCount(2);
+});

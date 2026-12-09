@@ -48,10 +48,12 @@ class ImageService
             return $none('No image: Unsplash is not set up (Integrations › Content sources).');
         }
 
-        $candidates = $this->candidates($title, $keywords);
+        $tokens = 0;
+        $models = [];
+        $candidates = $this->candidates($title, $keywords, $storyId, $tokens, $models);
 
         if ($candidates === []) {
-            return $none('No image: Unsplash had no fitting landscape photo.');
+            return $none('No image: Unsplash had no fitting landscape photo.', $models[0] ?? null, $tokens);
         }
 
         $vision = $this->ai->canSeeImages();
@@ -71,6 +73,7 @@ class ImageService
                 .'Pick the photo that fits the article best as a clear, relevant illustration. Reject photos with watermarks, logos or brand names, '
                 .'much text, poor quality, or anything misleading: a stock photo must never look like the real event, person or place of the story '
                 .'(prefer symbolic pictures, e.g. tax forms and a calculator for a tax story; not a random politician for a policy story). '
+                .'Return 0 if none of the candidates clearly matches the article\'s topic—never pick an unrelated filler photo. '
                 .'Return JSON: {"choice": number of the photo or 0 when none fits, "alt": "what the picture shows, for screen readers, max 120 characters", '
                 .'"caption": "short caption that describes the picture as an illustration, never claiming it shows the story\'s event"}.',
                 500,
@@ -79,14 +82,15 @@ class ImageService
                 $pictures,
             );
         } catch (Throwable $e) {
-            return $none('No image: '.$e->getMessage());
+            return $none('No image: '.$e->getMessage(), $models[0] ?? null, $tokens);
         }
 
+        $tokens += $result->reply->tokens();
         $choice = (int) ($result->data['choice'] ?? 0);
         $photo = $candidates[$choice - 1] ?? null;
 
         if ($photo === null) {
-            return $none('No image: none of the Unsplash photos fitted.', $result->modelKey(), $result->reply->tokens());
+            return $none('No image: none of the Unsplash photos fitted.', $result->modelKey(), $tokens);
         }
 
         $this->countDownload($photo);
@@ -104,24 +108,44 @@ class ImageService
             ],
             'reason' => null,
             'model' => $result->modelKey(),
-            'tokens' => $result->reply->tokens(),
+            'tokens' => $tokens,
         ];
     }
 
     /**
-     * Landscape photos at least MIN_WIDTH wide for the keywords, then for the headline's words.
+     * Landscape photos at least MIN_WIDTH wide: tries the given keywords and headline words first,
+     * and asks the AI for visual stock-photo queries only when those return nothing.
      *
      * @param  list<string>  $keywords
+     * @param  list<string>  $models
      * @return list<array<string, mixed>>
      */
-    protected function candidates(string $title, array $keywords): array
+    protected function candidates(string $title, array $keywords, int $storyId, int &$tokens, array &$models): array
     {
-        $queries = array_values(array_unique(array_filter([
-            trim((string) ($keywords[0] ?? '')),
-            implode(' ', array_slice(Headline::words($title), 0, 3)),
-        ])));
-        $photos = [];
+        $words = Headline::words($title);
+        $queries = $this->uniqueQueries([
+            ...array_slice($keywords, 0, 5),
+            implode(' ', array_slice($words, 0, 3)),
+            implode(' ', array_slice($words, -3)),
+        ]);
 
+        $photos = $this->collectPhotos($queries);
+
+        if ($photos === []) {
+            $suggested = $this->suggestVisualQueries($title, $keywords, $storyId, $tokens, $models);
+            $photos = $this->collectPhotos($this->uniqueQueries($suggested, $queries));
+        }
+
+        return array_slice(array_values($photos), 0, self::CANDIDATES);
+    }
+
+    /**
+     * @param  list<string>  $queries
+     * @param  array<string, array<string, mixed>>  $photos
+     * @return array<string, array<string, mixed>>
+     */
+    protected function collectPhotos(array $queries, array $photos = []): array
+    {
         foreach ($queries as $query) {
             foreach ($this->search($query) as $photo) {
                 if (! isset($photos[$photo['id']]) && (int) $photo['width'] >= self::MIN_WIDTH && (int) $photo['width'] > (int) $photo['height'] && filled($photo['urls']['regular'] ?? null)) {
@@ -134,7 +158,69 @@ class ImageService
             }
         }
 
-        return array_slice(array_values($photos), 0, self::CANDIDATES);
+        return $photos;
+    }
+
+    /**
+     * Deduplicated non-empty search strings, optionally excluding queries already tried.
+     *
+     * @param  list<string>  $raw
+     * @param  list<string>  $exclude
+     * @return list<string>
+     */
+    protected function uniqueQueries(array $raw, array $exclude = []): array
+    {
+        $seen = array_fill_keys(array_map('mb_strtolower', $exclude), true);
+        $out = [];
+
+        foreach ($raw as $item) {
+            $q = trim((string) preg_replace('/\s+/u', ' ', $item));
+            $key = mb_strtolower($q);
+
+            if ($q === '' || isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            $out[] = $q;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Asks the AI for 2-3 literal, topic-faithful stock-photo search queries when specific names
+     * or keywords returned zero photos on Unsplash.
+     *
+     * @param  list<string>  $keywords
+     * @param  list<string>  $models
+     * @return list<string>
+     */
+    protected function suggestVisualQueries(string $title, array $keywords, int $storyId, int &$tokens, array &$models): array
+    {
+        try {
+            $result = $this->ai->json(
+                'image_query',
+                'You suggest Unsplash stock-photo search terms for an English news site.',
+                "Headline: {$title}\nKeywords: ".implode(', ', array_slice($keywords, 0, 6))."\n\n"
+                .'Give 3 short English search queries (2 to 4 words each) for a literal, clearly relevant landscape stock photo. '
+                .'Describe the real visual setting or subject of the story (for example, "san francisco office building" or "commercial real estate" for an office tower deal). '
+                .'Never include private company names, person names, or street numbers, and never suggest unrelated generic filler. '
+                .'Return JSON: {"queries": ["query 1", "query 2", "query 3"]}.',
+                180,
+                ['story_id' => $storyId],
+            );
+        } catch (Throwable) {
+            return [];
+        }
+
+        $tokens += $result->reply->tokens();
+        $models[] = $result->modelKey();
+
+        return array_values(array_slice(array_filter(array_map(
+            static fn (mixed $q): string => trim(strip_tags((string) $q)),
+            (array) ($result->data['queries'] ?? []),
+        )), 0, 3));
     }
 
     /** @return list<array<string, mixed>> */

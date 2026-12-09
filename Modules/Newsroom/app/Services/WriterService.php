@@ -201,7 +201,7 @@ class WriterService
                 $tokens += $choice['tokens'];
             }
 
-            $image = $this->images->find($draft['title'], [$draft['focus_keyword'], ...$keywords], $story->id);
+            $image = $this->images->find($draft['title'], array_values(array_filter([$draft['image_query'] ?? '', $draft['focus_keyword'], ...$keywords, ...$draft['tags']])), $story->id);
             $tokens += $image['tokens'];
             $models = [...$models, ...array_filter([$image['model']])];
             $warnings = [...$review['warnings'], ...array_filter([$image['reason']])];
@@ -264,7 +264,7 @@ class WriterService
      * @param  list<string>  $keywords
      * @param  list<array{title: string, path: string}>  $related  the site's own articles the writer may link to
      * @param  array{min: int, max: int}  $length  words
-     * @return array{title: string, slug: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
+     * @return array{title: string, slug: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, image_query: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
      */
     protected function write(string $topic, ArticleType $type, array $research, ?int $categoryId, string $instructions, int $storyId, array $keywords, array $related, array $length): array
     {
@@ -298,7 +298,7 @@ class WriterService
             .'"excerpt": "1-2 sentence summary, max 200 characters", '
             .'"body_html": "the article in HTML", '
             .'"meta_title": "max 60 characters", "meta_description": "max 155 characters", '
-            .'"focus_keyword": "main search keyword", "tags": ["3 to 6 short tags"]'
+            .'"focus_keyword": "main search keyword", "image_query": "2 to 4 visual English words for a literal stock photo (no company, person or street names)", "tags": ["3 to 6 short tags"]'
             .($categoryId === null ? ', "category_id": 0' : '').'}. '
             .'body_html rules: start with <h2>Key points</h2> and a <ul> of 3-4 short points; then sections with <h2>/<h3> sub-headings and short <p> paragraphs; '
             ."Write at least {$length['min']} words: cover the background, the numbers and what it means for readers. "
@@ -381,6 +381,7 @@ class WriterService
 
         $revised = $this->draft($result, (int) ($draft['category_id'] ?? 0), $related);
         $revised['tags'] = $revised['tags'] ?: $draft['tags'];
+        $revised['image_query'] = $revised['image_query'] ?: ($draft['image_query'] ?? '');
         $revised['slug'] = $draft['slug'];
 
         return $revised;
@@ -397,7 +398,7 @@ class WriterService
      * The article fields from an AI answer.
      *
      * @param  list<array{title: string, path: string}>  $related
-     * @return array{title: string, slug: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
+     * @return array{title: string, slug: string, excerpt: string, body: string, words: int, meta_title: string, meta_description: string, focus_keyword: string, image_query: string, tags: list<string>, category_id: int|null, model: string, tokens: int}
      */
     protected function draft(\Modules\Newsroom\Ai\AiResult $result, int $chosen, array $related = []): array
     {
@@ -417,6 +418,7 @@ class WriterService
             'meta_title' => Str::limit(trim(strip_tags((string) ($data['meta_title'] ?? ''))), 70, ''),
             'meta_description' => Str::limit(trim(strip_tags((string) ($data['meta_description'] ?? ''))), 170, ''),
             'focus_keyword' => Str::limit(trim(strip_tags((string) ($data['focus_keyword'] ?? ''))), 100, ''),
+            'image_query' => Str::limit(trim(strip_tags((string) ($data['image_query'] ?? ''))), 80, ''),
             'tags' => array_values(array_slice(array_filter(array_map(static fn (mixed $t): string => Str::limit(trim(strip_tags((string) $t)), 40, ''), (array) ($data['tags'] ?? []))), 0, 6)),
             'category_id' => $chosen > 0 && $this->categories->find($chosen) !== null ? $chosen : null,
             'model' => $result->modelKey(),
