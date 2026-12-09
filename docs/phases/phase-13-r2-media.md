@@ -6,7 +6,7 @@ The owner created the R2 bucket `media-verse` (location Western Europe). Every f
 
 ## Owner actions needed first
 - [x] An R2 API token with **Object Read & Write** on the `media-verse` bucket (the first token was read-only; changed Dec 9, 2026: write, read and delete checked).
-- [ ] Public access for the bucket, so site visitors can load the images: a custom domain (e.g. `media.{domain}`, best for SEO and caching) or, for testing only, the public development URL (`*.r2.dev`). Its address goes in `R2_PUBLIC_URL`.
+- [x] (Dec 9, 2026: the public development URL is on and set in `R2_PUBLIC_URL`; local `.env` now uses `MEDIA_DISK=r2`; a custom domain replaces it once the site's domain is chosen.) Public access for the bucket, so site visitors can load the images: a custom domain (e.g. `media.{domain}`, best for SEO and caching) or, for testing only, the public development URL (`*.r2.dev`). Its address goes in `R2_PUBLIC_URL`.
 
 ## Folder layout in the bucket
 One folder per site, and inside it one folder per kind of media:
