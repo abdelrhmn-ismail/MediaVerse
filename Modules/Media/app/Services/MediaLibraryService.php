@@ -15,6 +15,7 @@ use Modules\Articles\Models\Tag;
 use Modules\Authors\Models\Author;
 use Modules\Core\Enums\MediaFolder;
 use Modules\Core\Media\StoredFile;
+use Modules\Core\Media\ImageSizes;
 use Modules\Core\Support\SiteMedia;
 use Modules\Media\Models\Media;
 use Modules\Media\Repositories\Contracts\MediaRepositoryInterface;
@@ -186,7 +187,8 @@ class MediaLibraryService
         $added = 0;
 
         foreach (SiteMedia::allFiles() as $path) {
-            if (isset($known[$path])) {
+            // srcset copies (x.w480.webp) belong to their original, not to the library.
+            if (isset($known[$path]) || ImageSizes::isVariant($path)) {
                 continue;
             }
 

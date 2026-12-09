@@ -6,19 +6,20 @@ namespace Modules\Sites\Services;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Modules\Core\Support\ContentCache;
 use Modules\Core\Support\SiteMedia;
 use Modules\Sites\Repositories\Contracts\SiteSettingRepositoryInterface;
 
 /**
  * The current site's settings, grouped: branding, contact, social, seo, schema, verification, privacy,
- * robots, indexing, indexnow, layout, code, comments, markets, analytics, newsroom.
+ * robots, indexing, indexnow, layout, code, comments, markets, analytics, newsroom, performance.
  * Read with dot notation: get('seo.title_template').
  *
  * Cached per site (the cache key prefix is already per site, see CachePrefixBootstrapper).
  */
 class SiteSettingsService
 {
-    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets', 'analytics', 'newsroom'];
+    public const GROUPS = ['branding', 'contact', 'social', 'seo', 'schema', 'verification', 'privacy', 'robots', 'indexing', 'indexnow', 'layout', 'code', 'comments', 'markets', 'analytics', 'newsroom', 'performance'];
 
     protected const CACHE_KEY = 'site_settings';
 
@@ -71,6 +72,11 @@ class SiteSettingsService
         'analytics' => [
             'weekly_report' => true,
             'weekly_report_emails' => '',
+        ],
+        // Speed (Settings › General › Speed): whole pages kept for visitors who are not signed in (PageCacheService).
+        'performance' => [
+            'page_cache' => true,
+            'page_cache_minutes' => 5,
         ],
         // AI newsroom (Newsroom module, Settings › Newsroom): off until a site turns it on.
         'newsroom' => [
@@ -143,6 +149,8 @@ class SiteSettingsService
         $this->settings->saveGroups($groups);
 
         Cache::forget(self::CACHE_KEY);
+        // Every page shows settings (logo, menus, footer, colours): cached pages are built again.
+        ContentCache::flush();
 
         SiteMedia::release(...array_diff($filesBefore, $this->mediaPaths($groups)));
     }

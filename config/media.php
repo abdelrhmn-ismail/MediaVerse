@@ -22,6 +22,11 @@ return [
         'max_width' => (int) env('MEDIA_IMAGE_MAX_WIDTH', 2000),
         'accepted' => ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'],
         'max_kb' => (int) env('MEDIA_IMAGE_MAX_KB', 10240),
+        // Smaller WebP copies made when an image is saved, for srcset (Modules\Core\Media\ImageSizes):
+        // "x.webp" gets "x.w480.webp", "x.w800.webp", "x.w1200.webp". php artisan media:sizes makes them
+        // for images saved before. Hot-linked Unsplash photos use Unsplash's own "w" parameter instead.
+        'sizes' => [480, 800, 1200],
+        'sizes_quality' => 80,
     ],
 
     'videos' => [

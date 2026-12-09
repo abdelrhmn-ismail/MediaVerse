@@ -20,7 +20,7 @@ use UnitEnum;
 use Modules\Core\Filament\Concerns\TranslatedPage;
 
 /**
- * General settings of the selected site: branding, contact and social profiles, comments, privacy.
+ * General settings of the selected site: branding, contact and social profiles, comments, privacy, speed.
  * SEO settings have their own page (SeoSettings) under "SEO tools".
  */
 class SiteSettings extends SettingsPage
@@ -39,7 +39,7 @@ class SiteSettings extends SettingsPage
 
     protected function tabs(): array
     {
-        return [$this->brandingTab(), $this->contactTab(), $this->commentsTab(), $this->privacyTab()];
+        return [$this->brandingTab(), $this->contactTab(), $this->commentsTab(), $this->privacyTab(), $this->speedTab()];
     }
 
     protected function commentsTab(): Tab
@@ -132,6 +132,25 @@ class SiteSettings extends SettingsPage
                     Toggle::make('privacy.respect_dnt')
                         ->label(__('sites.site_settings.do_not_record_visitors_who_send'))
                         ->default(true),
+                ]),
+        ]);
+    }
+
+    protected function speedTab(): Tab
+    {
+        return Tab::make('Speed')->label(__('sites.site_settings.speed'))->icon(Heroicon::OutlinedBolt)->schema([
+            Section::make(__('sites.site_settings.page_cache'))
+                ->description(__('sites.site_settings.page_cache_help'))
+                ->schema([
+                    Toggle::make('performance.page_cache')
+                        ->label(__('sites.site_settings.page_cache_on'))
+                        ->default(true),
+
+                    TextInput::make('performance.page_cache_minutes')
+                        ->label(__('sites.site_settings.page_cache_minutes'))
+                        ->helperText(__('sites.site_settings.page_cache_minutes_help'))
+                        ->numeric()->integer()->minValue(1)->maxValue(60)->default(5)
+                        ->suffix(__('sites.site_settings.minutes')),
                 ]),
         ]);
     }

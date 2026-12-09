@@ -25,6 +25,7 @@ return [
         Integrations\Markets\TwelveDataIntegration::class,
         Integrations\Markets\EventCalendarsIntegration::class,
         Integrations\Seo\SearchConsoleIntegration::class,
+        Integrations\Seo\PageSpeedIntegration::class,
         Integrations\Channels\TelegramIntegration::class,
     ],
 ];

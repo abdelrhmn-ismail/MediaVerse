@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Cache for what the public site shows: home page sections, the category menu,
- * most read, sitemaps and RSS feeds. Use it only with tenancy initialized: the cache
+ * most read, sitemaps, RSS feeds and whole pages for visitors (Sites' page cache). Use it only with tenancy initialized: the cache
  * key prefix is per site (CachePrefixBootstrapper), so each site has its own copy.
  *
  * Every key carries a version. flush() changes the version, so everything is rebuilt
@@ -27,6 +27,17 @@ class ContentCache
     public static function remember(string $name, Closure $build, int $ttl = self::TTL): mixed
     {
         return Cache::remember('content.'.self::version().'.'.$name, $ttl, $build);
+    }
+
+    /** A stored entry, or null (used by the page cache, which stores only some responses). */
+    public static function get(string $name): mixed
+    {
+        return Cache::get('content.'.self::version().'.'.$name);
+    }
+
+    public static function put(string $name, mixed $value, int $ttl = self::TTL): void
+    {
+        Cache::put('content.'.self::version().'.'.$name, $value, $ttl);
     }
 
     public static function flush(): void
