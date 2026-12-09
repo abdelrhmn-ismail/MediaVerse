@@ -111,10 +111,10 @@ class PlatformHealthService
                 'stancl/tenancy' => $this->packageVersion('stancl/tenancy'),
             ],
             'drivers' => [
-                'Cache' => (string) config('cache.default'),
-                'Queue' => (string) config('queue.default'),
-                'Session' => (string) config('session.driver'),
-                'Analytics recording' => (string) config('analytics.dispatch'),
+                __('sites.platform_health.driver.cache') => (string) config('cache.default'),
+                __('sites.platform_health.driver.queue') => (string) config('queue.default'),
+                __('sites.platform_health.driver.session') => (string) config('session.driver'),
+                __('sites.platform_health.driver.analytics') => (string) config('analytics.dispatch'),
             ],
             'disk_free_gb' => $diskFree !== false ? round($diskFree / 1073741824, 1) : null,
             'disk_total_gb' => $diskTotal !== false ? round($diskTotal / 1073741824, 1) : null,
@@ -143,12 +143,12 @@ class PlatformHealthService
             'ok' => false,
             'steps' => ['write' => false, 'read' => false, 'delete' => false],
             'message' => '',
-            'warning' => blank($config['url'] ?? null) ? 'The public address is empty: site visitors cannot load the images. Give the bucket a custom domain (or the r2.dev URL for testing) and enter it in Integrations › Storage.' : null,
+            'warning' => blank($config['url'] ?? null) ? __('sites.platform_health.r2_msg.no_public') : null,
         ];
 
-        foreach (['key' => 'Access key ID', 'secret' => 'Secret access key', 'bucket' => 'Bucket', 'endpoint' => 'S3 endpoint'] as $key => $field) {
+        foreach (['key' => __('integrations.common.access_key_id'), 'secret' => __('integrations.common.secret_access_key'), 'bucket' => __('integrations.r2_integration.bucket'), 'endpoint' => __('integrations.r2_integration.s3_endpoint')] as $key => $field) {
             if (blank($config[$key] ?? null)) {
-                $result['message'] = "R2 is not fully set up: {$field} is empty in Integrations › Storage.";
+                $result['message'] = __('sites.platform_health.r2_msg.incomplete', ['field' => $field]);
 
                 return $result;
             }
@@ -165,7 +165,7 @@ class PlatformHealthService
             $result['steps']['write'] = true;
 
             if ($disk->get($path) !== $contents) {
-                throw new RuntimeException('The test file came back different from what was written.');
+                throw new RuntimeException(__('integrations.r2_integration.mismatch'));
             }
 
             $result['steps']['read'] = true;
@@ -174,7 +174,7 @@ class PlatformHealthService
             $result['steps']['delete'] = true;
 
             $result['ok'] = true;
-            $result['message'] = 'Can write, read and delete files.';
+            $result['message'] = __('sites.platform_health.r2_msg.ok');
         } catch (Throwable $e) {
             $result['message'] = $this->r2Error($e);
         }
@@ -193,11 +193,11 @@ class PlatformHealthService
         }
 
         return match (true) {
-            str_contains($text, 'AccessDenied') || str_contains($text, 'Access Denied') => 'Access denied: the R2 API token needs "Object Read & Write" permission on the bucket (a read-only token cannot upload).',
-            str_contains($text, 'InvalidAccessKeyId') || str_contains($text, 'SignatureDoesNotMatch') || str_contains($text, 'Unauthorized') => 'R2 refused the keys: check the access key ID and secret in Integrations › Storage.',
-            str_contains($text, 'NoSuchBucket') => 'Bucket not found: check the bucket name in Integrations › Storage.',
-            str_contains($text, 'cURL error') || str_contains($text, 'Could not resolve') => 'Cannot reach R2: check the S3 endpoint in Integrations › Storage (https://{account_id}.r2.cloudflarestorage.com).',
-            default => 'R2 error: '.Str::limit(trim($text), 300),
+            str_contains($text, 'AccessDenied') || str_contains($text, 'Access Denied') => __('sites.platform_health.r2_msg.denied'),
+            str_contains($text, 'InvalidAccessKeyId') || str_contains($text, 'SignatureDoesNotMatch') || str_contains($text, 'Unauthorized') => __('sites.platform_health.r2_msg.refused'),
+            str_contains($text, 'NoSuchBucket') => __('sites.platform_health.r2_msg.no_bucket'),
+            str_contains($text, 'cURL error') || str_contains($text, 'Could not resolve') => __('sites.platform_health.r2_msg.unreachable'),
+            default => __('sites.platform_health.r2_msg.error', ['error' => Str::limit(trim($text), 300)]),
         };
     }
 

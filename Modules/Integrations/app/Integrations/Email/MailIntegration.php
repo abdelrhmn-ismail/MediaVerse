@@ -33,7 +33,7 @@ class MailIntegration extends Integration
 
     public function label(): string
     {
-        return 'Sending email';
+        return __('integrations.mail_integration.name');
     }
 
     public function group(): IntegrationGroup
@@ -43,7 +43,7 @@ class MailIntegration extends Integration
 
     public function description(): string
     {
-        return 'Newsletter confirmations, the weekly analytics report and password resets are sent this way. The test sends one email to you.';
+        return __('integrations.mail_integration.description');
     }
 
     public function defaults(): array
@@ -71,18 +71,18 @@ class MailIntegration extends Integration
         $is = static fn (string ...$mailers): \Closure => static fn (Get $get): bool => in_array($get('mailer'), $mailers, true);
 
         return [
-            Select::make('mailer')->label('Send with')->options(self::MAILERS)->required()->native(false)->live(),
+            Select::make('mailer')->label(__('integrations.mail_integration.send'))->options(collect(self::MAILERS)->map(fn (string $label, string $key): string => trans()->has('integrations.mail_integration.mailers.'.$key) ? __('integrations.mail_integration.mailers.'.$key) : $label)->all())->required()->native(false)->live(),
             Grid::make(2)->visible($is('smtp'))->schema([
-                TextInput::make('host')->label('SMTP host')->maxLength(255)->placeholder('smtp.example.com'),
-                TextInput::make('port')->label('Port')->numeric()->minValue(1)->maxValue(65535),
-                Select::make('scheme')->label('Encryption')->options(['smtp' => 'STARTTLS (port 587)', 'smtps' => 'SSL/TLS (port 465)'])->placeholder('Automatic'),
-                TextInput::make('username')->label('Username')->maxLength(255),
-                $this->secret('password', 'Password', $saved),
+                TextInput::make('host')->label(__('integrations.mail_integration.smtp_host'))->maxLength(255)->placeholder(__('integrations.mail_integration.smtp_example_com')),
+                TextInput::make('port')->label(__('integrations.mail_integration.port'))->numeric()->minValue(1)->maxValue(65535),
+                Select::make('scheme')->label(__('integrations.mail_integration.encryption'))->options(['smtp' => 'STARTTLS (port 587)', 'smtps' => 'SSL/TLS (port 465)'])->placeholder(__('integrations.mail_integration.automatic')),
+                TextInput::make('username')->label(__('integrations.mail_integration.username'))->maxLength(255),
+                $this->secret('password', __('integrations.common.password'), $saved),
             ]),
-            $this->secret('api_key', 'API key', $saved)->visible($is('resend', 'postmark')),
+            $this->secret('api_key', __('integrations.common.api_key'), $saved)->visible($is('resend', 'postmark')),
             Grid::make(2)->schema([
-                TextInput::make('from_address')->label('From address')->email()->maxLength(255)->placeholder('news@example.com'),
-                TextInput::make('from_name')->label('From name')->maxLength(100),
+                TextInput::make('from_address')->label(__('integrations.mail_integration.address'))->email()->maxLength(255)->placeholder(__('integrations.mail_integration.news_example_com')),
+                TextInput::make('from_name')->label(__('integrations.mail_integration.name'))->maxLength(100),
             ]),
         ];
     }
@@ -128,7 +128,7 @@ class MailIntegration extends Integration
         $to = (string) auth()->user()?->email;
 
         if ($to === '') {
-            return TestResult::fail('Sign in to send yourself a test email.');
+            return TestResult::fail(__('integrations.mail_integration.sign_in'));
         }
 
         foreach ($this->toConfig($values) as $key => $value) {
@@ -142,6 +142,6 @@ class MailIntegration extends Integration
             $message->to($to)->subject('MediaVerse test email');
         });
 
-        return TestResult::ok("Test email sent to {$to} with {$mailer}. Check the inbox (and spam).");
+        return TestResult::ok(__('integrations.mail_integration.sent', ['to' => $to, 'mailer' => $mailer]));
     }
 }

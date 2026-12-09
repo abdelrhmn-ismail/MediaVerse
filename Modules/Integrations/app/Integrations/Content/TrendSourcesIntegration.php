@@ -27,7 +27,7 @@ class TrendSourcesIntegration extends Integration
 
     public function label(): string
     {
-        return 'Trend sources';
+        return __('integrations.trend_sources_integration.name');
     }
 
     public function group(): IntegrationGroup
@@ -37,7 +37,7 @@ class TrendSourcesIntegration extends Integration
 
     public function description(): string
     {
-        return 'Free sources with no key. Each site\'s own news feeds (RSS) and region are set in that site\'s Newsroom settings. The test reads each source once.';
+        return __('integrations.trend_sources_integration.description');
     }
 
     public function defaults(): array
@@ -48,8 +48,8 @@ class TrendSourcesIntegration extends Integration
     public function fields(array $saved): array
     {
         return [
-            Toggle::make('google_trends')->label('Google Trends')->helperText('What people search for today, per country.'),
-            Toggle::make('gdelt')->label('GDELT news index')->helperText('Worldwide news articles of the last hours, searchable by topic.'),
+            Toggle::make('google_trends')->label(__('integrations.trend_sources_integration.google_trends'))->helperText(__('integrations.trend_sources_integration.what_people_search_today_per_country')),
+            Toggle::make('gdelt')->label(__('integrations.trend_sources_integration.gdelt_news_index'))->helperText(__('integrations.trend_sources_integration.worldwide_news_articles_last_hours_searchable')),
         ];
     }
 
@@ -79,17 +79,17 @@ class TrendSourcesIntegration extends Integration
         if ($values['google_trends'] ?? false) {
             [$count, $error] = $this->count(fn () => Http::timeout(15)->get(self::GOOGLE_TRENDS, ['geo' => 'US']), fn ($response): int => substr_count($response->body(), '<item>'));
             $ok = $ok && $count > 0;
-            $results[] = $count > 0 ? "Google Trends: {$count} trends." : "Google Trends: {$error}";
+            $results[] = 'Google Trends: '.($count > 0 ? __('integrations.trend_sources_integration.trends_found', ['count' => $count]) : $error);
         }
 
         if ($values['gdelt'] ?? false) {
             // GDELT is slow to answer (often 10 to 20 seconds).
             [$count, $error] = $this->count(fn () => Http::connectTimeout(30)->timeout(45)->get(self::GDELT, ['query' => 'economy sourcelang:english', 'mode' => 'artlist', 'format' => 'json', 'maxrecords' => 5, 'timespan' => '1d']), fn ($response): int => count((array) $response->json('articles', [])));
             $ok = $ok && $count > 0;
-            $results[] = $count > 0 ? "GDELT: {$count} articles." : "GDELT: {$error}";
+            $results[] = 'GDELT: '.($count > 0 ? __('integrations.trend_sources_integration.articles_found', ['count' => $count]) : $error);
         }
 
-        return new TestResult($ok, $results === [] ? 'Both sources are off.' : implode(' ', $results));
+        return new TestResult($ok, $results === [] ? __('integrations.trend_sources_integration.both_off') : implode(' ', $results));
     }
 
     /**
@@ -104,15 +104,15 @@ class TrendSourcesIntegration extends Integration
         try {
             $response = $request();
         } catch (\Throwable $e) {
-            return [0, 'no answer ('.mb_substr($e->getMessage(), 0, 80).').'];
+            return [0, __('integrations.trend_sources_integration.no_answer', ['error' => mb_substr($e->getMessage(), 0, 80)])];
         }
 
         if (! $response->successful()) {
-            return [0, $response->status() === 429 ? 'busy (it allows one request every few seconds): test again in a moment.' : 'answered '.$response->status().'.'];
+            return [0, $response->status() === 429 ? __('integrations.trend_sources_integration.busy') : __('integrations.trend_sources_integration.answered_status', ['status' => $response->status()])];
         }
 
         $found = $count($response);
 
-        return [$found, $found > 0 ? '' : 'answered, but with nothing in it.'];
+        return [$found, $found > 0 ? '' : __('integrations.trend_sources_integration.empty')];
     }
 }

@@ -46,4 +46,6 @@ return [
     'url' => 'URL',
     'is_active' => 'Active',
     'views_count' => 'Views',
+    'domains' => 'Domains',
+    'position' => 'Position',
 ];

@@ -91,7 +91,7 @@ abstract class Integration
             ->revealable()
             ->autocomplete('new-password')
             ->maxLength(500)
-            ->placeholder($current === '' ? 'Not set' : 'Saved ••••'.Str::substr($current, -4).' (leave empty to keep it)');
+            ->placeholder($current === '' ? __('integrations.common.not_set') : __('integrations.common.saved_secret', ['last' => Str::substr($current, -4)]));
     }
 
     /**

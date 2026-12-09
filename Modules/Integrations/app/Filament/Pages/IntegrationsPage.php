@@ -110,20 +110,20 @@ abstract class IntegrationsPage extends Page
                         ->schema([
                             ...$integration->fields($this->service()->saved($key)),
                             TextEntry::make("{$key}__last_test")
-                                ->label('Last test')
+                                ->label(__('integrations.integrations_page.last_test'))
                                 ->state(fn (): HtmlString => $this->lastTest($key)),
                             Actions::make([
                                 Action::make("test_{$key}")
-                                    ->label('Save and test')
+                                    ->label(__('integrations.integrations_page.save_test'))
                                     ->icon(Heroicon::OutlinedBolt)
                                     ->action(fn () => $this->testIntegration($key)),
                                 Action::make("clear_{$key}")
-                                    ->label('Remove saved settings')
+                                    ->label(__('integrations.integrations_page.remove_saved_settings'))
                                     ->icon(Heroicon::OutlinedTrash)
                                     ->color('danger')
                                     ->link()
                                     ->requiresConfirmation()
-                                    ->modalDescription('Every value of '.$integration->label().' is deleted, keys included. The platform stops using it until it is set again.')
+                                    ->modalDescription(__('integrations.common.clear_confirm', ['name' => $integration->label()]))
                                     ->visible(fn (): bool => $this->service()->saved($key) !== [])
                                     ->action(fn () => $this->clearIntegration($key)),
                             ]),
@@ -158,7 +158,7 @@ abstract class IntegrationsPage extends Page
                 ->footer([
                     Actions::make([
                         Action::make('save')
-                            ->label('Save')
+                            ->label(__('integrations.integrations_page.save'))
                             ->submit('save')
                             ->keyBindings(['mod+s']),
                     ])->sticky(),
@@ -182,7 +182,7 @@ abstract class IntegrationsPage extends Page
         $this->fillForm();
 
         if ($notify) {
-            Notification::make()->success()->title($changed ? 'Saved' : 'Nothing changed')->send();
+            Notification::make()->success()->title($changed ? __('integrations.common.saved') : __('integrations.common.nothing_changed'))->send();
         }
     }
 
@@ -193,7 +193,7 @@ abstract class IntegrationsPage extends Page
         $result = $this->service()->test($key);
 
         Notification::make()
-            ->title($this->integrations()[$key]->label().($result->ok ? ' works' : ' failed'))
+            ->title(__($result->ok ? 'integrations.common.works' : 'integrations.common.failed', ['name' => $this->integrations()[$key]->label()]))
             ->body($result->message)
             ->status($result->ok ? 'success' : 'danger')
             ->persistent(! $result->ok)
@@ -206,7 +206,7 @@ abstract class IntegrationsPage extends Page
         $this->service()->restartWorkers();
         $this->fillForm();
 
-        Notification::make()->success()->title($this->integrations()[$key]->label().' settings removed')->send();
+        Notification::make()->success()->title(__('integrations.common.removed', ['name' => $this->integrations()[$key]->label()]))->send();
     }
 
     protected function lastTest(string $key): HtmlString

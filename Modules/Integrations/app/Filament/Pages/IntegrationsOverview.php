@@ -44,14 +44,14 @@ class IntegrationsOverview extends Page
 
     public function getSubheading(): string
     {
-        return 'Keys and passwords of the outside services, stored encrypted in the database. Each section has its own page.';
+        return __('integrations.integrations_overview.keys_passwords_outside_services_stored_encrypted');
     }
 
     protected function getHeaderActions(): array
     {
         return [
             Action::make('test_all')
-                ->label('Test all')
+                ->label(__('integrations.integrations_overview.test_all'))
                 ->icon(Heroicon::OutlinedBolt)
                 ->action(function (IntegrationService $service): void {
                     $ok = 0;
@@ -71,8 +71,8 @@ class IntegrationsOverview extends Page
 
                     Notification::make()
                         ->status($failed === [] ? 'success' : 'danger')
-                        ->title("{$ok} working".($failed === [] ? '' : ', '.count($failed).' failing'))
-                        ->body($failed === [] ? null : 'Failing: '.implode(', ', $failed).'. Open their page to see why.')
+                        ->title(__('integrations.common.working', ['count' => $ok]).($failed === [] ? '' : '، '.__('integrations.common.failing_count', ['count' => count($failed)])))
+                        ->body($failed === [] ? null : __('integrations.common.failing_list', ['names' => implode(', ', $failed)]))
                         ->send();
                 }),
         ];
@@ -116,8 +116,8 @@ class IntegrationsOverview extends Page
                 .'</tr>';
         }
 
-        return new HtmlString('<table style="width:100%;font-size:14px"><thead><tr style="text-align:left">'
-            .'<th style="padding:6px 8px">Service</th><th style="padding:6px 8px">Status</th><th style="padding:6px 8px">Last test</th><th style="padding:6px 8px">Result</th>'
+        return new HtmlString('<table style="width:100%;font-size:14px"><thead><tr style="text-align:start">'
+            .'<th style="padding:6px 8px">'.e(__('integrations.overview_table.service')).'</th><th style="padding:6px 8px">'.e(__('fields.status')).'</th><th style="padding:6px 8px">'.e(__('integrations.overview_table.last_test')).'</th><th style="padding:6px 8px">'.e(__('integrations.overview_table.result')).'</th>'
             .'</tr></thead><tbody>'.$rows.'</tbody></table>');
     }
 

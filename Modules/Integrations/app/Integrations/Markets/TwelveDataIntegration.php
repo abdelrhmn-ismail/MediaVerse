@@ -25,7 +25,7 @@ class TwelveDataIntegration extends Integration
 
     public function label(): string
     {
-        return 'Prices';
+        return __('integrations.twelve_data_integration.name');
     }
 
     public function group(): IntegrationGroup
@@ -35,7 +35,7 @@ class TwelveDataIntegration extends Integration
 
     public function description(): string
     {
-        return 'Used by the markets ticker and pages of the sites that turn markets on. Showing real prices to the public needs a plan licensed for display (see docs/DEPLOYMENT.md). The test fetches one quote.';
+        return __('integrations.twelve_data_integration.description');
     }
 
     public function defaults(): array
@@ -52,14 +52,14 @@ class TwelveDataIntegration extends Integration
     {
         return [
             Select::make('provider')
-                ->label('Prices from')
-                ->options(['demo' => 'Demo (made-up prices, labelled "Demo prices")', 'twelvedata' => 'Twelve Data'])
+                ->label(__('integrations.twelve_data_integration.prices'))
+                ->options(['demo' => __('integrations.twelve_data_integration.demo'), 'twelvedata' => 'Twelve Data'])
                 ->required()->native(false)->live(),
-            $this->secret('api_key', 'Twelve Data API key', $saved)
+            $this->secret('api_key', __('integrations.common.twelve_data_key'), $saved)
                 ->visible(fn (Get $get): bool => $get('provider') === 'twelvedata')
                 ->helperText(new HtmlString('From <a href="https://twelvedata.com/account/api-keys" target="_blank" rel="noopener" style="text-decoration:underline">twelvedata.com/account/api-keys</a>.')),
             TextInput::make('refresh_minutes')
-                ->label('Refresh every (minutes)')
+                ->label(__('integrations.twelve_data_integration.refresh_every_minutes'))
                 ->numeric()->minValue(1)->maxValue(59)->required(),
         ];
     }
@@ -91,7 +91,7 @@ class TwelveDataIntegration extends Integration
         ]);
 
         if (! $response->successful() || $response->json('status') === 'error') {
-            return TestResult::fail('Twelve Data: '.($response->json('message') ?? 'answered '.$response->status()));
+            return TestResult::fail('Twelve Data: '.($response->json('message') ?? __('integrations.trend_sources_integration.answered_status', ['status' => $response->status()])));
         }
 
         return TestResult::ok('AAPL: '.$response->json('close').' '.$response->json('currency').'.');

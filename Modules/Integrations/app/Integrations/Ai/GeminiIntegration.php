@@ -48,11 +48,11 @@ class GeminiIntegration extends AiProviderIntegration
 
     protected function modelsHelp(): string
     {
-        return 'Flash-Lite has the biggest free allowance. Limits per project are shown in Google AI Studio.';
+        return __('integrations.gemini_integration.models_help');
     }
 
     public function usageNote(): string
     {
-        return 'Google does not report what is left through the API: the numbers are counted by MediaVerse. Exact figures per project: aistudio.google.com › Usage.';
+        return __('integrations.gemini_integration.usageNote');
     }
 }

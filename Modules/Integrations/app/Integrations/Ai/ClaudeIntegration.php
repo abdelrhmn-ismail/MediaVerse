@@ -48,7 +48,7 @@ class ClaudeIntegration extends AiProviderIntegration
 
     protected function modelsHelp(): string
     {
-        return 'For example claude-haiku-5-5. Paid per use.';
+        return __('integrations.claude_integration.models_help');
     }
 
     public function reportedLimits(): array
@@ -58,6 +58,6 @@ class ClaudeIntegration extends AiProviderIntegration
 
     public function usageNote(): string
     {
-        return 'Anthropic reports per-minute limits with every answer. Money spent: console.anthropic.com › Usage.';
+        return __('integrations.claude_integration.usageNote');
     }
 }

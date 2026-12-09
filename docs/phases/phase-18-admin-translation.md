@@ -78,7 +78,12 @@ For now there are two languages: **English (default)** and **Arabic**.
   - Done (Dec 10, 2026):
     - All 23 enums use `Modules\Core\Enums\Concerns\TranslatedEnum` (`const LANG`, values in `enums.php`), descriptions and purposes included.
     - AI prompts use `englishLabel()` / `englishPurpose()`, so an admin working in Arabic still gets English articles.
-- [ ] 4. Platform admin: Sites, Admins, Platform health, Search all sites, Activity, Integrations.
+- [x] 4. Platform admin: Sites, Admins, Platform health, Search all sites, Activity, Integrations.
+  - Done (Dec 10, 2026):
+    - Texts are moved to keys by a converter (labels, helper texts, sections, tabs, notifications, modals). Texts built from pieces, lists and messages were done by hand, with placeholders (`:name`, `:count`).
+    - Platform views (health, search all sites, activity changes) use `__()`, logical alignment (start/end) and translated dates.
+    - Integration test results are written in the language of the admin who ran the test.
+    - Checked in Arabic in the browser: no English left except names (Groq, Cloudflare, ...) and stored data.
 - [ ] 5. Site dashboard, content: Articles, Categories, Tags, Authors, Pages and menus, Media, Comments, Editorial calendar, Write with AI, Story ideas.
 - [ ] 6. Site dashboard, SEO: settings, health, overview, redirects, 404s, robots, IndexNow, index rules, previews.
 - [ ] 7. Site dashboard, analytics: every report page, widget, chart, map and CSV header.

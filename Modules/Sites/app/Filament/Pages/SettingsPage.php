@@ -58,7 +58,7 @@ abstract class SettingsPage extends Page
                 ->footer([
                     Actions::make([
                         Action::make('save')
-                            ->label('Save settings')
+                            ->label(__('sites.settings_page.save_settings'))
                             ->submit('save')
                             ->keyBindings(['mod+s']),
                     ])->sticky(),
@@ -70,6 +70,6 @@ abstract class SettingsPage extends Page
     {
         $settings->save($this->form->getState());
 
-        Notification::make()->success()->title('Settings saved')->send();
+        Notification::make()->success()->title(__('sites.settings_page.settings_saved'))->send();
     }
 }

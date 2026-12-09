@@ -46,4 +46,6 @@ return [
     'url' => 'الرابط',
     'is_active' => 'مفعّل',
     'views_count' => 'المشاهدات',
+    'domains' => 'الدومينات',
+    'position' => 'الترتيب',
 ];

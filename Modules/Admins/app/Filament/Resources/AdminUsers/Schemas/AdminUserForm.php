@@ -43,7 +43,7 @@ class AdminUserForm
                             ->revealable()
                             ->minLength(8)
                             ->required(fn (string $operation) => $operation === 'create')
-                            ->helperText(fn (string $operation) => $operation === 'edit' ? 'Leave empty to keep the current password.' : null),
+                            ->helperText(fn (string $operation) => $operation === 'edit' ? __('admins.admin_user_form.keep_password') : null),
                     ]),
             ]);
     }

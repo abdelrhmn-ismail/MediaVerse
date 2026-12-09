@@ -11,4 +11,6 @@ return [
         'actions' => 'Actions',
         'empty' => 'Nothing here yet',
     ],
+    'yes' => 'Yes',
+    'no' => 'No',
 ];

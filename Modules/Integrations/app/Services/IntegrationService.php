@@ -175,7 +175,7 @@ class IntegrationService
         $values = $this->values($key);
 
         if (! $integration->isConfigured($values)) {
-            $result = TestResult::fail('Fill in the missing fields and save first.');
+            $result = TestResult::fail(__('integrations.common.fill_first'));
         } else {
             try {
                 $result = $integration->test($values);

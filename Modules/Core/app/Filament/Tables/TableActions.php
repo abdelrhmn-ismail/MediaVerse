@@ -20,7 +20,7 @@ class TableActions
     public static function menu(array $actions): ActionGroup
     {
         return ActionGroup::make($actions)
-            ->label('Actions')
+            ->label(__('common.table.actions'))
             ->icon(Heroicon::ChevronDown)
             ->iconPosition('after')
             ->color('gray')

@@ -32,8 +32,8 @@ class AiIntegrations extends IntegrationsPage
 
         if ($key === 'ai_chain') {
             return [
-                Section::make('Today')
-                    ->description('Each model of the chain, in order: is it ready, and how much of the free allowance is left. Counts start again at midnight.')
+                Section::make(__('integrations.ai_integrations.today'))
+                    ->description(__('integrations.ai_integrations.each_model_chain_order_ready_how'))
                     ->schema([
                         TextEntry::make('ai_usage')->hiddenLabel()->html()
                             ->state(fn (): HtmlString => $this->chainTable()),
@@ -46,7 +46,7 @@ class AiIntegrations extends IntegrationsPage
         }
 
         return [
-            Section::make('Usage today')
+            Section::make(__('integrations.ai_integrations.usage_today'))
                 ->description($integration->usageNote())
                 ->schema([
                     TextEntry::make("{$key}__usage")->hiddenLabel()->html()
@@ -61,23 +61,23 @@ class AiIntegrations extends IntegrationsPage
 
         foreach (app(AiService::class)->status() as $i => $row) {
             $state = match (true) {
-                ! $row['configured'] => '<span style="color:#9ca3af">No key or model</span>',
-                $row['resting_until'] !== null => '<span style="color:#d97706">Resting until '.e($row['resting_until']->format('H:i')).'</span>',
-                $row['requests_left'] === 0 || $row['tokens_left'] === 0 => '<span style="color:#dc2626">Used up today</span>',
-                default => '<span style="color:#16a34a">Ready</span>',
+                ! $row['configured'] => '<span style="color:#9ca3af">'.e(__('integrations.ai_usage.no_key')).'</span>',
+                $row['resting_until'] !== null => '<span style="color:#d97706">'.e(__('integrations.ai_usage.resting_until', ['time' => $row['resting_until']->format('H:i')])).'</span>',
+                $row['requests_left'] === 0 || $row['tokens_left'] === 0 => '<span style="color:#dc2626">'.e(__('integrations.ai_usage.used_up')).'</span>',
+                default => '<span style="color:#16a34a">'.e(__('integrations.ai_usage.ready')).'</span>',
             };
 
             $rows .= '<tr style="border-top:1px solid rgba(127,127,127,.2)">'
-                .$this->cell(($i + 1).'. '.e($row['label']).($row['free'] ? '' : ' <small>(paid)</small>'))
+                .$this->cell(($i + 1).'. '.e($row['label']).($row['free'] ? '' : ' <small>('.e(__('integrations.ai_usage.paid')).')</small>'))
                 .$this->cell('<code>'.e($row['model'] ?? '—').'</code>')
                 .$this->cell($state)
                 .$this->cell($this->meter($row['requests'], $row['daily_requests'], 'requests'))
                 .$this->cell($this->meter($row['tokens'], $row['daily_tokens'], 'tokens'))
                 .'</tr>'
-                .($row['last_error'] ? '<tr><td></td><td colspan="4" style="padding:0 8px 6px;font-size:12px;color:#9ca3af">Last error: '.e($row['last_error']).'</td></tr>' : '');
+                .($row['last_error'] ? '<tr><td></td><td colspan="4" style="padding:0 8px 6px;font-size:12px;color:#9ca3af">'.e(__('integrations.ai_usage.last_error', ['error' => $row['last_error']])).'</td></tr>' : '');
         }
 
-        return $this->table(['Provider', 'Model', 'Now', 'Requests today', 'Tokens today'], $rows);
+        return $this->table([__('integrations.ai_usage.provider'), __('integrations.ai_usage.model'), __('integrations.ai_usage.now'), __('integrations.ai_usage.requests_today'), __('integrations.ai_usage.tokens_today')], $rows);
     }
 
     protected function providerUsage(AiProviderIntegration $integration): HtmlString
@@ -94,10 +94,10 @@ class AiIntegrations extends IntegrationsPage
                 .'</tr>';
         }
 
-        $headers = ['Model', 'Requests today (MediaVerse count)', 'Tokens today (MediaVerse count)'];
+        $headers = [__('integrations.ai_usage.model'), __('integrations.ai_usage.requests_counted'), __('integrations.ai_usage.tokens_counted')];
 
         if ($windows !== []) {
-            $headers[] = 'The provider says';
+            $headers[] = __('integrations.ai_usage.provider_says');
         }
 
         $html = $this->table($headers, $rows)->toHtml();
@@ -115,14 +115,14 @@ class AiIntegrations extends IntegrationsPage
     protected function meter(int $used, int $allowance, string $unit): string
     {
         if ($allowance <= 0) {
-            return number_format($used).' used <small style="color:#9ca3af">(no daily limit set)</small>';
+            return e(__('integrations.ai_usage.used', ['count' => number_format($used)])).' <small style="color:#9ca3af">('.e(__('integrations.ai_usage.no_limit')).')</small>';
         }
 
         $left = max(0, $allowance - $used);
         $percent = min(100, (int) round($used / $allowance * 100));
         $color = $percent >= 90 ? '#dc2626' : ($percent >= 70 ? '#d97706' : '#16a34a');
 
-        return number_format($used).' used · <strong>'.number_format($left).' left</strong> of '.number_format($allowance)
+        return __('integrations.ai_usage.meter', ['used' => number_format($used), 'left' => '<strong>'.number_format($left).'</strong>', 'total' => number_format($allowance)])
             .'<div style="height:4px;margin-top:4px;border-radius:2px;background:rgba(127,127,127,.2)">'
             .'<div style="height:4px;width:'.$percent.'%;border-radius:2px;background:'.$color.'"></div></div>';
     }
@@ -136,19 +136,18 @@ class AiIntegrations extends IntegrationsPage
     protected function reported(array $limits, ?\Carbon\CarbonInterface $at, array $windows): string
     {
         if ($limits === []) {
-            return '<span style="color:#9ca3af">Nothing yet: shown after the next answer (press Save and test).</span>';
+            return '<span style="color:#9ca3af">'.e(__('integrations.ai_usage.nothing_yet')).'</span>';
         }
 
         $lines = [];
 
         foreach ($windows as $kind => $window) {
             if (isset($limits["{$kind}_remaining"], $limits["{$kind}_limit"])) {
-                $period = $window === 'day' ? 'today' : 'this '.$window;
-                $lines[] = '<strong>'.number_format((int) $limits["{$kind}_remaining"]).'</strong> of '.number_format((int) $limits["{$kind}_limit"])." {$kind} left {$period}";
+                $lines[] = __('integrations.ai_usage.left_'.$kind.'_'.$window, ['left' => '<strong>'.number_format((int) $limits["{$kind}_remaining"]).'</strong>', 'total' => number_format((int) $limits["{$kind}_limit"])]);
             }
         }
 
-        return implode('<br>', $lines).($at ? '<br><small style="color:#9ca3af">as of '.e($at->diffForHumans()).'</small>' : '');
+        return implode('<br>', $lines).($at ? '<br><small style="color:#9ca3af">'.e(__('integrations.ai_usage.as_of', ['time' => $at->diffForHumans()])).'</small>' : '');
     }
 
     protected function openRouterAccount(): string
@@ -156,17 +155,17 @@ class AiIntegrations extends IntegrationsPage
         $account = Cache::remember('integrations.openrouter_account', 600, fn (): ?array => app(AiService::class)->openRouterAccount());
 
         if ($account === null) {
-            return '<p style="margin-top:12px;color:#9ca3af">Account figures appear here once a working OpenRouter key is saved.</p>';
+            return '<p style="margin-top:12px;color:#9ca3af">'.e(__('integrations.ai_usage.openrouter_none')).'</p>';
         }
 
         $tier = $account['is_free_tier']
-            ? 'Free tier: <strong>50</strong> free-model requests a day (buy $10 of credits once to get 1,000 a day).'
-            : 'Credits bought: <strong>1,000</strong> free-model requests a day.';
-        $credits = 'Credits used: $'.number_format($account['usage'], 2)
-            .($account['usage_daily'] !== null ? ' (today $'.number_format($account['usage_daily'], 2).')' : '')
-            .($account['limit_remaining'] !== null ? ' · left on this key: $'.number_format($account['limit_remaining'], 2) : '');
+            ? __('integrations.ai_usage.openrouter_free')
+            : __('integrations.ai_usage.openrouter_paid');
+        $credits = e(__('integrations.ai_usage.credits_used', ['amount' => '$'.number_format($account['usage'], 2)]))
+            .($account['usage_daily'] !== null ? ' '.e(__('integrations.ai_usage.credits_today', ['amount' => '$'.number_format($account['usage_daily'], 2)])) : '')
+            .($account['limit_remaining'] !== null ? ' · '.e(__('integrations.ai_usage.credits_left', ['amount' => '$'.number_format($account['limit_remaining'], 2)])) : '');
 
-        return '<p style="margin-top:12px">'.$tier.'<br>'.$credits.'<br><small style="color:#9ca3af">From OpenRouter, refreshed every 10 minutes.</small></p>';
+        return '<p style="margin-top:12px">'.$tier.'<br>'.$credits.'<br><small style="color:#9ca3af">'.e(__('integrations.ai_usage.openrouter_refreshed')).'</small></p>';
     }
 
     protected function cell(string $html): string
@@ -179,6 +178,6 @@ class AiIntegrations extends IntegrationsPage
     {
         $head = implode('', array_map(static fn (string $h): string => '<th style="padding:6px 8px">'.e($h).'</th>', $headers));
 
-        return new HtmlString('<table style="width:100%;font-size:14px"><thead><tr style="text-align:left">'.$head.'</tr></thead><tbody>'.$rows.'</tbody></table>');
+        return new HtmlString('<table style="width:100%;font-size:14px"><thead><tr style="text-align:start">'.$head.'</tr></thead><tbody>'.$rows.'</tbody></table>');
     }
 }

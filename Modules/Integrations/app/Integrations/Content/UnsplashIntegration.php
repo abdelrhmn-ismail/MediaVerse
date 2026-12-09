@@ -26,7 +26,7 @@ class UnsplashIntegration extends Integration
 
     public function label(): string
     {
-        return 'Unsplash photos';
+        return __('integrations.unsplash_integration.name');
     }
 
     public function group(): IntegrationGroup
@@ -36,7 +36,7 @@ class UnsplashIntegration extends Integration
 
     public function description(): string
     {
-        return 'The newsroom picks a free photo for each article and credits the photographer. The test searches one photo.';
+        return __('integrations.unsplash_integration.description');
     }
 
     public function defaults(): array
@@ -52,12 +52,12 @@ class UnsplashIntegration extends Integration
     public function fields(array $saved): array
     {
         return [
-            $this->secret('access_key', 'Access key', $saved)
-                ->helperText(new HtmlString('Create an app at <a href="https://unsplash.com/oauth/applications" target="_blank" rel="noopener" style="text-decoration:underline">unsplash.com/oauth/applications</a> and copy its Access Key (free: 50 requests an hour; 5,000 once the app is approved).')),
+            $this->secret('access_key', __('integrations.common.access_key'), $saved)
+                ->helperText(new HtmlString(__('integrations.unsplash_integration.key_help', ['link' => '<a href="https://unsplash.com/oauth/applications" target="_blank" rel="noopener" style="text-decoration:underline">unsplash.com/oauth/applications</a>']))),
             TextInput::make('app_name')
-                ->label('App name')
+                ->label(__('integrations.unsplash_integration.app_name'))
                 ->required()->maxLength(60)->alphaDash()
-                ->helperText('Added to the credit links, as Unsplash asks (utm_source).'),
+                ->helperText(__('integrations.unsplash_integration.added_credit_links_unsplash_asks_utm')),
         ];
     }
 
@@ -81,11 +81,11 @@ class UnsplashIntegration extends Integration
             ->get(self::API.'/search/photos', ['query' => 'stock market', 'per_page' => 1]);
 
         if (! $response->successful()) {
-            return TestResult::fail('Unsplash answered '.$response->status().': '.mb_substr((string) ($response->json('errors.0') ?? $response->body()), 0, 200));
+            return TestResult::fail(__('integrations.unsplash_integration.answered', ['status' => $response->status()]).': '.mb_substr((string) ($response->json('errors.0') ?? $response->body()), 0, 200));
         }
 
         $left = $response->header('X-Ratelimit-Remaining');
 
-        return TestResult::ok('Found '.number_format((int) $response->json('total')).' photos for "stock market".'.($left !== '' ? " {$left} requests left this hour." : ''));
+        return TestResult::ok(__('integrations.unsplash_integration.found', ['count' => number_format((int) $response->json('total'))]).($left !== '' ? ' '.__('integrations.unsplash_integration.left', ['left' => $left]) : ''));
     }
 }

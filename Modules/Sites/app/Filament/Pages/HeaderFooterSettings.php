@@ -38,18 +38,18 @@ class HeaderFooterSettings extends SettingsPage
 
     protected function footerTab(): Tab
     {
-        return Tab::make('Footer')->icon(Heroicon::OutlinedBars3BottomLeft)->schema([
+        return Tab::make('Footer')->label(__('sites.header_footer_settings.footer'))->icon(Heroicon::OutlinedBars3BottomLeft)->schema([
             Section::make()->schema([
                 Textarea::make('layout.footer_about')
-                    ->label('About text')
-                    ->helperText('A short line about the site, shown under its name in the footer.')
+                    ->label(__('sites.header_footer_settings.about_text'))
+                    ->helperText(__('sites.header_footer_settings.short_line_about_site_shown_under'))
                     ->rows(3)
                     ->maxLength(500),
 
                 TextInput::make('layout.copyright')
-                    ->label('Copyright line')
-                    ->helperText('{year} becomes the current year and {site} the site name.')
-                    ->placeholder('© {year} {site}. All rights reserved.')
+                    ->label(__('sites.header_footer_settings.copyright_line'))
+                    ->helperText(__('sites.header_footer_settings.year_becomes_current_year_site_site'))
+                    ->placeholder(__('sites.header_footer_settings.year_site_all_rights_reserved'))
                     ->maxLength(255),
             ]),
         ]);
@@ -63,13 +63,13 @@ class HeaderFooterSettings extends SettingsPage
             ->rows(6)
             ->extraInputAttributes(['class' => 'font-mono text-sm', 'spellcheck' => 'false']);
 
-        return Tab::make('Custom code')->icon(Heroicon::OutlinedCodeBracket)->schema([
+        return Tab::make('Custom code')->label(__('sites.header_footer_settings.custom_code'))->icon(Heroicon::OutlinedCodeBracket)->schema([
             Section::make()
-                ->description('Added to every page of this site exactly as written. Only paste code from sources you trust.')
+                ->description(__('sites.header_footer_settings.added_every_page_site_exactly_written'))
                 ->schema([
-                    $code('head', 'Inside <head>', 'Analytics, ad network and verification tags, custom <style>.'),
-                    $code('body_start', 'After <body>', 'Tag manager <noscript> snippets.'),
-                    $code('body_end', 'Before </body>', 'Chat widgets and other scripts that can load last.'),
+                    $code('head', __('sites.header_footer_settings.code.head'), __('sites.header_footer_settings.code.head_help')),
+                    $code('body_start', __('sites.header_footer_settings.code.body_start'), __('sites.header_footer_settings.code.body_start_help')),
+                    $code('body_end', __('sites.header_footer_settings.code.body_end'), __('sites.header_footer_settings.code.body_end_help')),
                 ]),
         ]);
     }

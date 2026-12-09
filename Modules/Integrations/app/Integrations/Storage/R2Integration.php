@@ -41,7 +41,7 @@ class R2Integration extends Integration
 
     public function description(): string
     {
-        return 'Uploaded images and files of every site go to this bucket, one folder per site. Keys: Cloudflare › R2 › Manage API tokens (Object Read & Write). The test writes, reads and deletes a small file.';
+        return __('integrations.r2_integration.description');
     }
 
     public function defaults(): array
@@ -65,22 +65,22 @@ class R2Integration extends Integration
     {
         return [
             Toggle::make('use_for_media')
-                ->label('Save site media on R2')
-                ->helperText('Off: files stay on this server (fine while developing). Files already uploaded are not moved: run media:move-to-r2 once after switching on.'),
+                ->label(__('integrations.r2_integration.save_site_media_r2'))
+                ->helperText(__('integrations.r2_integration.off_files_stay_server_fine_while')),
             Grid::make(2)->schema([
-                $this->secret('access_key_id', 'Access key ID', $saved),
-                $this->secret('secret_access_key', 'Secret access key', $saved),
-                TextInput::make('bucket')->label('Bucket')->maxLength(100)->placeholder('media-verse'),
+                $this->secret('access_key_id', __('integrations.common.access_key_id'), $saved),
+                $this->secret('secret_access_key', __('integrations.common.secret_access_key'), $saved),
+                TextInput::make('bucket')->label(__('integrations.r2_integration.bucket'))->maxLength(100)->placeholder(__('integrations.r2_integration.media_verse')),
                 TextInput::make('endpoint')
-                    ->label('S3 endpoint')
+                    ->label(__('integrations.r2_integration.s3_endpoint'))
                     ->url()->maxLength(255)
-                    ->placeholder('https://{account id}.r2.cloudflarestorage.com'),
+                    ->placeholder(__('integrations.r2_integration.https_account_id_r2_cloudflarestorage_com')),
             ]),
             TextInput::make('public_url')
-                ->label('Public address')
+                ->label(__('integrations.r2_integration.public_address'))
                 ->url()->maxLength(255)
                 ->placeholder('https://media.example.com')
-                ->helperText('Where visitors load the files from: the bucket\'s custom domain, or the r2.dev address for testing.'),
+                ->helperText(__('integrations.r2_integration.where_visitors_load_files_bucket_s')),
         ];
     }
 
@@ -131,7 +131,7 @@ class R2Integration extends Integration
             SiteMedia::put($path, $contents, 'text/plain', $disk);
 
             if ($disk->get($path) !== $contents) {
-                throw new RuntimeException('The test file came back different from what was written.');
+                throw new RuntimeException(__('integrations.r2_integration.mismatch'));
             }
 
             $public = Http::timeout(15)->get($config['filesystems.disks.r2.url'].'/'.$path);
@@ -144,7 +144,7 @@ class R2Integration extends Integration
         }
 
         return $public->successful()
-            ? TestResult::ok('Write, read and delete worked, and the file loaded from the public address.')
-            : TestResult::fail('Write, read and delete worked, but the public address answered '.$public->status().': visitors could not load the images. Check the bucket\'s public access.');
+            ? TestResult::ok(__('integrations.r2_integration.test_ok'))
+            : TestResult::fail(__('integrations.r2_integration.public_failed', ['status' => $public->status()]));
     }
 }

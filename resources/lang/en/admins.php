@@ -8,4 +8,7 @@ return [
         'plural' => 'admin users',
         'nav' => 'Admin users',
     ],
+    'admin_user_form' => [
+        'keep_password' => 'Leave empty to keep the current password.',
+    ],
 ];

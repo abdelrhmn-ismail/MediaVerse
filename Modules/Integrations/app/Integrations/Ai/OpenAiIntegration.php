@@ -48,7 +48,7 @@ class OpenAiIntegration extends AiProviderIntegration
 
     protected function modelsHelp(): string
     {
-        return 'For example gpt-5-mini. Paid per use.';
+        return __('integrations.open_ai_integration.models_help');
     }
 
     public function reportedLimits(): array
@@ -58,6 +58,6 @@ class OpenAiIntegration extends AiProviderIntegration
 
     public function usageNote(): string
     {
-        return 'OpenAI reports per-minute limits with every answer. Money spent: platform.openai.com › Usage.';
+        return __('integrations.open_ai_integration.usageNote');
     }
 }

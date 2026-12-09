@@ -27,7 +27,7 @@ class AiChainIntegration extends Integration
 
     public function label(): string
     {
-        return 'Chain';
+        return __('integrations.ai_chain_integration.name');
     }
 
     public function group(): IntegrationGroup
@@ -37,7 +37,7 @@ class AiChainIntegration extends Integration
 
     public function description(): string
     {
-        return 'The newsroom asks the first provider; when it is used up, rate limited or failing, the next one takes over. The test sends one tiny prompt through the chain.';
+        return __('integrations.ai_chain_integration.description');
     }
 
     public function defaults(): array
@@ -53,21 +53,21 @@ class AiChainIntegration extends Integration
     {
         return [
             TagsInput::make('order')
-                ->label('Order')
+                ->label(__('integrations.ai_chain_integration.order'))
                 ->reorderable()
                 ->suggestions(self::PROVIDERS)
                 ->nestedRecursiveRules(['in:'.implode(',', self::PROVIDERS)])
                 ->required()
-                ->helperText('Drag to sort. Names: '.implode(', ', self::PROVIDERS).'. A provider that is switched off or has no key is skipped.'),
+                ->helperText(__('integrations.ai_chain_integration.order_help', ['names' => implode(', ', self::PROVIDERS)])),
             Grid::make(2)->schema([
                 TextInput::make('cooldown_minutes')
-                    ->label('Rest after an error (minutes)')
+                    ->label(__('integrations.ai_chain_integration.rest_after_error_minutes'))
                     ->numeric()->minValue(1)->maxValue(1440)->required()
-                    ->helperText('A wrong key rests a full day.'),
+                    ->helperText(__('integrations.ai_chain_integration.wrong_key_rests_full_day')),
                 TextInput::make('timeout')
-                    ->label('Wait for one answer (seconds)')
+                    ->label(__('integrations.ai_chain_integration.wait_one_answer_seconds'))
                     ->numeric()->minValue(10)->maxValue(600)->required()
-                    ->helperText('Long articles take a while on free plans.'),
+                    ->helperText(__('integrations.ai_chain_integration.long_articles_take_while_free_plans')),
             ]),
         ];
     }
@@ -90,6 +90,6 @@ class AiChainIntegration extends Integration
     {
         $result = app(AiService::class)->json('check', 'You check that the service works.', 'Return {"status":"ready"}', 300);
 
-        return TestResult::ok($result->modelKey().' answered first ('.$result->reply->tokens().' tokens).');
+        return TestResult::ok(__('integrations.ai_chain_integration.test_ok', ['model' => $result->modelKey(), 'tokens' => $result->reply->tokens()]));
     }
 }

@@ -64,13 +64,13 @@ abstract class AiProviderIntegration extends Integration
     /** One line under the usage table: what the provider reports and where to see the rest. */
     public function usageNote(): string
     {
-        return 'This provider does not report what is left through its API: the numbers above are counted by MediaVerse.';
+        return __('integrations.ai_provider_integration.usageNote');
     }
 
     /** Hint shown under the models field. */
     protected function modelsHelp(): string
     {
-        return 'Tried in this order (drag to sort). Press Enter after each one.';
+        return __('integrations.ai_provider_integration.models_help');
     }
 
     public function key(): string
@@ -104,29 +104,29 @@ abstract class AiProviderIntegration extends Integration
     {
         return [
             Toggle::make('enabled')
-                ->label('Use this provider')
-                ->helperText($this->isFree() ? 'Free plan.' : 'Paid: every article costs money. Leave off unless you want it.'),
-            $this->secret('api_key', 'API key', $saved)
-                ->helperText(new HtmlString('Create one at <a href="'.e($this->keyPage()).'" target="_blank" rel="noopener" style="text-decoration:underline">'.e(parse_url($this->keyPage(), PHP_URL_HOST).parse_url($this->keyPage(), PHP_URL_PATH)).'</a>.')),
+                ->label(__('integrations.ai_provider_integration.use_provider'))
+                ->helperText($this->isFree() ? __('integrations.ai_provider_integration.free_plan') : __('integrations.ai_provider_integration.paid_plan')),
+            $this->secret('api_key', __('integrations.common.api_key'), $saved)
+                ->helperText(new HtmlString(e(__('integrations.ai_provider_integration.create_key')).' <a href="'.e($this->keyPage()).'" target="_blank" rel="noopener" style="text-decoration:underline">'.e(parse_url($this->keyPage(), PHP_URL_HOST).parse_url($this->keyPage(), PHP_URL_PATH)).'</a>.')),
             TagsInput::make('models')
-                ->label('Models')
+                ->label(__('integrations.ai_provider_integration.models'))
                 ->reorderable()
-                ->placeholder('Add a model')
+                ->placeholder(__('integrations.ai_provider_integration.add_model'))
                 ->helperText($this->modelsHelp()),
             Grid::make(2)->schema([
                 TextInput::make('daily_requests')
-                    ->label('Requests a day (per model)')
+                    ->label(__('integrations.ai_provider_integration.requests_day_per_model'))
                     ->numeric()->minValue(0)->maxValue(1_000_000)->required()
-                    ->helperText('The free allowance; the chain moves on before it is used up. 0 = not counted.'),
+                    ->helperText(__('integrations.ai_provider_integration.free_allowance_chain_moves_before_used')),
                 TextInput::make('daily_tokens')
-                    ->label('Tokens a day (per model)')
+                    ->label(__('integrations.ai_provider_integration.tokens_day_per_model'))
                     ->numeric()->minValue(0)->maxValue(100_000_000)->required()
-                    ->helperText('0 = not counted.'),
+                    ->helperText(__('integrations.ai_provider_integration.t_0_not_counted')),
             ]),
             TextInput::make('url')
-                ->label('API address')
+                ->label(__('integrations.ai_provider_integration.api_address'))
                 ->url()->required()->maxLength(255)
-                ->helperText('Only change this if the provider moves its API.'),
+                ->helperText(__('integrations.ai_provider_integration.only_change_if_provider_moves_api')),
         ];
     }
 

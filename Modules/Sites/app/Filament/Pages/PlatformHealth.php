@@ -56,7 +56,7 @@ class PlatformHealth extends Page
     {
         return [
             Action::make('refresh')
-                ->label('Refresh')
+                ->label(__('sites.platform_health.refresh'))
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
                 ->action(fn () => null),
