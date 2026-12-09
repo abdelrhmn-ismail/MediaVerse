@@ -7,12 +7,17 @@ use Filament\Facades\Filament;
 use Modules\Core\Enums\SiteStatus;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 abstract class TestCase extends BaseTestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
+
+        // No test may reach a real outside service (AI providers, Telegram, Google, prices...):
+        // an HTTP call without Http::fake() fails the test.
+        Http::preventStrayRequests();
 
         // A test that crashed earlier may have left site databases behind.
         $this->dropSiteDatabases();

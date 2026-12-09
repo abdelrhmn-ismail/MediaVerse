@@ -142,6 +142,24 @@ The admin's **Platform health** page shows a warning when the scheduler has not 
 
 **Market prices.** The scheduler also runs `markets:refresh` every few minutes (15 by default) on each site that has markets on (site dashboard → Settings → Markets). The provider, key and refresh time are set in the admin: **Integrations → Market data**. The default (Demo) shows made-up prices labelled "Demo prices". For real prices choose Twelve Data and enter its API key, on a Twelve Data plan whose licence allows showing prices to the public (the free plan does not) and whose per-minute limit covers the number of instruments (one credit per instrument per refresh). If the provider fails, the old prices stay and the error is logged.
 
+**AI newsroom and distribution (phases 15 and 17).** The same cron line also runs the newsroom: finding stories (`newsroom:discover`, every 15 minutes), planning and writing (`newsroom:plan`, `newsroom:write`, `newsroom:fast-lane`), updates (`newsroom:follow-up`), data articles and the event calendar (`newsroom:data-articles`, `newsroom:events`), Telegram buttons and the daily report, Search Console (`seo:search-console`, daily), internal links (weekly) and social posts (`distribution:send`, every 5 minutes). `php artisan schedule:list` shows them all. Nothing is written for a site until its newsroom is switched on (site dashboard → Settings → Newsroom), and **Integrations → AI providers → Pause the newsroom on all sites** stops every site at once. Social posts are queued, so keep the queue worker below running.
+
+**Keys are never in `.env` or in git.** Every outside service's key is entered once in the admin (**Integrations**, stored encrypted in the central `integration_settings` table; per-site channel passwords in each site's Settings → Distribution, also encrypted). On a new server, enter them there after the first deploy:
+
+| Service | Where in the admin | How to get it |
+|---|---|---|
+| AI providers (Groq, OpenRouter, Gemini) | Integrations → AI providers | Each provider's console → API keys (free tiers) |
+| Unsplash (article photos) | Integrations → Content sources | unsplash.com/developers → New application → Access key |
+| Telegram bot (alerts, review buttons, channel posts) | Integrations → Channels | Message @BotFather `/newbot`; add the bot as admin of each site's channel |
+| Web push | Integrations → Channels → Web push | Press **Generate keys** once and set the contact address (new keys cancel existing browser subscriptions) |
+| Bluesky, Facebook page | Site dashboard → Settings → Distribution | Bluesky: Settings → App passwords. Facebook: page access token with `pages_manage_posts` + Meta app review |
+| FRED, Finnhub (event calendar) | Integrations → Market data | fred.stlouisfed.org → API keys; finnhub.io → free key |
+| Twelve Data (live prices) | Integrations → Market data | twelvedata.com → API keys (a plan licensed for public display) |
+| Search Console | Integrations → SEO | Google Cloud service account (JSON), added as a user of each site's Search Console property |
+| Core Web Vitals | Integrations → SEO | Google Cloud → API key with Chrome UX Report API and PageSpeed Insights API on |
+
+**Page cache.** Visitors get cached pages (5 minutes by default, per site in Settings → General → Speed; every content change clears it). `PAGE_CACHE=false` in `.env` switches it off for the whole platform.
+
 **Queue worker.** With `ANALYTICS_DISPATCH=queue`, page views are recorded by a worker, so pages respond faster. Keep it running with Supervisor:
 
 ```ini
@@ -241,6 +259,8 @@ php artisan migrate --force           # central database
 php artisan tenants:migrate --force   # every site database (same migrations on all sites)
 php artisan optimize
 php artisan queue:restart
+# once, after the deploy that brought phase 17: responsive copies of older images
+# php artisan media:sizes
 php artisan up
 ```
 
@@ -277,5 +297,7 @@ To restore one site, run `gunzip < mv_tenant_finance.sql.gz | mysql mv_tenant_fi
 - [ ] Cron line for the scheduler; queue worker running (or `ANALYTICS_DISPATCH=after_response`)
 - [ ] Markets on a live site (Integrations → Market data): Twelve Data with its key and a plan licensed for public display (or keep the demo prices off)
 - [ ] GeoIP database downloaded
+- [ ] Outside service keys entered in Integrations (table in section 6); newsroom switched on per site only when ready
+- [ ] `php artisan media:sizes` run once (responsive copies of images uploaded before phase 17)
 - [ ] Nightly backups of every database, copied off the server
 - [ ] Each site: branding, SEO settings and verification codes set; robots.txt and sitemap.xml checked

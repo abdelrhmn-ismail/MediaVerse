@@ -69,7 +69,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         $schedule->command('newsroom:telegram')->everyMinute()->withoutOverlapping(5)->runInBackground();
         $schedule->command('newsroom:daily-report')->dailyAt('21:00')->withoutOverlapping(30);
         // Market close (weekdays after 21:20 UTC) and crypto daily, built from the site's prices.
-        $schedule->command('newsroom:data-articles')->everyTwentyMinutes()->withoutOverlapping(30)->runInBackground();
+        $schedule->command('newsroom:data-articles')->cron('*/20 * * * *')->withoutOverlapping(30)->runInBackground();
         // The event calendar: read the free calendars once a day, plan previews and news pieces every 15 minutes.
         $schedule->command('newsroom:events --import')->dailyAt('05:20')->withoutOverlapping(30)->runInBackground();
         $schedule->command('newsroom:events')->everyFifteenMinutes()->withoutOverlapping(20)->runInBackground();
