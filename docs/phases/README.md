@@ -21,5 +21,6 @@ Work goes one phase at a time. Each phase has its own branch (`phase-N-name`), a
 | 14 | [Full visitor analysis in every site dashboard](phase-14-analytics-pro.md) | ✅ Code done and merged (tests written, not run) |
 | 15 | [AI newsroom: an AI that plans, writes and publishes on its own](phase-15-ai-newsroom.md) | 🚧 Started (Dec 7, 2026): finance first, free AI chain (Groq → OpenRouter → Gemini); Write with AI (one article from a topic) works since Dec 9 |
 | 16 | [Integrations managed from the dashboard (keys and passwords in the admin, not .env)](phase-16-integrations.md) | ✅ Code done (Dec 9, 2026): keys moved from `.env`, tested Connected; tests written, not run |
+| 17 | [Newsroom Pro: trend radar, fast lane, auto-publish, Search Console, internal links, speed](phase-17-newsroom-pro.md) | ⏸ Plan written (Dec 9, 2026), waiting for the owner to pick the order |
 
 Status: ✅ done · 🟡 in progress · ⚪ not started · ⏸ waiting for the owner

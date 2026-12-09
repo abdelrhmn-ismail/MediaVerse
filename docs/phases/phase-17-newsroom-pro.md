@@ -1,0 +1,201 @@
+# Phase 17 — Newsroom Pro: better trends, faster publishing, stronger SEO
+
+Branch `phase-17-newsroom-pro`. Asked by the owner (Dec 9, 2026): "look at the platform (admin and the sites) and plan advanced things that make the work faster, make publishing automatic, improve SEO, and make the automatic AI find more trending stories."
+
+**Status: plan only, waiting for the owner to pick the order.** It builds on phase 15. Phase 15 steps 3–8 (discovery, planner, writer, quality gate, images, publishing) come first, because most items here extend them.
+
+## Where the platform stands (Dec 9, 2026)
+- **Admin:** one dashboard per site, with content, media, comments, pages and menus. It also has SEO tools (redirects, 404s, robots, IndexNow, index rules, SEO score per article), full analytics, Integrations, and Write with AI (one article from a topic, checked, saved as a draft).
+- **Sites:**
+  - Three themes.
+  - Sitemaps, a news sitemap, RSS and JSON-LD (NewsArticle, breadcrumb, author).
+  - `max-image-preview:large`, WebP, content cache.
+- **Gaps found:**
+  - No discovery or planner yet: every article starts with a person typing a topic.
+  - No automatic publishing.
+  - No Google Search Console data in the admin.
+  - Images have no `srcset` (one size for every screen).
+  - No automatic internal links or topic pages.
+  - No story updates: a story that develops would become a second article.
+  - No distribution: nothing posts new articles to social channels.
+
+## A. Find better trending stories (trend radar)
+The goal is to find the story early, while search interest is rising, not after every outlet has covered it.
+
+1. **More free signals, scored together.** Each signal is one small reader class, switched on per site in Integrations › Content sources:
+   - Google Trends "Trending now" RSS: several countries per site (US, UK, CA, AU for English sites), not only one.
+   - **Wikipedia pageviews API** (free, no key): the most-read pages yesterday and pages whose views are jumping. A strong, clean signal of what people look up.
+   - **Market movers** from the Markets module (finance): the biggest gainers and losers, a coin up more than 10%, index records. Each one is a ready story with real numbers.
+   - **Event calendars:**
+     - Finance: Fed and ECB meetings, CPI and jobs reports (FRED, free key), earnings dates (Finnhub free tier).
+     - Gaming: release dates and big showcases.
+     - News: scheduled elections and summits.
+   - RSS feeds of trusted outlets per niche (already used by Write with AI) and GDELT.
+   - The site's own data: **internal search queries** (Analytics already stores them) and **404 hits**. Both show what readers looked for and did not find.
+   - Optional, check the terms first: Reddit (commercial use needs Reddit's approval), Google News RSS topic feeds, YouTube trending (free key, daily quota).
+2. **Speed of growth, not just volume.** The radar takes a snapshot every 15–30 minutes and stores mentions per story cluster. The score combines:
+   - growth since the last snapshot;
+   - the number of independent sources;
+   - source authority;
+   - fit with the niche;
+   - freshness;
+   - whether the site already covered it.
+
+   A story that jumps past a "breaking" threshold goes to the fast lane (B1).
+3. **Better grouping of items into one story.** Items are grouped by keyword overlap (shingles) first. Embeddings are an optional second step: Gemini embeddings are free and cheap. This stops the site writing two articles on one story.
+4. **Gap check against competitors.** The radar compares what the top outlets in the niche published today with what the site has. Missing stories with rising interest go to the top of the plan.
+5. **Plan ahead for known events.** For a known event (a Fed meeting, CPI day, a big game launch), the planner writes a **preview or explainer a day or two before**. On the day it publishes a fast news piece and links the two. These are the moments when search interest peaks, and the site is already ready for them.
+6. **Evergreen map per category.** Each category gets a list of the "must-have" explainers and guides (for example "what is an ETF" under Markets). The planner fills one or two gaps a day between news stories. These pages keep traffic after the news is old.
+7. **Radar screen** in the site dashboard: rising stories with their score, their signals and the sources behind them. Buttons on each story: "Write now", "Add to plan", "Ignore".
+
+## B. Publish faster and automatically
+1. **Fast lane for breaking stories.** A breaking story gets a short, checked news piece (about 300–500 words) published within about 10–15 minutes. It is marked "Developing" and expands on its own as more sources arrive. It runs on a priority queue with its own workers, so it never waits behind the day's plan.
+2. **Update instead of duplicate.** When a new item belongs to a story the site already published, the AI:
+   - updates that article instead of writing a new one;
+   - adds an "Updated {time}: ..." note;
+   - sets `dateModified` and pings IndexNow.
+
+   Developing stories can show as a live blog (`LiveBlogPosting`).
+3. **Articles built from data.** Some articles are made from the site's own numbers, not from the AI's memory:
+   - market close report;
+   - crypto daily;
+   - biggest movers;
+   - earnings summary;
+   - gaming sales or score round-ups (when a data source exists).
+
+   The numbers and tables come straight from the data. The AI only writes the text around them. They are cheap in tokens, fast, and the figures cannot be wrong.
+4. **Auto-publish by confidence.** "Review mode" or "full auto" for the whole site becomes a rule per article. It is published on its own when:
+   - the check found no problems;
+   - it has 3 or more independent sources;
+   - the topic is not on the site's sensitive list;
+   - its type and category have earned trust.
+
+   Trust grows with each article an editor approves without changes. Everything else waits for review, with the reason shown.
+5. **Review in one click.** The review queue:
+   - shows the draft next to its sources and notes, with the claims the checker flagged highlighted;
+   - offers Approve, Reject (with a reason), "Rewrite this section" and "Give me 5 headlines";
+   - has keyboard shortcuts and bulk approve.
+6. **Telegram bot for the owner** (free Bot API):
+   - breaking alerts;
+   - the review queue with Approve / Reject buttons;
+   - a daily report;
+   - alerts when the AI allowance runs out or checks start failing.
+
+   It lets the owner approve from the phone.
+7. **Spend fewer tokens per article.**
+   - Small jobs (tags, SEO fields, headlines) go to small fast models. The best free model is kept for writing.
+   - Notes are reused when the same story is written twice (update, other type).
+   - A paid "quality lane" (Claude or OpenAI) is optional, only for analysis pieces, and switched on in Integrations.
+8. **Automatic distribution.** Each new article is posted to the site's channels:
+   - Telegram channel and Bluesky (free APIs);
+   - Facebook page (Graph API, needs app review);
+   - X only if the owner pays for its API.
+
+   Breaking stories can also go out as **web push** notifications (VAPID, self-hosted). This needs one Composer package (`minishlink/web-push`), to be justified when built.
+
+## C. Stronger SEO
+1. **Google Search Console in the admin** (free API, one property per site, connected in Integrations).
+   - Per article: impressions, clicks, CTR and position, plus the queries it ranks for.
+   - It feeds the AI:
+     - **Headline fix:** articles with many impressions and a low CTR get new title and description suggestions.
+     - **Striking distance:** queries where the site ranks 8–20 get a section added to the article that ranks for them.
+     - **Decay:** articles losing clicks week over week get a refresh.
+   - **Index status** per article (URL Inspection API) shows "not indexed" pages early.
+2. **Automatic internal links.**
+   - On publish, each article links to 3–5 related older articles and to its topic page.
+   - Older related articles get a link to the new one.
+   - The admin shows "orphan" articles (no internal links pointing to them).
+3. **Topic and entity pages.** Hub pages for the topics the site covers most (Bitcoin, the Fed, Nvidia, GTA 6...): a short evergreen intro, key data (live price for tickers from Markets), and the latest articles. These pages collect links and rank for the head term. They are only built where the site has real coverage and data, never thin pages made by the thousand.
+4. **Faster pages (Core Web Vitals).**
+   - **Images:**
+     - several sizes with `srcset`/`sizes`, made on upload;
+     - AVIF/WebP;
+     - the LCP image preloaded;
+     - Cloudflare Image Resizing (or resizing when the image is saved to R2).
+   - **Pages:** a full-page cache for anonymous visitors, flushed by the existing content events. Cloudflare in front of the sites.
+   - **Monitoring:** the CrUX API and the PageSpeed Insights API (both free) show real Core Web Vitals per site in the admin.
+5. **Structured data and freshness.**
+   - `LiveBlogPosting` for developing stories.
+   - Correct `dateModified` on updates.
+   - `ImageObject` with the credit and license link (Unsplash).
+   - The news sitemap only holds the last 48 hours, which it already should.
+   - Not worth doing:
+     - FAQ rich results: Google limits them to government and health sites since 2023.
+     - Google's Indexing API: it is only for job posts and livestreams.
+6. **Clean up weak content.**
+   - Detect two articles competing for the same query (cannibalization), and merge them with a 301.
+   - Keep thin tag pages `noindex` (index rules exist) until they have enough articles.
+   - Flag old news with no traffic for an update or a merge.
+7. **Trust signals (E-E-A-T, very important for finance).**
+   - Pages explaining how the newsroom works:
+     - an editorial policy;
+     - an AI disclosure ("how articles are produced and checked");
+     - a corrections page listing every correction.
+   - Desk author pages that explain the process.
+   - A "Reviewed by {editor}" line on articles a human checked.
+8. **Network safety.** MediaVerse runs several sites for one owner, so:
+   - each site has its own brand, style and author pages;
+   - no story is published with the same text on two sites;
+   - the sites do not link to each other in a pattern;
+   - each site has its own Search Console property.
+
+## D. A smarter AI writer
+1. **Eval set and automatic scoring** (finishes phase 15 step 2).
+   - 10–20 topics per niche, scored on: facts, sources, structure, length, SEO fields and originality.
+   - A prompt change only ships if the score does not drop.
+2. **Learn from the editors.** When an editor changes an AI draft before publishing, the change is stored. Once a week the AI turns the repeated changes into rules in the site's style guide. Example: "always give the % change next to the price".
+3. **Headlines that earn clicks honestly.**
+   - The AI writes 5 headlines and scores them.
+   - Search Console CTR later shows which style works per site.
+   - No clickbait: the headline must match the facts in the article.
+4. **Real added value in each article.** These help both readers and Google's "helpful content" checks:
+   - a "Key points" box;
+   - a "What it means for you" section;
+   - data tables and simple charts drawn from Markets data;
+   - attributed quotes from the sources.
+5. **Numbers checked against live data.** In finance, every price or % in the text is compared with the Markets data at publish time. A mismatch is fixed or held.
+6. **Learning loop** (phase 15 step 12, extended). Engaged time, scroll depth and Search Console clicks per story type, category and source tell the planner what to write more of.
+
+## E. Control room
+- **Pipeline board per site:** Found → Planned → Writing → Checking → Review → Published.
+  - Live counts.
+  - Each story's timeline: what each step did, which AI, tokens, time.
+- **Daily report** by email or Telegram: published, held, failed, top articles, AI used, and the radar's top stories for tomorrow.
+- **AI articles vs human articles:** traffic, engaged time, corrections.
+- **Kill switches:** one per site and one for all sites (already planned in phase 15 step 10).
+
+## Suggested order
+| # | Step | Why first |
+|---|---|---|
+| 1 | Finish phase 15 steps 3–8 (discovery, planner, auto publishing, images) | Everything else builds on them |
+| 2 | Trend radar with more signals and growth scoring (A1–A3, A7) | The most direct gain in "more trending stories" |
+| 3 | Fast lane + update instead of duplicate (B1, B2) | Speed on breaking news, no duplicate articles |
+| 4 | Search Console integration + its AI suggestions (C1) | The best free SEO data we can get |
+| 5 | Auto-publish by confidence + one-click review + Telegram bot (B4–B6) | Removes the human bottleneck safely |
+| 6 | Data articles + event calendar (B3, A5) | Many cheap, accurate articles per day |
+| 7 | Internal links + topic pages (C2, C3) | Long-term rankings |
+| 8 | Images `srcset` + page cache + Core Web Vitals (C4) | Faster sites, better ranking and ad income |
+| 9 | Distribution: Telegram, Bluesky, Facebook, web push (B8) | Traffic outside Google |
+| 10 | Smarter writer, learning loop, control room, cleanup (D, E, C5–C8) | Keeps quality rising as volume grows |
+
+## Steps
+- [ ] 0. Owner picks the order and what to drop (default: the table above)
+- [ ] 1. Trend radar: new signal readers, snapshots and growth scoring, story grouping, radar screen
+- [ ] 2. Fast lane for breaking stories and article updates ("Developing", `LiveBlogPosting`, `dateModified`)
+- [ ] 3. Google Search Console integration: data per article, headline, striking-distance and decay suggestions, index status
+- [ ] 4. Auto-publish by confidence, review queue upgrade, Telegram bot
+- [ ] 5. Data-driven articles (finance first) and the event calendar with preview articles
+- [ ] 6. Internal links on publish, orphan report, topic and entity pages
+- [ ] 7. Responsive images, full-page cache, Core Web Vitals in the admin
+- [ ] 8. Distribution to social channels and web push
+- [ ] 9. Writer upgrades: eval scoring, learning from editor changes, headlines, numbers checked against live data
+- [ ] 10. Control room, daily report, cannibalization and content cleanup, trust pages
+- [ ] 11. Tests (fake AI and fake outside APIs), docs, merge into `main`
+
+## Done when
+On the finance site:
+- the radar finds a rising story before the big outlets have finished covering it;
+- a checked article is live within 15 minutes and updates itself as the story develops;
+- routine articles publish on their own when they pass the confidence rule, and the owner reviews the rest from Telegram;
+- Search Console data is in the admin and drives headline fixes and refreshes;
+- new articles get internal links and are posted to the site's channels.
