@@ -44,4 +44,13 @@ interface TrackingRepositoryInterface
 
     /** Delete raw rows older than $before. Returns the number of deleted visits. */
     public function pruneBefore(CarbonInterface $before): int;
+
+    /** Page types that list articles (a click from one of them reached an article through its headline). */
+    public const LIST_PAGES = ['home', 'category', 'tag', 'topic'];
+
+    /** Views of the home page and of one category page (where an article's headline is shown) in the period. */
+    public function listPageViews(CarbonInterface $from, CarbonInterface $to, string $categoryType, ?int $categoryId): int;
+
+    /** Views of one item (an article) whose previous page in the same visit was a list page (LIST_PAGES). */
+    public function viewsFromListPages(string $viewableType, int $viewableId, CarbonInterface $from, CarbonInterface $to): int;
 }

@@ -144,6 +144,13 @@ return [
             'other' => 'Other',
         ],
     ],
+    'headline_test_status' => [
+        'label' => [
+            'running' => 'Running',
+            'done' => 'Done',
+            'stopped' => 'Stopped',
+        ],
+    ],
     'refresh_status' => [
         'label' => [
             'pending' => 'Waiting',

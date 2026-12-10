@@ -214,6 +214,21 @@ class NewsroomSettings extends SettingsPage
                                 ->integer()->minValue(0)->maxValue(10)->required(),
                         ]),
                     ]),
+                Section::make(__('newsroom.newsroom_settings.headline_tests'))
+                    ->description(__('newsroom.newsroom_settings.headline_tests_help'))
+                    ->schema([
+                        Toggle::make('newsroom.headline_tests.enabled')
+                            ->label(__('newsroom.newsroom_settings.headline_tests_enabled')),
+                        Grid::make(2)->schema([
+                            TextInput::make('newsroom.headline_tests.days')
+                                ->label(__('newsroom.newsroom_settings.headline_test_days'))
+                                ->integer()->minValue(2)->maxValue(14)->required()
+                                ->helperText(__('newsroom.newsroom_settings.headline_test_days_help')),
+                            TextInput::make('newsroom.headline_tests.at_once')
+                                ->label(__('newsroom.newsroom_settings.headline_tests_at_once'))
+                                ->integer()->minValue(0)->maxValue(20)->required(),
+                        ]),
+                    ]),
             ]),
 
             Tab::make('AI providers')->label(__('newsroom.newsroom_settings.ai_providers'))->icon(Heroicon::OutlinedCpuChip)->schema([

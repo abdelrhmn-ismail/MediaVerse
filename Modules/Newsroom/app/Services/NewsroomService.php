@@ -118,6 +118,25 @@ class NewsroomService
         return max(0, min(10, (int) $this->settings->get('newsroom.search.sections_per_day', 2)));
     }
 
+    /** New newsroom articles get a headline test on their own (Settings › Newsroom › Autopilot). */
+    public function headlineTestsEnabled(): bool
+    {
+        return (bool) $this->settings->get('newsroom.headline_tests.enabled', false);
+    }
+
+    /** Days a test runs (an even number, so both headlines get the same number of days). */
+    public function headlineTestDays(): int
+    {
+        $days = max(2, min(14, (int) $this->settings->get('newsroom.headline_tests.days', 6)));
+
+        return $days % 2 === 0 ? $days : $days + 1;
+    }
+
+    public function headlineTestsAtOnce(): int
+    {
+        return max(0, min(20, (int) $this->settings->get('newsroom.headline_tests.at_once', 5)));
+    }
+
     public function styleGuide(): string
     {
         return trim((string) $this->settings->get('newsroom.style_guide', ''));

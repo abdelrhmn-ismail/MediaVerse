@@ -38,6 +38,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\EvalCommand::class,
         \Modules\Newsroom\Console\RefreshCommand::class,
         \Modules\Newsroom\Console\OpportunitiesCommand::class,
+        \Modules\Newsroom\Console\HeadlineTestsCommand::class,
     ];
 
     /**
@@ -53,6 +54,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Repositories\Contracts\EventRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\EventRepository::class,
         \Modules\Newsroom\Repositories\Contracts\EvalRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\EvalRepository::class,
         \Modules\Newsroom\Repositories\Contracts\RefreshRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RefreshRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\HeadlineTestRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\HeadlineTestRepository::class,
     ];
 
     protected function configureSchedules(Schedule $schedule): void
@@ -81,6 +83,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         $schedule->command('newsroom:refresh')->dailyAt('05:50')->withoutOverlapping(120)->runInBackground();
         // New articles and sections from the site's Google searches (after the Search Console sync at 06:10).
         $schedule->command('newsroom:opportunities')->dailyAt('06:40')->withoutOverlapping(120)->runInBackground();
+        // Headline tests: the other headline goes up once a day, at night (fewest readers mid-switch).
+        $schedule->command('newsroom:headline-tests')->dailyAt('03:05')->withoutOverlapping(30)->runInBackground();
         $schedule->command('newsroom:learn-style')->weeklyOn(1, '05:40')->withoutOverlapping(30)->runInBackground();
     }
 }

@@ -147,6 +147,9 @@ interface ArticleRepositoryInterface extends RepositoryInterface
     /** Saves a new body without touching updated_at (added links are not a content change). */
     public function saveBodyQuietly(Article $article, string $body): void;
 
+    /** Changes the headline only (no updated_at, no events): headline tests swap it back and forth. */
+    public function saveTitleQuietly(Article $article, string $title): void;
+
     /**
      * Live articles whose title has one of the terms as a whole word, or with a tag of that name.
      *

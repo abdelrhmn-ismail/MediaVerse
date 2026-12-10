@@ -307,6 +307,12 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
         return $this->query()->whereIn('slug', array_values(array_unique($slugs)))->pluck('id', 'slug')->map(static fn ($id): int => (int) $id)->all();
     }
 
+    public function saveTitleQuietly(Article $article, string $title): void
+    {
+        $this->query()->whereKey($article->id)->toBase()->update(['title' => $title]);
+        $article->setRawAttributes(['title' => $title] + $article->getAttributes(), true);
+    }
+
     public function saveBodyQuietly(Article $article, string $body): void
     {
         $article->timestamps = false;

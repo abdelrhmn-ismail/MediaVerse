@@ -116,7 +116,36 @@ It builds on phases 14 (analytics), 15 and 17 (newsroom, Search Console, review 
       - "bitcoin etf outflows": a 4-paragraph section from the sources, placed before the FAQ, 7k tokens, about 2.5 minutes.
     - Checked on screen (temporary Search Console rows, then deleted): both buttons and the new list render in Arabic.
     - Tests written, not run (`OpportunityTest`).
-- [ ] 3. Headline tests
+- [x] 3. Headline tests
+  - Built (Dec 10, 2026):
+    - `HeadlineTestService` + `newsroom:headline-tests` every night at 03:05. The two headlines take turns, **a day each** (A, B, A, B…), for 6 days by default; the number is always even.
+    - A turn changes the headline only, quietly:
+      - same URL;
+      - no IndexNow;
+      - no change to `updated_at`;
+      - the page cache is cleared.
+
+      Only a winning B is saved as a real change. A second run on the same day changes nothing.
+    - **Measure**, per period:
+      - list views: views of the home page and the article's category page;
+      - clicks: views of the article whose previous page in the same visit was a list page (home, category, tag, topic).
+
+      It counts from the raw analytics page views.
+    - **Decision:**
+      - Under 20 clicks in total: not enough data, the original stays.
+      - One headline at least 10% better (relative): it is kept.
+      - Otherwise: no clear difference, the original stays.
+
+      Google is **not** used to decide: it refreshes titles in its results at its own pace, so a day-by-day comparison would mislead.
+    - **The writer learns:** the last 6 clear winners ("X" beat "Y") go into the prompt that writes and scores the 5 headlines, as style examples.
+    - **Start:**
+      - On their own, for newsroom articles published in the last 48 hours that have a runner-up among the writer's 5 headlines (up to N tests at once, default 5).
+      - By hand, on any live article, with your own second headline. Left empty: the writer's runner-up, or 5 from the AI.
+    - **Ends on its own** when the headline is changed by hand or the article goes offline (nothing is changed).
+    - **Content › Headline tests:** both headlines, which one shows, % clicked for each, clicks, status and result; **Start a test**, **Stop** (the original comes back).
+    - **Settings › Newsroom › Autopilot:** switch (off), days (6), tests at once (5).
+    - Checked on finance (rolled back): B went up with the same URL and updated date, the period was recorded, Stop brought A back. Both screens render in Arabic. The plan said results would also show in the article's stats; they are on the Headline tests screen instead.
+    - Tests written, not run (`HeadlineTestTest`).
 - [ ] 4. Rules ("when this happens, do that")
 - [ ] 5. Morning brief (dashboard + Telegram)
 - [ ] 6. Smart alerts for unusual numbers (with the likely reason)

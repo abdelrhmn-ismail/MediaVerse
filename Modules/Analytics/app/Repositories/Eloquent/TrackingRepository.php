@@ -88,4 +88,29 @@ class TrackingRepository implements TrackingRepositoryInterface
 
         return $visits;
     }
+
+    public function listPageViews(CarbonInterface $from, CarbonInterface $to, string $categoryType, ?int $categoryId): int
+    {
+        return PageView::query()
+            ->whereBetween('viewed_at', [$from, $to])
+            ->where(fn ($q) => $q->where('page_type', 'home')
+                ->when($categoryId !== null, fn ($q) => $q->orWhere(fn ($q) => $q->where('viewable_type', $categoryType)->where('viewable_id', $categoryId))))
+            ->count();
+    }
+
+    public function viewsFromListPages(string $viewableType, int $viewableId, CarbonInterface $from, CarbonInterface $to): int
+    {
+        $lists = implode(',', array_fill(0, count(self::LIST_PAGES), '?'));
+
+        return PageView::query()
+            ->from('analytics_page_views as pv')
+            ->where('pv.viewable_type', $viewableType)
+            ->where('pv.viewable_id', $viewableId)
+            ->whereBetween('pv.viewed_at', [$from, $to])
+            ->whereRaw(
+                "(select prev.page_type from analytics_page_views prev where prev.visit_id = pv.visit_id and (prev.viewed_at < pv.viewed_at or (prev.viewed_at = pv.viewed_at and prev.id < pv.id)) order by prev.viewed_at desc, prev.id desc limit 1) in ({$lists})",
+                self::LIST_PAGES,
+            )
+            ->count();
+    }
 }

@@ -19,6 +19,7 @@ use Modules\Newsroom\Enums\ArticleType;
 use Modules\Newsroom\Enums\ReviewMode;
 use Modules\Newsroom\Enums\StoryStatus;
 use Modules\Newsroom\Models\Story;
+use Modules\Newsroom\Repositories\Contracts\HeadlineTestRepositoryInterface;
 use Modules\Newsroom\Repositories\Contracts\StoryRepositoryInterface;
 use Modules\Newsroom\Support\Headline;
 use Modules\Newsroom\Support\HtmlCleaner;
@@ -76,6 +77,7 @@ class WriterService
         protected ConfidenceService $confidence,
         protected TelegramService $telegram,
         protected LiveNumbersService $liveNumbers,
+        protected ?HeadlineTestRepositoryInterface $headlineTests = null,
     ) {
     }
 
@@ -490,6 +492,9 @@ class WriterService
      */
     protected function bestHeadline(array $draft, array $keywords, int $storyId): array
     {
+        // Headlines that won this site's tests (HeadlineTestService): what its readers click.
+        $lessons = $this->headlineTests !== null ? HeadlineTestService::lessonLines($this->headlineTests->decidedWithWinner(6)) : [];
+
         try {
             $result = $this->ai->json(
                 'headline',
@@ -501,6 +506,7 @@ class WriterService
                 .'Article: '.Str::limit(QualityGateService::text($draft['body']), 3000)."
 
 "
+                .($lessons !== [] ? "Headline tests on this site (what its readers clicked more):\n- ".implode("\n- ", $lessons)."\nLearn from the style, not the topics.\n\n" : '')
                 .'Write 5 headlines (50 to 80 characters, normal headline capitalization with proper names capitalized, a number or strong verb where the text gives one; work the keyword in naturally, it need not come first) and score each from 1 to 10 '
                 .'(10 = fully supported by the text, clear, has the keyword; be strict, use the whole scale). Also score the current headline. '
                 .'Return JSON: {"current_score": 7, "headlines": [{"title": "...", "score": 8}]}.',

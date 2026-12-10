@@ -144,6 +144,13 @@ return [
             'other' => 'أخرى',
         ],
     ],
+    'headline_test_status' => [
+        'label' => [
+            'running' => 'قيد التشغيل',
+            'done' => 'انتهى',
+            'stopped' => 'متوقف',
+        ],
+    ],
     'refresh_status' => [
         'label' => [
             'pending' => 'في الانتظار',
