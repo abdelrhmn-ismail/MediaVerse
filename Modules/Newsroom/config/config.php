@@ -89,7 +89,7 @@ return [
     'telegram' => [
         'token' => null,
         'chat_id' => null,
-        'alerts' => ['breaking', 'review', 'daily', 'problems'],
+        'alerts' => ['breaking', 'review', 'daily', 'brief', 'problems'],
     ],
 
     // Free photos for articles (Integrations › Content sources).

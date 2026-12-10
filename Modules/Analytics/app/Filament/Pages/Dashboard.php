@@ -19,6 +19,8 @@ use Modules\Analytics\Filament\Widgets\SourcesChart;
 use Modules\Analytics\Filament\Widgets\TopListWidget;
 use Modules\Analytics\Services\AnalyticsReportService;
 use Modules\Articles\Filament\Widgets\ContentQueueWidget;
+use Modules\Newsroom\Filament\Widgets\BriefWidget;
+use Modules\Newsroom\Filament\Widgets\SitesBriefWidget;
 use Modules\Seo\Filament\Widgets\SeoHealthStats;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
@@ -63,10 +65,11 @@ class Dashboard extends AnalyticsPage
     public function getWidgets(): array
     {
         if (! tenancy()->initialized) {
-            return [AllSitesStatsWidget::class, SitesAttentionWidget::class, AllSitesTrafficChart::class, SitesComparisonWidget::class];
+            return [SitesBriefWidget::class, AllSitesStatsWidget::class, SitesAttentionWidget::class, AllSitesTrafficChart::class, SitesComparisonWidget::class];
         }
 
         return [
+            BriefWidget::class,
             SiteStatsWidget::class,
             RealtimeWidget::class,
             ContentQueueWidget::class,

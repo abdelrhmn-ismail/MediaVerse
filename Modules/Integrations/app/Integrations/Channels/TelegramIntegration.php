@@ -19,7 +19,7 @@ use Throwable;
  */
 class TelegramIntegration extends Integration
 {
-    public const ALERTS = ['breaking', 'review', 'daily', 'problems'];
+    public const ALERTS = ['breaking', 'review', 'daily', 'brief', 'problems'];
 
     public function key(): string
     {

@@ -18,7 +18,8 @@ use Throwable;
 
 /**
  * The owner's Telegram bot (free Bot API, Integrations › Telegram), one chat for all sites:
- * breaking alerts, articles waiting for review with Approve / Reject buttons, the daily report,
+ * breaking alerts, articles waiting for review with Approve / Reject buttons, the daily report, the
+ * morning brief with its buttons,
  * and alerts when the AI allowance runs out or writing keeps failing. Button presses are read by
  * newsroom:telegram every minute (getUpdates), so no public webhook address is needed.
  * Messages are English, like the other emails and reports. Sending never breaks the caller.
@@ -146,9 +147,20 @@ class TelegramService
         return $handled;
     }
 
-    /** "a:{site}:{article id}" approves, "r:{site}:{article id}" rejects. Returns the answer shown. */
+    /**
+     * "a:{site}:{article id}" approves, "r:{site}:{article id}" rejects, "b:{site}:{brief id}:{n}"
+     * carries out a button of the morning brief. Returns the answer shown.
+     */
     protected function handle(string $data): string
     {
+        if (preg_match('/^b:([a-z0-9_-]+):(\d+):(\d+)$/', $data, $b) === 1) {
+            $site = Tenant::find($b[1]);
+
+            return $site === null
+                ? 'That site no longer exists.'
+                : (string) $site->run(static fn (): string => app(BriefService::class)->actFromTelegram((int) $b[2], (int) $b[3]));
+        }
+
         if (preg_match('/^([ar]):([a-z0-9_-]+):(\d+)$/', $data, $m) !== 1) {
             return 'Unknown button.';
         }

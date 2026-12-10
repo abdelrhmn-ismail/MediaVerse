@@ -229,6 +229,12 @@ class NewsroomSettings extends SettingsPage
                                 ->integer()->minValue(0)->maxValue(20)->required(),
                         ]),
                     ]),
+                Section::make(__('newsroom.newsroom_settings.brief'))
+                    ->description(__('newsroom.newsroom_settings.brief_help'))
+                    ->schema([
+                        Toggle::make('newsroom.brief.enabled')
+                            ->label(__('newsroom.newsroom_settings.brief_enabled')),
+                    ]),
             ]),
 
             Tab::make('AI providers')->label(__('newsroom.newsroom_settings.ai_providers'))->icon(Heroicon::OutlinedCpuChip)->schema([

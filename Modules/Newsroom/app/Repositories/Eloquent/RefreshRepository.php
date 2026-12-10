@@ -36,6 +36,11 @@ class RefreshRepository extends BaseRepository implements RefreshRepositoryInter
         return $this->query()->where('status', RefreshStatus::Pending)->count();
     }
 
+    public function pending(int $limit): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->query()->where('status', RefreshStatus::Pending)->orderBy('id')->limit($limit)->get();
+    }
+
     public function dismissPendingOf(int $articleId, int $exceptId): int
     {
         return $this->query()

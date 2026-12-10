@@ -105,6 +105,8 @@ class SiteSettingsService
             'search' => ['enabled' => false, 'articles_per_day' => 2, 'sections_per_day' => 2],
             // Headline tests: two headlines take turns, a day each; the one clicked more stays.
             'headline_tests' => ['enabled' => false, 'days' => 6, 'at_once' => 5],
+            // Morning brief: yesterday's numbers in a short brief on the dashboard and Telegram.
+            'brief' => ['enabled' => false],
             'lengths' => [
                 'news' => ['min' => 600, 'max' => 900],
                 'analysis' => ['min' => 1000, 'max' => 1500],

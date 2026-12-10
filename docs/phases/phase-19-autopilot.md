@@ -160,7 +160,30 @@ It builds on phases 14 (analytics), 15 and 17 (newsroom, Search Console, review 
     - `newsroom:rules` runs every 15 minutes.
     - Checked on finance (rolled back): a wrong pair was refused; views → Telegram logged "not set up"; a quiet category planned a story.
     - Tests written, not run (`RuleTest`).
-- [ ] 5. Morning brief (dashboard + Telegram)
+- [x] 5. Morning brief (dashboard + Telegram)
+    - **Built:**
+      - `newsroom:brief` runs every morning at 07:10, after the refreshes (05:50) and search opportunities (06:40), so what they found is counted.
+      - It gathers yesterday's numbers:
+        - visits against the same weekday a week before (left out when that day had no visits);
+        - the 3 most read articles and the top sources;
+        - the newsroom's day (published, on their own, held, failed);
+        - what waits: review queue, refreshes;
+        - the best search opportunity.
+      - The AI writes from them a one-sentence headline and up to 3 lines each for "What happened", "What worked" and "Needs attention". It is told to use only those numbers.
+      - Without an AI answer, the brief is written from the numbers alone.
+    - **Buttons:**
+      - **Apply N refreshes** applies the waiting refreshes (up to 10). Ones an editor changed since are left on the Refreshes screen.
+      - **Review N articles** opens the review queue.
+      - **Write "search"** plans the opportunity for today.
+      - A button works once, then shows what it did.
+    - **Where it shows:**
+      - At the top of the site dashboard, with **Write it now** / **Write again**. Buttons are for editors.
+      - The platform dashboard gets one line per site (headline + what needs attention). It is hidden when no site has a brief.
+      - Telegram: one message per site with the same buttons. Pressing one answers in the chat. Needs "Morning brief" ticked in Integrations › Telegram (a new choice, so it has to be ticked once).
+    - **Settings › Newsroom › Autopilot:** switch (off).
+    - The plan said "one brief for all sites" on the platform dashboard. It shows each site's brief in short instead, so no extra AI call and nothing saved in the central database.
+    - Checked on finance: the real AI wrote it in 9 s (about 1,150 tokens), naming the most read articles and the held article. The dashboard and the platform dashboard render in Arabic, and the button applied and showed its result. The trial brief and the QA user were deleted.
+    - Tests written, not run (`BriefTest`).
 - [ ] 6. Smart alerts for unusual numbers (with the likely reason)
 - [ ] 7. Automatic SEO fixer
 - [ ] 8. Tests (fake AI and fake APIs), docs, merge into `main`

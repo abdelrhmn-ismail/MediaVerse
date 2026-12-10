@@ -40,6 +40,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\OpportunitiesCommand::class,
         \Modules\Newsroom\Console\HeadlineTestsCommand::class,
         \Modules\Newsroom\Console\RulesCommand::class,
+        \Modules\Newsroom\Console\BriefCommand::class,
     ];
 
     /**
@@ -57,6 +58,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Repositories\Contracts\RefreshRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RefreshRepository::class,
         \Modules\Newsroom\Repositories\Contracts\HeadlineTestRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\HeadlineTestRepository::class,
         \Modules\Newsroom\Repositories\Contracts\RuleRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RuleRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\BriefRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\BriefRepository::class,
     ];
 
     protected function configureSchedules(Schedule $schedule): void
@@ -80,7 +82,6 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         // The event calendar: read the free calendars once a day, plan previews and news pieces every 15 minutes.
         $schedule->command('newsroom:events --import')->dailyAt('05:20')->withoutOverlapping(30)->runInBackground();
         $schedule->command('newsroom:events')->everyFifteenMinutes()->withoutOverlapping(20)->runInBackground();
-        // What editors keep changing in AI drafts becomes suggested style rules (Settings › Newsroom).
         // Refreshes of old articles that lost traffic or went out of date (yesterday's Search Console data is enough).
         $schedule->command('newsroom:refresh')->dailyAt('05:50')->withoutOverlapping(120)->runInBackground();
         // New articles and sections from the site's Google searches (after the Search Console sync at 06:10).
@@ -89,6 +90,9 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         $schedule->command('newsroom:headline-tests')->dailyAt('03:05')->withoutOverlapping(30)->runInBackground();
         // The site's rules ("when this happens, do that"); sites without active rules are passed over quickly.
         $schedule->command('newsroom:rules')->everyFifteenMinutes()->withoutOverlapping(30)->runInBackground();
+        // The morning brief about yesterday (after the refreshes and search opportunities of the morning).
+        $schedule->command('newsroom:brief')->dailyAt('07:10')->withoutOverlapping(60)->runInBackground();
+        // What editors keep changing in AI drafts becomes suggested style rules (Settings › Newsroom).
         $schedule->command('newsroom:learn-style')->weeklyOn(1, '05:40')->withoutOverlapping(30)->runInBackground();
     }
 }

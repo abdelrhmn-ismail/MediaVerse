@@ -26,6 +26,9 @@ interface RefreshRepositoryInterface extends RepositoryInterface
     /** Refreshes waiting for an editor. */
     public function countPending(): int;
 
+    /** Refreshes waiting for an editor, oldest first. @return \Illuminate\Database\Eloquent\Collection<int, \Modules\Newsroom\Models\Refresh> */
+    public function pending(int $limit): \Illuminate\Database\Eloquent\Collection;
+
     /** Waiting refreshes of an article that are now older than its last change. */
     public function dismissPendingOf(int $articleId, int $exceptId): int;
 }

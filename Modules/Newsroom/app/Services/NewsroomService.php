@@ -119,6 +119,11 @@ class NewsroomService
     }
 
     /** New newsroom articles get a headline test on their own (Settings › Newsroom › Autopilot). */
+    public function briefEnabled(): bool
+    {
+        return (bool) $this->settings->get('newsroom.brief.enabled', false);
+    }
+
     public function headlineTestsEnabled(): bool
     {
         return (bool) $this->settings->get('newsroom.headline_tests.enabled', false);

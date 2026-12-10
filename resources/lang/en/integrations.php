@@ -31,6 +31,7 @@ return [
             'breaking' => 'Breaking stories',
             'review' => 'Articles waiting for review',
             'daily' => 'Daily report',
+            'brief' => 'Morning brief (with buttons)',
             'problems' => 'Problems (AI allowance, failures)',
         ],
         'chat_found' => 'Bot @:bot works. Your chat id is :id: put it in the field, save and test again.',
