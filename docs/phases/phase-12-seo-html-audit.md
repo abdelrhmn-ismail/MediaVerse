@@ -31,4 +31,5 @@ Merged into `phase-11-site-dashboards` (Dec 7, 2026), so it goes to `main` with 
 - [x] 5. Heading order: lists under an `<h1>` start at `<h2>`.
 - [x] 6. Newsletter spam-trap field: already hidden from assistive tech (`aria-hidden`, off-screen); nothing to change.
 - [x] 7. Tests: `Modules/Seo/tests/Feature/FrontHtmlTest.php` (passing for all three themes) — a front-end SEO test that runs the same checks on every theme's main pages; full suite; merge.
-- [ ] Later (with phase 13, R2): responsive images (`srcset` / `sizes`, 400 / 800 / 1200 / 2000 px WebP variants made at upload).
+- [x] Later (with phase 13, R2): responsive images (`srcset` / `sizes`, 400 / 800 / 1200 / 2000 px WebP variants made at upload).
+  - Done in phase 17 step 7 (Dec 9, 2026): 480 / 800 / 1200 px WebP copies made on save, `srcset` + `sizes` in the base image component, the first image preloaded; `media:sizes` for older images.
