@@ -166,6 +166,23 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
             ->get();
     }
 
+    public function withTitleWords(array $words, int $limit): Collection
+    {
+        $words = array_slice(array_values(array_filter($words, static fn (string $word): bool => mb_strlen($word) >= 2)), 0, 8);
+
+        if ($words === []) {
+            return new Collection;
+        }
+
+        $query = $this->query();
+
+        foreach ($words as $word) {
+            $query->where('title', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%');
+        }
+
+        return $query->latest('id')->limit($limit)->get();
+    }
+
     public function livePublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to, int $limit): Collection
     {
         return $this->query()->live()->with('category.parent')
