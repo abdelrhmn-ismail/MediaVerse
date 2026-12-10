@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Http;
  */
 class OpenAiCompatibleClient implements AiClient
 {
+    /** Seconds a model rests after an overloaded or empty answer. */
+    public const SHORT_REST = 120;
+
     public function __construct(
         protected string $url,
         protected string $key,
@@ -49,7 +52,13 @@ class OpenAiCompatibleClient implements AiClient
         $content = $choice['message']['content'] ?? null;
 
         if (! is_string($content) || trim($content) === '') {
-            throw new AiException('Empty answer from the model.', AiException::UNAVAILABLE);
+            // Thinking models can spend every allowed token before they answer: not the model's fault, no rest.
+            if (($choice['finish_reason'] ?? null) === 'length') {
+                throw new AiException('The model used all its tokens thinking and gave no answer.', AiException::BAD_REQUEST);
+            }
+
+            // Otherwise usually a passing hiccup: a short rest, not the full cool-down.
+            throw new AiException('Empty answer from the model.', AiException::UNAVAILABLE, self::SHORT_REST);
         }
 
         return new AiReply(
@@ -110,17 +119,28 @@ class OpenAiCompatibleClient implements AiClient
         $message = "HTTP {$status}: ".mb_substr((string) ($response->json('error.message') ?? $response->body()), 0, 300);
 
         throw match (true) {
-            $status === 429 => new AiException($message, AiException::RATE_LIMIT, $this->retryAfter($response)),
+            $status === 429 => new AiException($message, AiException::RATE_LIMIT, $this->retryAfter($response, $message)),
             in_array($status, [401, 402, 403], true) => new AiException($message, AiException::AUTH),
             in_array($status, [400, 413, 422], true) => new AiException($message, AiException::BAD_REQUEST),
-            default => new AiException($message, AiException::UNAVAILABLE),   // 404 unknown model, 5xx
+            // "Overloaded" / "high demand" answers pass in a minute or two.
+            in_array($status, [502, 503, 529], true) => new AiException($message, AiException::UNAVAILABLE, self::SHORT_REST),
+            default => new AiException($message, AiException::UNAVAILABLE),   // 404 unknown model, 500, timeouts
         };
     }
 
-    protected function retryAfter(Response $response): ?int
+    /** Seconds to wait: the Retry-After header, or "try again in 31.26s" / "in 1m5s" in the message. */
+    protected function retryAfter(Response $response, string $message = ''): ?int
     {
         $value = $response->header('retry-after');
 
-        return is_numeric($value) ? max(1, (int) ceil((float) $value)) : null;
+        if (is_numeric($value)) {
+            return max(1, (int) ceil((float) $value));
+        }
+
+        if (preg_match('/try again in (?:(\d+)m)?([\d.]+)s/i', $message, $m) === 1) {
+            return max(1, (int) ceil((int) $m[1] * 60 + (float) $m[2]));
+        }
+
+        return null;
     }
 }

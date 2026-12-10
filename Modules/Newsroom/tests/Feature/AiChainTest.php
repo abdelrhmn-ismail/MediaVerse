@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Sleep;
 use Modules\Core\Enums\SiteNiche;
 use Modules\Newsroom\Ai\AiClient;
 use Modules\Newsroom\Ai\AiClientFactory;
@@ -114,6 +115,52 @@ it('says so when no provider can answer', function () {
 
     app(AiService::class)->json('write', 's', 'u');
 })->throws(NoAiAvailableException::class);
+
+it('waits for a model that is free again within a minute instead of failing', function () {
+    // The fake sleep moves the clock, so the resting model is free again after it.
+    Sleep::fake(syncWithCarbon: true);
+    $this->freezeTime();
+    fakeAi([
+        // Per-minute token limit: free again in 31 seconds.
+        'groq:big' => [new AiException('HTTP 429: try again in 30.2s', AiException::RATE_LIMIT, 31), '{"ok":true}'],
+        'groq:small' => [new AiException('Empty answer from the model.', AiException::UNAVAILABLE, 120)],
+        'gemini:flash' => [new AiException('HTTP 503: high demand', AiException::UNAVAILABLE, 120)],
+    ]);
+
+    $result = app(AiService::class)->json('write', 's', 'u');
+
+    expect($result->modelKey())->toBe('groq:big');
+    Sleep::assertSleptTimes(1);
+});
+
+it('does not wait when every model is busy for longer than a minute', function () {
+    Sleep::fake();
+    fakeAi([
+        'groq:big' => [new AiException('HTTP 503', AiException::UNAVAILABLE, 120)],
+        'groq:small' => [new AiException('HTTP 503', AiException::UNAVAILABLE, 120)],
+        'gemini:flash' => [new AiException('down', AiException::UNAVAILABLE)],
+    ]);
+
+    expect(fn () => app(AiService::class)->json('write', 's', 'u'))->toThrow(NoAiAvailableException::class);
+    Sleep::assertNeverSlept();
+
+    // An overload rests the model two minutes, not the full cool-down.
+    expect(now()->diffInSeconds(AiUsage::where('model', 'big')->first()->cooldown_until))->toBeLessThanOrEqual(121);
+});
+
+it('reads the wait from the message when there is no Retry-After header', function () {
+    $client = new class('x', 'k') extends \Modules\Newsroom\Ai\OpenAiCompatibleClient
+    {
+        public function wait(string $message): ?int
+        {
+            return $this->retryAfter(new \Illuminate\Http\Client\Response(new \GuzzleHttp\Psr7\Response(429)), $message);
+        }
+    };
+
+    expect($client->wait('Please try again in 31.26s.'))->toBe(32)
+        ->and($client->wait('Please try again in 1m5.5s.'))->toBe(66)
+        ->and($client->wait('Slow down.'))->toBeNull();
+});
 
 it('logs every call in the site database and creates the desk author once', function () {
     $site = $this->createSite('finance', ['niche' => SiteNiche::Business, 'theme' => 'finance', 'name' => 'Finance']);

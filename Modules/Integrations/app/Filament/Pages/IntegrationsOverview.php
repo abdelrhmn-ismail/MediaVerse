@@ -130,6 +130,8 @@ class IntegrationsOverview extends Page
             IntegrationGroup::Email => EmailIntegrations::class,
             IntegrationGroup::ContentSources => ContentSourcesIntegrations::class,
             IntegrationGroup::MarketData => MarketDataIntegrations::class,
+            IntegrationGroup::Seo => SeoIntegrations::class,
+            IntegrationGroup::Channels => ChannelsIntegrations::class,
         };
 
         return $page::getUrl();

@@ -20,6 +20,12 @@ use Throwable;
  */
 class FeedService
 {
+    /** Words that say nothing about the subject of a topic. */
+    protected const STOP_WORDS = ['the', 'and', 'for', 'this', 'that', 'these', 'those', 'with', 'what', 'why', 'how', 'who', 'when', 'where', 'which',
+        'week', 'weeks', 'today', 'now', 'from', 'about', 'news', 'latest', 'into', 'over', 'after', 'before', 'than', 'then', 'them', 'they', 'their',
+        'there', 'its', 'are', 'was', 'were', 'will', 'would', 'could', 'should', 'can', 'may', 'might', 'has', 'have', 'had', 'does', 'did', 'not',
+        'all', 'any', 'more', 'most', 'some', 'out', 'you', 'your', 'our', 'means', 'mean', 'explained', 'guide'];
+
     /** Starting feeds per niche (public RSS feeds of well-known outlets). */
     public const DEFAULTS = [
         // Checked on Dec 9, 2026: the feed answers and its articles can be read without a browser.
@@ -67,6 +73,19 @@ class FeedService
     }
 
     /**
+     * The main words of a topic, in order, without filler words (for the feeds and GDELT).
+     *
+     * @return list<string>
+     */
+    public static function keywords(string $topic): array
+    {
+        return array_values(array_unique(array_filter(
+            preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($topic)) ?: [],
+            static fn (string $word): bool => mb_strlen($word) >= 3 && ! in_array($word, self::STOP_WORDS, true),
+        )));
+    }
+
+    /**
      * Links of feed articles about the topic, best match first (most topic words in the title and
      * summary, then newest).
      *
@@ -74,25 +93,30 @@ class FeedService
      */
     public function search(string $topic, int $limit = 10): array
     {
-        $words = array_values(array_unique(array_filter(
-            preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($topic)) ?: [],
-            static fn (string $word): bool => mb_strlen($word) >= 3 && ! in_array($word, ['the', 'and', 'for', 'this', 'that', 'with', 'what', 'week', 'today', 'from', 'about', 'news', 'latest'], true),
-        )));
+        $words = self::keywords($topic);
 
         if ($words === []) {
             return [];
         }
 
         $matches = [];
+        $subject = [];   // items that name the topic's first main word, usually its subject ("bitcoin")
 
         foreach ($this->items() as $item) {
             $text = mb_strtolower($item['title'].' '.$item['summary']);
             $score = count(array_filter($words, static fn (string $word): bool => str_contains($text, $word)));
 
-            // At least half of the topic's words (and at least one) must appear.
-            if ($score >= max(1, (int) ceil(count($words) / 2))) {
+            // A third of the topic's main words, and at least two when it has two or more: a long topic
+            // ("Bitcoin price moves this week and what is driving them") still finds "Bitcoin price" news.
+            if ($score >= max(min(2, count($words)), (int) ceil(count($words) / 3))) {
                 $matches[] = $item + ['score' => $score];
+            } elseif (str_contains($text, $words[0])) {
+                $subject[] = $item + ['score' => $score];
             }
+        }
+
+        if ($matches === []) {
+            $matches = $subject;
         }
 
         usort($matches, static fn (array $a, array $b): int => [$b['score'], $b['time']] <=> [$a['score'], $a['time']]);

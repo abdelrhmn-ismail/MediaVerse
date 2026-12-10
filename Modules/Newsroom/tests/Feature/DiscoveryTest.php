@@ -143,3 +143,8 @@ it('keeps stories unrated when no AI answers, and rates them on the next run', f
 
     expect(Story::where('status', StoryStatus::New)->whereNull('niche_fit')->count())->toBe(0);
 });
+
+it('keeps only the main words of a long topic for the feed and GDELT search', function () {
+    expect(\Modules\Newsroom\Services\FeedService::keywords('Bitcoin price moves this week and what is driving them'))
+        ->toBe(['bitcoin', 'price', 'moves', 'driving']);
+});

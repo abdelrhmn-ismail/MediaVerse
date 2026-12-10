@@ -6,6 +6,7 @@ namespace Modules\Newsroom\Services;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Modules\Newsroom\Ai\AiClientFactory;
 use Modules\Newsroom\Ai\AiException;
@@ -25,6 +26,12 @@ use Modules\Newsroom\Repositories\Contracts\RunRepositoryInterface;
  */
 class AiService
 {
+    /** Longest wait (seconds) for a busy model before the call fails. */
+    public const MAX_WAIT = 60;
+
+    /** Smallest answer allowance: thinking models (gpt-oss, Nemotron) reason before they answer. */
+    public const MIN_TOKENS = 1500;
+
     public function __construct(
         protected AiUsageRepositoryInterface $usage,
         protected RunRepositoryInterface $runs,
@@ -49,37 +56,56 @@ class AiService
             ['role' => 'system', 'content' => $system."\n\nAnswer with one JSON object only, no text before or after it."],
             ['role' => 'user', 'content' => $content],
         ];
+        $maxTokens = max($maxTokens, self::MIN_TOKENS);
         // About 300 tokens a small picture.
         $estimate = (int) ceil((mb_strlen($system) + mb_strlen($user)) / 4) + $maxTokens + 300 * count($images);
         $errors = [];
 
-        foreach ($this->candidates($estimate, $preferNot, $images !== []) as [$provider, $model]) {
-            $started = microtime(true);
+        // Two rounds: when every model is busy but one is free again within MAX_WAIT seconds
+        // (a per-minute token limit, a short overload), wait for it instead of failing the article.
+        for ($round = 1; $round <= 2; $round++) {
+            $soonest = null;
 
-            try {
-                $reply = $this->clients->make($provider, $this->config($provider))->chat($model, $messages, $maxTokens, true);
-            } catch (AiException $e) {
-                $this->usage->addFailure($provider, $model, $this->restUntil($e), $e->getMessage());
-                $this->log($stage, $provider, $model, $context, $started, $e->getMessage());
-                $errors[] = "{$provider}:{$model}: {$e->getMessage()}";
+            foreach ($this->candidates($estimate, $preferNot, $images !== []) as [$provider, $model]) {
+                $started = microtime(true);
+
+                try {
+                    $reply = $this->clients->make($provider, $this->config($provider))->chat($model, $messages, $maxTokens, true);
+                } catch (AiException $e) {
+                    $this->usage->addFailure($provider, $model, $this->restUntil($e), $e->getMessage());
+                    $this->log($stage, $provider, $model, $context, $started, $e->getMessage());
+                    $errors[] = "{$provider}:{$model}: {$e->getMessage()}";
+
+                    if ($e->retryAfterSeconds !== null) {
+                        $soonest = min($soonest ?? PHP_INT_MAX, $e->retryAfterSeconds);
+                    }
+
+                    continue;
+                }
+
+                $this->usage->addUse($provider, $model, $reply->tokens(), $reply->limits);
+                $data = $reply->finishReason === 'length' ? null : self::decode($reply->content);
+
+                if ($data === null) {
+                    $error = $reply->finishReason === 'length' ? 'The answer was cut off (too long).' : 'The answer was not valid JSON.';
+                    $this->log($stage, $provider, $model, $context, $started, $error, $reply->promptTokens, $reply->completionTokens);
+                    $errors[] = "{$provider}:{$model}: {$error}";
+
+                    continue;
+                }
+
+                $this->log($stage, $provider, $model, $context, $started, null, $reply->promptTokens, $reply->completionTokens);
+
+                return new AiResult($data, $provider, $model, $reply);
+            }
+
+            if ($round === 1 && $soonest !== null && $soonest <= self::MAX_WAIT) {
+                Sleep::for($soonest + 1)->seconds();
 
                 continue;
             }
 
-            $this->usage->addUse($provider, $model, $reply->tokens(), $reply->limits);
-            $data = $reply->finishReason === 'length' ? null : self::decode($reply->content);
-
-            if ($data === null) {
-                $error = $reply->finishReason === 'length' ? 'The answer was cut off (too long).' : 'The answer was not valid JSON.';
-                $this->log($stage, $provider, $model, $context, $started, $error, $reply->promptTokens, $reply->completionTokens);
-                $errors[] = "{$provider}:{$model}: {$error}";
-
-                continue;
-            }
-
-            $this->log($stage, $provider, $model, $context, $started, null, $reply->promptTokens, $reply->completionTokens);
-
-            return new AiResult($data, $provider, $model, $reply);
+            break;
         }
 
         throw new NoAiAvailableException($errors === []
@@ -354,7 +380,8 @@ class AiService
             AiException::BAD_REQUEST => null,
             AiException::AUTH => CarbonImmutable::now()->addDay(),
             AiException::RATE_LIMIT => CarbonImmutable::now()->addSeconds($e->retryAfterSeconds ?? $minutes * 60),
-            default => CarbonImmutable::now()->addMinutes($minutes),
+            // A passing overload or empty answer comes with a short rest; anything else gets the full cool-down.
+            default => $e->retryAfterSeconds !== null ? CarbonImmutable::now()->addSeconds($e->retryAfterSeconds) : CarbonImmutable::now()->addMinutes($minutes),
         };
     }
 
