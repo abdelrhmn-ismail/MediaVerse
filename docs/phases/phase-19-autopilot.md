@@ -184,9 +184,61 @@ It builds on phases 14 (analytics), 15 and 17 (newsroom, Search Console, review 
     - The plan said "one brief for all sites" on the platform dashboard. It shows each site's brief in short instead, so no extra AI call and nothing saved in the central database.
     - Checked on finance: the real AI wrote it in 9 s (about 1,150 tokens), naming the most read articles and the held article. The dashboard and the platform dashboard render in Arabic, and the button applied and showed its result. The trial brief and the QA user were deleted.
     - Tests written, not run (`BriefTest`).
-- [ ] 6. Smart alerts for unusual numbers (with the likely reason)
-- [ ] 7. Automatic SEO fixer
+- [x] 6. Smart alerts for unusual numbers (with the likely reason)
+    - **Built:** `newsroom:alerts` runs each hour at :07, after the analytics roll-up. It looks for:
+      - **Visits up / down:** visits today from 00:00 to the last full hour, against the same hours of the same weekday in the last 4 weeks (at least 2 of them must have visits). It only checks from 03:00 on. Up is 1.6× the usual or more; down is half or less, with at least 40 visits.
+      - **New source:** a referring site with 10 or more visits today that never sent one before.
+      - **Taking off:** an article with 60 or more views in the last hour.
+      - **Google impressions down:** the last 7 days against the 7 before, a fall of 30% or more from at least 1,000.
+      - **Fact check holds:** 4 or more of today's AI articles held back, and at least 40% of what was written.
+    - **The likely reason:**
+      - The AI gets the numbers around the alert: sources, referrers, countries, the most read and newly published articles; for impressions the top pages of both weeks; for holds the problems found.
+      - It writes the likely reason in one or two sentences, and says so when the numbers do not show one.
+      - At most 3 AI calls per look; the rest are saved without a reason.
+    - **The same alert** (kind and subject) comes again only after its quiet hours: 6 for visits, 12 for fact-check holds, 3 days for the others.
+    - **Where it shows:**
+      - Site dashboard, under the morning brief: open alerts of the last 3 days, close one or all. The widget is hidden when there are none.
+      - Telegram, when "Unusual numbers" is ticked in Integrations › Telegram (a new choice).
+    - **Settings › Newsroom › Autopilot:** switch (off).
+    - The AI allowance alert was already there (`TelegramService::problem`, sent when writing finds no model), so it was not added again.
+    - Phase 15 step 11: with these, all its alerts are built except Google's manual actions, which the Search Console API does not give.
+    - Checked on finance: nothing unusual on the real data. The AI's reason for a made-up visits jump took 1.5 s and pointed at the direct visits. The widget renders in Arabic. The trial alerts and the QA user were deleted.
+    - Tests: `AlertTest`.
+- [x] 7. Automatic SEO fixer
+    - **Problems found** (`SeoFixService::problems`):
+      - meta title or meta description outside the lengths the SEO check wants;
+      - no focus keyword;
+      - excerpt missing or longer than 300 characters;
+      - main picture or pictures in the text without alt text;
+      - no link to another page of the site;
+      - no article linking to it.
+    - **The fix:**
+      - The AI writes the text fields from the article itself, in one call (about 4 s and 2,500 tokens in the trial).
+      - Each field is checked against the SEO rules: lengths, a focus keyword that is really in the article, alt text of 5 to 125 characters. A field that fails is left out and listed.
+      - Links need no AI: topic links, and "Read also" lines in related articles (`InternalLinkService`).
+    - **Applying it:**
+      - Saves the meta fields, excerpt and alt texts without changing the updated date. URL and title never change.
+      - Refused when the article was edited after the fix was written.
+    - **Review mode** (Newsroom tab):
+      - Review first: the fix waits.
+      - When confident: applied on its own only when every problem got a fix.
+      - Automatic: applied on its own.
+      - Fixes asked for by hand always wait.
+    - **Where:**
+      - SEO health has a **Fix with AI** button on each article (editors).
+      - A new screen, SEO tools › SEO fixes, with a badge, the old value next to the new one, Apply / Dismiss, and **Fix the weakest articles now** (3).
+      - `newsroom:seo-fix` runs each night at 04:30 on the weakest live articles (score under 80), each article at most once in 30 days.
+    - **Settings › Newsroom › Autopilot:** switch (off), articles per night (10).
+    - Checked on finance (rolled back): an article went from SEO score 61 to 79 with the same URL, title and updated date. Its links could not be added because the local data has no topic pages or related articles. Both screens render in Arabic. The trial fixes and the QA user were deleted.
+    - Tests: `SeoFixTest`.
 - [ ] 8. Tests (fake AI and fake APIs), docs, merge into `main`
+    - **Docs (done, Dec 11, 2026):**
+      - README: the 7 new commands and an "Autopilot" section; the module list now has Markets, Integrations, Newsroom and Distribution.
+      - DEPLOYMENT: the autopilot schedule and `tenants:migrate`.
+      - CLAUDE.md: the phase 19 progress line.
+      - docs/integrations (en, ar) and the Telegram description in the admin: morning brief and unusual numbers.
+      - Phase 15 step 11: its alerts are done here (step 6).
+    - **Full suite:** running (Dec 11, 2026) on a copy of the code at step 5, in 8 parallel runs, with fake AI so no tokens are spent. A broken dataset in `NewsSourcesTest` (`Http::response()` called before the app is up) stopped one run and was fixed. `AlertTest` and `SeoFixTest` run on their own.
 
 ## Done when
 - Each of the seven items works on finance with its switch, daily limit and admin screen.

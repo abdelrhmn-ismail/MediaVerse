@@ -57,4 +57,19 @@ class SeoMetaRepository implements SeoMetaRepositoryInterface
             'thin' => Article::query()->where('word_count', '<', $minWords)->count(),
         ];
     }
+
+    public function weakLiveArticleIds(int $below, array $except, int $limit): array
+    {
+        return Article::query()
+            ->live()
+            ->leftJoin('seo_meta', fn ($join) => $join->on('seo_meta.seoable_id', '=', 'articles.id')->where('seo_meta.seoable_type', (new Article)->getMorphClass()))
+            ->whereRaw('COALESCE(seo_meta.seo_score, 0) < ?', [$below])
+            ->when($except !== [], fn (Builder $q) => $q->whereNotIn('articles.id', $except))
+            ->orderByRaw('COALESCE(seo_meta.seo_score, 0)')
+            ->orderByDesc('articles.views_count')
+            ->limit($limit)
+            ->pluck('articles.id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+    }
 }

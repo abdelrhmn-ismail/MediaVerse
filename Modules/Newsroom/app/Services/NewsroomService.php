@@ -119,6 +119,21 @@ class NewsroomService
     }
 
     /** New newsroom articles get a headline test on their own (Settings › Newsroom › Autopilot). */
+    public function seoFixEnabled(): bool
+    {
+        return (bool) $this->settings->get('newsroom.seo_fix.enabled', false);
+    }
+
+    public function seoFixesPerDay(): int
+    {
+        return max(0, (int) $this->settings->get('newsroom.seo_fix.per_day', 10));
+    }
+
+    public function alertsEnabled(): bool
+    {
+        return (bool) $this->settings->get('newsroom.alerts.enabled', false);
+    }
+
     public function briefEnabled(): bool
     {
         return (bool) $this->settings->get('newsroom.brief.enabled', false);

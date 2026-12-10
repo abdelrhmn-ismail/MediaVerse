@@ -107,6 +107,10 @@ class SiteSettingsService
             'headline_tests' => ['enabled' => false, 'days' => 6, 'at_once' => 5],
             // Morning brief: yesterday's numbers in a short brief on the dashboard and Telegram.
             'brief' => ['enabled' => false],
+            // Smart alerts about unusual numbers, each hour.
+            'alerts' => ['enabled' => false],
+            // The automatic SEO fixer: articles a day whose SEO problems the AI fixes.
+            'seo_fix' => ['enabled' => false, 'per_day' => 10],
             'lengths' => [
                 'news' => ['min' => 600, 'max' => 900],
                 'analysis' => ['min' => 1000, 'max' => 1500],

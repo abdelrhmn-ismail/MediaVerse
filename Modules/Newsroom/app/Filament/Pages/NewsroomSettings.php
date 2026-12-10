@@ -235,6 +235,21 @@ class NewsroomSettings extends SettingsPage
                         Toggle::make('newsroom.brief.enabled')
                             ->label(__('newsroom.newsroom_settings.brief_enabled')),
                     ]),
+                Section::make(__('newsroom.newsroom_settings.alerts'))
+                    ->description(__('newsroom.newsroom_settings.alerts_help'))
+                    ->schema([
+                        Toggle::make('newsroom.alerts.enabled')
+                            ->label(__('newsroom.newsroom_settings.alerts_enabled')),
+                    ]),
+                Section::make(__('newsroom.newsroom_settings.seo_fix'))
+                    ->description(__('newsroom.newsroom_settings.seo_fix_help'))
+                    ->schema([
+                        Toggle::make('newsroom.seo_fix.enabled')
+                            ->label(__('newsroom.newsroom_settings.seo_fix_enabled')),
+                        TextInput::make('newsroom.seo_fix.per_day')
+                            ->label(__('newsroom.newsroom_settings.seo_fix_per_day'))
+                            ->integer()->minValue(0)->maxValue(50)->required(),
+                    ]),
             ]),
 
             Tab::make('AI providers')->label(__('newsroom.newsroom_settings.ai_providers'))->icon(Heroicon::OutlinedCpuChip)->schema([

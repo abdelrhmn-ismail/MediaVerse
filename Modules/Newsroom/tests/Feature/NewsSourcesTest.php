@@ -27,14 +27,15 @@ it('adds a feed after reading it once, named after its domain when no name is gi
         ->and(app(SourceService::class)->check($source))->toBe(1);
 });
 
-it('refuses an address that is not a working feed', function (string $url, mixed $answer) {
-    Http::fake(['bad.example.test/*' => $answer]);
+// The answers are built inside the test: Http::response() needs the app, which is not up when datasets are read.
+it('refuses an address that is not a working feed', function (string $url, string $body, int $status) {
+    Http::fake(['bad.example.test/*' => Http::response($body, $status)]);
 
     app(SourceService::class)->create(['url' => $url]);
 })->with([
-    'not a url' => ['example', Http::response('')],
-    'error' => ['https://bad.example.test/rss', Http::response('', 404)],
-    'no items' => ['https://bad.example.test/rss', Http::response('<html><body>Hello</body></html>')],
+    'not a url' => ['example', '', 200],
+    'error' => ['https://bad.example.test/rss', '', 404],
+    'no items' => ['https://bad.example.test/rss', '<html><body>Hello</body></html>', 200],
 ])->throws(ValidationException::class);
 
 it('keeps the error on the source when a check fails, and turns feeds off and on', function () {

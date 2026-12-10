@@ -21,7 +21,7 @@ return [
     ],
     'telegram_integration' => [
         'name' => 'Telegram bot',
-        'description' => 'One bot for all sites. It sends breaking alerts, the articles waiting for review with Approve / Reject buttons, the daily report at 21:00 and alerts when the AI allowance runs out or writing keeps failing. Messages are in English.',
+        'description' => 'One bot for all sites. It sends breaking alerts, the articles waiting for review with Approve / Reject buttons, the daily report at 21:00, the morning brief with its buttons (07:10), alerts about unusual numbers, and alerts when the AI allowance runs out or writing keeps failing. Messages are in English.',
         'token' => 'Bot token',
         'token_help' => 'In Telegram, talk to <b>@BotFather</b>, send /newbot and copy the token it gives you.',
         'chat_id' => 'Your chat id',
@@ -32,6 +32,7 @@ return [
             'review' => 'Articles waiting for review',
             'daily' => 'Daily report',
             'brief' => 'Morning brief (with buttons)',
+            'unusual' => 'Unusual numbers (smart alerts)',
             'problems' => 'Problems (AI allowance, failures)',
         ],
         'chat_found' => 'Bot @:bot works. Your chat id is :id: put it in the field, save and test again.',

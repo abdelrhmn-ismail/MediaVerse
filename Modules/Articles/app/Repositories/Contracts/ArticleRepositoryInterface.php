@@ -144,6 +144,13 @@ interface ArticleRepositoryInterface extends RepositoryInterface
      */
     public function idsBySlugs(array $slugs): array;
 
+    /**
+     * Saves fields without changing updated_at (dateModified): SEO fixes are not news.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function saveQuietly(Article $article, array $attributes): void;
+
     /** Saves a new body without touching updated_at (added links are not a content change). */
     public function saveBodyQuietly(Article $article, string $body): void;
 

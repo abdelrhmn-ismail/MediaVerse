@@ -171,6 +171,26 @@ return [
             'plan_story' => 'خطط خبرًا جديدًا للتصنيف (غرفة الأخبار)',
         ],
     ],
+    'alert_kind' => [
+        'label' => [
+            'visits_up' => 'زيارات أعلى',
+            'visits_down' => 'زيارات أقل',
+            'new_source' => 'مصدر جديد',
+            'taking_off' => 'ينتشر بسرعة',
+            'impressions_down' => 'انخفاض ظهور Google',
+            'fact_check_spike' => 'إيقافات فحص الحقائق',
+        ],
+    ],
+
+    'seo_fix_status' => [
+        'label' => [
+            'pending' => 'في الانتظار',
+            'applied' => 'طُبّق',
+            'dismissed' => 'تم التجاهل',
+            'failed' => 'فشل',
+        ],
+    ],
+
     'refresh_status' => [
         'label' => [
             'pending' => 'في الانتظار',

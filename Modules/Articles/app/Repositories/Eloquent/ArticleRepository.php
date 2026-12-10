@@ -313,6 +313,13 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
         $article->setRawAttributes(['title' => $title] + $article->getAttributes(), true);
     }
 
+    public function saveQuietly(Article $article, array $attributes): void
+    {
+        $article->timestamps = false;
+        $article->fill($attributes)->save();
+        $article->timestamps = true;
+    }
+
     public function saveBodyQuietly(Article $article, string $body): void
     {
         $article->timestamps = false;

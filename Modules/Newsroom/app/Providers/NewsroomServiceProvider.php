@@ -41,6 +41,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\HeadlineTestsCommand::class,
         \Modules\Newsroom\Console\RulesCommand::class,
         \Modules\Newsroom\Console\BriefCommand::class,
+        \Modules\Newsroom\Console\AlertsCommand::class,
+        \Modules\Newsroom\Console\SeoFixCommand::class,
     ];
 
     /**
@@ -59,6 +61,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Repositories\Contracts\HeadlineTestRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\HeadlineTestRepository::class,
         \Modules\Newsroom\Repositories\Contracts\RuleRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RuleRepository::class,
         \Modules\Newsroom\Repositories\Contracts\BriefRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\BriefRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\AlertRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\AlertRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\SeoFixRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\SeoFixRepository::class,
     ];
 
     protected function configureSchedules(Schedule $schedule): void
@@ -92,6 +96,10 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         $schedule->command('newsroom:rules')->everyFifteenMinutes()->withoutOverlapping(30)->runInBackground();
         // The morning brief about yesterday (after the refreshes and search opportunities of the morning).
         $schedule->command('newsroom:brief')->dailyAt('07:10')->withoutOverlapping(60)->runInBackground();
+        // Smart alerts about unusual numbers (after the hourly analytics roll-up at :00).
+        $schedule->command('newsroom:alerts')->hourlyAt(7)->withoutOverlapping(30)->runInBackground();
+        // The automatic SEO fixer (weakest articles first), early, before the day's traffic.
+        $schedule->command('newsroom:seo-fix')->dailyAt('04:30')->withoutOverlapping(120)->runInBackground();
         // What editors keep changing in AI drafts becomes suggested style rules (Settings › Newsroom).
         $schedule->command('newsroom:learn-style')->weeklyOn(1, '05:40')->withoutOverlapping(30)->runInBackground();
     }

@@ -19,6 +19,7 @@ use Modules\Analytics\Filament\Widgets\SourcesChart;
 use Modules\Analytics\Filament\Widgets\TopListWidget;
 use Modules\Analytics\Services\AnalyticsReportService;
 use Modules\Articles\Filament\Widgets\ContentQueueWidget;
+use Modules\Newsroom\Filament\Widgets\AlertsWidget;
 use Modules\Newsroom\Filament\Widgets\BriefWidget;
 use Modules\Newsroom\Filament\Widgets\SitesBriefWidget;
 use Modules\Seo\Filament\Widgets\SeoHealthStats;
@@ -70,6 +71,7 @@ class Dashboard extends AnalyticsPage
 
         return [
             BriefWidget::class,
+            AlertsWidget::class,
             SiteStatsWidget::class,
             RealtimeWidget::class,
             ContentQueueWidget::class,

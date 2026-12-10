@@ -171,6 +171,26 @@ return [
             'plan_story' => 'Plan a new story for the category (AI newsroom)',
         ],
     ],
+    'alert_kind' => [
+        'label' => [
+            'visits_up' => 'Visits up',
+            'visits_down' => 'Visits down',
+            'new_source' => 'New source',
+            'taking_off' => 'Taking off',
+            'impressions_down' => 'Google impressions down',
+            'fact_check_spike' => 'Fact check holds',
+        ],
+    ],
+
+    'seo_fix_status' => [
+        'label' => [
+            'pending' => 'Waiting',
+            'applied' => 'Applied',
+            'dismissed' => 'Dismissed',
+            'failed' => 'Failed',
+        ],
+    ],
+
     'refresh_status' => [
         'label' => [
             'pending' => 'Waiting',

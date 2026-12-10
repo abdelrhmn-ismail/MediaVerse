@@ -60,4 +60,22 @@ interface TrackingRepositoryInterface
      * @return array<int, int> id => views
      */
     public function itemsViewedSince(string $viewableType, CarbonInterface $since, int $min, int $limit): array;
+
+    /** Visits that started between two times (raw data, so it works for today's hours). */
+    public function visitsBetween(CarbonInterface $from, CarbonInterface $to): int;
+
+    /**
+     * Visits between two times grouped by one visit column (referrer_host, source_type, country_name), most first.
+     *
+     * @return array<string, int> value => visits
+     */
+    public function visitsByBetween(string $column, CarbonInterface $from, CarbonInterface $to, int $limit): array;
+
+    /**
+     * Of these referring sites, the ones that sent a visit before $before.
+     *
+     * @param  list<string>  $hosts
+     * @return list<string>
+     */
+    public function referrersSeenBefore(array $hosts, CarbonInterface $before): array;
 }

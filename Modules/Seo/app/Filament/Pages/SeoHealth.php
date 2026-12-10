@@ -6,6 +6,7 @@ namespace Modules\Seo\Filament\Pages;
 
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Schema;
@@ -22,6 +23,10 @@ use Modules\Articles\Filament\Resources\Articles\ArticleResource;
 use Modules\Articles\Models\Article;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use Modules\Core\Filament\Tables\TableActions;
+use Modules\Newsroom\Enums\SeoFixStatus;
+use Modules\Newsroom\Filament\Pages\SeoFixes;
+use Modules\Newsroom\Services\SeoFixService;
+use Modules\Seo\Filament\ActionErrors;
 use Modules\Seo\Filament\Widgets\SeoHealthStats;
 use Modules\Seo\Services\SeoAnalyzer;
 use UnitEnum;
@@ -132,6 +137,25 @@ class SeoHealth extends Page implements HasTable
             ])
             ->recordActions([
                 TableActions::menu([
+                    Action::make('fix_ai')
+                        ->label(__('seo.seo_health.fix_ai'))
+                        ->icon(Heroicon::OutlinedSparkles)
+                        ->visible(fn (): bool => (bool) auth()->user()?->canPublish())
+                        ->requiresConfirmation()
+                        ->modalDescription(__('seo.seo_health.fix_ai_help'))
+                        ->action(function (Article $record, SeoFixService $service, Action $action): void {
+                            set_time_limit(120);
+                            $fix = ActionErrors::run($action, fn () => $service->fix(Article::query()->findOrFail($record->id), auth()->id()));
+
+                            if ($fix !== null) {
+                                Notification::make()
+                                    ->title($fix->status === SeoFixStatus::Failed ? __('seo.seo_health.fix_ai_failed') : __('seo.seo_health.fix_ai_ready'))
+                                    ->body($fix->error)
+                                    ->color($fix->status->getColor())
+                                    ->actions([Action::make('open')->label(__('seo.seo_health.fix_ai_open'))->url(SeoFixes::getUrl())])
+                                    ->send();
+                            }
+                        }),
                     Action::make('fix')
                         ->label(__('seo.seo_health.fix'))
                         ->icon(Heroicon::OutlinedWrenchScrewdriver)

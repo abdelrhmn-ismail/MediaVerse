@@ -26,4 +26,12 @@ interface SeoMetaRepositoryInterface
      * @return array{articles: int, average: ?int, poor: int, missing_description: int, missing_keyword: int, missing_alt: int, duplicate_titles: int, thin: int}
      */
     public function healthSummary(int $minWords, int $poorBelow): array;
+
+    /**
+     * Live articles with the lowest SEO score under $below (not scored yet counts as 0), worst first.
+     *
+     * @param  list<int>  $except
+     * @return list<int>
+     */
+    public function weakLiveArticleIds(int $below, array $except, int $limit): array;
 }

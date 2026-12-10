@@ -128,4 +128,44 @@ class TrackingRepository implements TrackingRepositoryInterface
             ->mapWithKeys(static fn ($views, $id): array => [(int) $id => (int) $views])
             ->all();
     }
+
+    public function visitsBetween(CarbonInterface $from, CarbonInterface $to): int
+    {
+        return Visit::query()->where('started_at', '>=', $from)->where('started_at', '<', $to)->count();
+    }
+
+    public function visitsByBetween(string $column, CarbonInterface $from, CarbonInterface $to, int $limit): array
+    {
+        if (! in_array($column, ['referrer_host', 'source_type', 'country_name'], true)) {
+            throw new \InvalidArgumentException("Visits cannot be grouped by {$column}.");
+        }
+
+        return Visit::query()
+            ->where('started_at', '>=', $from)
+            ->where('started_at', '<', $to)
+            ->whereNotNull($column)
+            ->where($column, '!=', '')
+            ->selectRaw("{$column} value, COUNT(*) visits")
+            ->groupBy($column)
+            ->orderByDesc('visits')
+            ->limit($limit)
+            ->pluck('visits', 'value')
+            ->mapWithKeys(static fn ($visits, $value): array => [(string) $value => (int) $visits])
+            ->all();
+    }
+
+    public function referrersSeenBefore(array $hosts, CarbonInterface $before): array
+    {
+        if ($hosts === []) {
+            return [];
+        }
+
+        return Visit::query()
+            ->whereIn('referrer_host', $hosts)
+            ->where('started_at', '<', $before)
+            ->distinct()
+            ->pluck('referrer_host')
+            ->map(static fn ($host): string => (string) $host)
+            ->all();
+    }
 }

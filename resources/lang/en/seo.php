@@ -18,6 +18,11 @@ return [
         'words' => 'Words',
         'issue' => 'Issue',
         'fix' => 'Fix',
+        'fix_ai' => 'Fix with AI',
+        'fix_ai_help' => 'The AI fixes the meta title and description, focus keyword, excerpt and image alt text from the article itself; links to and from other articles are added without the AI. The fix waits on the SEO fixes screen (a few seconds).',
+        'fix_ai_ready' => 'The fix is ready.',
+        'fix_ai_failed' => 'The AI gave no usable fix.',
+        'fix_ai_open' => 'Open SEO fixes',
         'no_articles_yet' => 'No articles yet',
     ],
     'seo_settings' => [
