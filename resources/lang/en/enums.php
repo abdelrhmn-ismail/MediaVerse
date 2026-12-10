@@ -144,6 +144,15 @@ return [
             'other' => 'Other',
         ],
     ],
+    'refresh_status' => [
+        'label' => [
+            'pending' => 'Waiting',
+            'applied' => 'Applied',
+            'dismissed' => 'Dismissed',
+            'skipped' => 'Left as it is',
+            'failed' => 'Failed',
+        ],
+    ],
     'review_mode' => [
         'label' => [
             'review' => 'Review first (an editor publishes)',

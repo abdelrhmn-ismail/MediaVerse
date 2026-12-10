@@ -152,6 +152,20 @@ class StoryRepository extends BaseRepository implements StoryRepositoryInterface
         return $this->query()->where('article_id', $articleId)->latest('id')->first();
     }
 
+    public function datedArticleIds(array $articleIds, array $lanes): array
+    {
+        if ($articleIds === []) {
+            return [];
+        }
+
+        return $this->query()
+            ->whereIn('article_id', $articleIds)
+            ->where(fn ($q) => $q->where('type', \Modules\Newsroom\Enums\ArticleType::News)->orWhereIn('lane', $lanes))
+            ->pluck('article_id')
+            ->map(static fn ($id): int => (int) $id)
+            ->unique()->values()->all();
+    }
+
     public function reviewOutcomes(?int $categoryId, string $type, int $limit): array
     {
         return $this->query()

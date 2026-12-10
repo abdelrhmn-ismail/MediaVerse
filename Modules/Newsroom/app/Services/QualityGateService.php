@@ -54,7 +54,7 @@ class QualityGateService
      * @param  list<int>  $exceptArticleIds  articles not to count as duplicates (the story's own earlier article)
      * @return array{blocking: list<string>, warnings: list<string>, models: list<string>, tokens: int}
      */
-    public function review(array $draft, array $research, array $length, int $storyId, array $exceptArticleIds = []): array
+    public function review(array $draft, array $research, array $length, ?int $storyId, array $exceptArticleIds = []): array
     {
         $facts = $this->factCheck($research['notes'], $draft['body'], $draft['model'], $storyId);
 
@@ -78,7 +78,7 @@ class QualityGateService
      * @param  array<string, mixed>  $notes
      * @return array{problems: list<string>, model: string, tokens: int}
      */
-    public function factCheck(array $notes, string $body, string $writer, int $storyId): array
+    public function factCheck(array $notes, string $body, string $writer, ?int $storyId): array
     {
         $result = $this->ai->json(
             'check',

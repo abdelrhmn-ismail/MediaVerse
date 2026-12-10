@@ -189,6 +189,19 @@ class NewsroomSettings extends SettingsPage
                 ]),
             ]),
 
+            Tab::make('Autopilot')->label(__('newsroom.newsroom_settings.autopilot'))->icon(Heroicon::OutlinedArrowPath)->schema([
+                Section::make(__('newsroom.newsroom_settings.refreshes'))
+                    ->description(__('newsroom.newsroom_settings.refreshes_help'))
+                    ->schema([
+                        Toggle::make('newsroom.refresh.enabled')
+                            ->label(__('newsroom.newsroom_settings.refresh_enabled')),
+                        TextInput::make('newsroom.refresh.per_day')
+                            ->label(__('newsroom.newsroom_settings.refresh_per_day'))
+                            ->integer()->minValue(0)->maxValue(20)->required()
+                            ->helperText(__('newsroom.newsroom_settings.refresh_per_day_help')),
+                    ]),
+            ]),
+
             Tab::make('AI providers')->label(__('newsroom.newsroom_settings.ai_providers'))->icon(Heroicon::OutlinedCpuChip)->schema([
                 Section::make(__('newsroom.newsroom_settings.free_ai_chain'))
                     ->description(__('newsroom.newsroom_settings.shared_all_sites_keys_models_order')),

@@ -62,7 +62,43 @@ It builds on phases 14 (analytics), 15 and 17 (newsroom, Search Console, review 
 
 ## Steps
 - [x] 0. Phase file, order agreed with the owner (Dec 10, 2026)
-- [ ] 1. Refresh old articles
+- [x] 1. Refresh old articles
+  - Built (Dec 10, 2026):
+    - `RefreshService` + `newsroom:refresh` every day at 05:50 (sites with the newsroom and refreshes on). It picks live articles 30+ days old that:
+      - lost 40%+ of their views (Analytics, 30+ views before);
+      - lost 40%+ of their Google clicks (Search Console decay);
+      - name a past year in the title;
+      - quote a price 5%+ from the live Markets price.
+
+      The article with the most reasons goes first. Dated reports the newsroom wrote are never picked: news, fast lane, event previews and results, data articles. An article is looked at again at most every 60 days.
+    - For each article:
+      - Fresh research on the title and its main searches.
+      - The AI is given today's date, the current text, the reasons and the page's Google searches. It returns the updated article (same structure, the site's own links kept, a year in the headline updated or removed), a one-line summary for readers and a list of changes. Or it says "leave it": a dated report, or nothing new.
+      - The quality gate checks it. The current text counts as a source, so only new claims need the fresh notes.
+    - The review mode decides what happens next:
+      - Review first: waits.
+      - When confident: applied when the check found nothing and the topic is not sensitive.
+      - Automatic: applied unless something blocks.
+    - **Apply:**
+      - The same URL (slug kept).
+      - A dated "Updated …" line at the top, which replaces an older one.
+      - The live price table and the disclaimer added again.
+      - The old and new sources merged.
+      - SEO title and description updated, the other SEO fields kept. An article without a focus keyword gets the AI's.
+      - IndexNow through the usual article save.
+      - A refresh written before an editor's later change is refused.
+    - **Content › Refreshes** (badge for waiting ones):
+      - Why the article was picked, the number of changes, what the check flagged.
+      - **Compare** (current and new text side by side, with the change list), **Apply**, **Dismiss**.
+      - **Find articles now** and **Refresh an article** (any live article).
+    - **Settings › Newsroom › Autopilot:** switch (off by default) and refreshes a day (default 3).
+    - Fix found on the way: counting a page view changed the article's `updated_at`, so `dateModified` and sitemap `lastmod` moved on every visit. Views are now counted without touching it.
+    - Trial on finance with the real AI (temporary article, rolled back):
+      - "What is an ETF and how does it work in 2025" was picked for its past year.
+      - 4 fresh sources, 8 changes listed, 642 words, about 11k tokens, 2–4 minutes.
+      - Applied with the same URL; the year was taken out of the headline.
+      - The first try kept "2025" because the AI did not know today's date (fixed).
+    - Tests written, not run (`RefreshTest`).
 - [ ] 2. Opportunities from the site's own searches
 - [ ] 3. Headline tests
 - [ ] 4. Rules ("when this happens, do that")

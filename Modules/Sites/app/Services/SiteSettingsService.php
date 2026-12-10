@@ -99,6 +99,8 @@ class SiteSettingsService
             'event_feeds' => [],
             'headline_options' => true,
             'style_suggestions' => [],
+            // Autopilot (phase 19): refreshes of old articles, off until a site turns them on.
+            'refresh' => ['enabled' => false, 'per_day' => 3],
             'lengths' => [
                 'news' => ['min' => 600, 'max' => 900],
                 'analysis' => ['min' => 1000, 'max' => 1500],

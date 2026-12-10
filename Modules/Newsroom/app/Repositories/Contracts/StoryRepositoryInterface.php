@@ -57,6 +57,16 @@ interface StoryRepositoryInterface extends RepositoryInterface
     public function findByArticle(int $articleId): ?Story;
 
     /**
+     * Of these articles, the ones the newsroom wrote as a dated report (news, fast lane, event
+     * preview or result, data article): they are a record of their day and are not refreshed.
+     *
+     * @param  list<int>  $articleIds
+     * @param  list<string>  $lanes
+     * @return list<int>
+     */
+    public function datedArticleIds(array $articleIds, array $lanes): array;
+
+    /**
      * Review outcomes of the last stories of that category and type that went through review
      * ("approved", "edited", "rejected"), newest first.
      *

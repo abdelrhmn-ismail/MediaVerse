@@ -90,6 +90,18 @@ class NewsroomService
         return (bool) $this->settings->get('newsroom.headline_options', true);
     }
 
+    /** Old articles are refreshed on their own (Settings › Newsroom › Autopilot). */
+    public function refreshEnabled(): bool
+    {
+        return (bool) $this->settings->get('newsroom.refresh.enabled', false);
+    }
+
+    /** Most refreshes written a day (each is about one article's worth of AI). */
+    public function refreshesPerDay(): int
+    {
+        return max(0, min(20, (int) $this->settings->get('newsroom.refresh.per_day', 3)));
+    }
+
     public function styleGuide(): string
     {
         return trim((string) $this->settings->get('newsroom.style_guide', ''));

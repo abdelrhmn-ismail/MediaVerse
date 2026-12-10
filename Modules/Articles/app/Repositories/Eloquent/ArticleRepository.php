@@ -39,7 +39,8 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
 
     public function incrementViews(int $articleId): void
     {
-        $this->query()->whereKey($articleId)->increment('views_count');
+        // On the base query: a view must not change updated_at (the article's dateModified and sitemap lastmod).
+        $this->query()->whereKey($articleId)->toBase()->increment('views_count');
     }
 
     public function countPublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): int

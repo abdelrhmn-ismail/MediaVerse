@@ -144,6 +144,15 @@ return [
             'other' => 'أخرى',
         ],
     ],
+    'refresh_status' => [
+        'label' => [
+            'pending' => 'في الانتظار',
+            'applied' => 'طُبّق',
+            'dismissed' => 'تم تجاهله',
+            'skipped' => 'بقي كما هو',
+            'failed' => 'فشل',
+        ],
+    ],
     'review_mode' => [
         'label' => [
             'review' => 'المراجعة أولًا (ينشره محرر)',
