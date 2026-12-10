@@ -1,0 +1,77 @@
+# Phase 19 — Autopilot: content that updates itself, a dashboard that runs itself
+
+Branch `phase-19-autopilot` (from `main`). The owner asked for this on Dec 10, 2026: "suggest advanced things that make the dashboard more automatic and the code more integrated with the AI". From the list of suggestions, the owner picked the seven items below and said to build them one at a time, in this order.
+
+It builds on phases 14 (analytics), 15 and 17 (newsroom, Search Console, review modes, Telegram, distribution) and the SEO health report of phase 7. Nothing here needs a new paid service: the AI is the free chain, and Search Console and Telegram are used when they are connected (each step still works without them, with less data).
+
+## Rules for every step
+- Business logic in services, queries in repositories, thin Filament pages and commands (AGENTS.md section 3).
+- Admin text in English and Arabic through keys (`lang:check` passes). AI prompts and saved text stay English.
+- Anything the AI changes on a live article follows the site's review mode (Settings › Newsroom):
+  - **Review first:** the change waits for an editor.
+  - **When confident:** the change is applied only when the check found nothing.
+  - **Automatic:** the change is applied at once.
+- Every automatic change is logged, can be seen in the admin, and never changes an article's URL.
+- Each step has its own switch and daily limit per site, inside the AI allowance of the day.
+- Tests use fake AI and fake outside APIs (`Http::preventStrayRequests()`). Tests are written, not run (owner's rule); the full suite runs before production.
+
+## A. Content that updates itself
+1. **Refresh old articles.** Every morning the newsroom looks for live articles that need an update:
+   - Google clicks fell 40%+ in 14 days (Search Console).
+   - Views fell 40%+ in 14 days (Analytics).
+   - The title names a past year ("Best ETFs for 2025").
+   - The prices it quotes are 5%+ away from the live Markets price (finance).
+
+   News reports of past events are left alone: they are a record of their day. For each article, the AI reads fresh sources and rewrites the article with the same URL, structure and internal links. It also covers the searches the page already gets on Google, and lists what it changed. The quality gate checks the new text. Then the change follows the review mode. When applied, a dated "Updated" line goes at the top, the new sources are added to the list, and Google is told (IndexNow). The new screen Content › Refreshes shows each refresh with:
+   - why the article was picked, what changed, and what the check found;
+   - **Compare** (old next to new), **Apply** and **Dismiss**.
+2. **Opportunities from the site's own searches** (Search Console):
+   - **New article:** a search with real impressions where no page of the site ranks in the top 20, or only a weak one does. The search goes to the plan as a story with its keywords.
+   - **Add a section:** a search where an article ranks 8–20 (striking distance). The AI writes the missing section for that article (an h2 and a few paragraphs from fresh sources), and it goes through the gate and the review mode like a refresh.
+   - Shown in SEO tools › Search Console with **Write it** / **Add section** buttons, and done on their own each day up to the limit.
+3. **Headline tests.** A new article (or one picked by an editor) gets a second headline (the best runner-up of the writer's five). The two take turns for a few days. Which one wins is measured by how often readers click it:
+   - on the site: clicks from the home and category pages per list-page view in each headline's hours;
+   - on Google: CTR at a similar position (Search Console), when it is connected.
+
+   The winner is kept and the result is stored, so the writer learns which headline style works on each site. Each test shows in the article's stats, and an editor can stop it.
+
+## B. A dashboard that runs itself
+4. **Rules ("when this happens, do that").** A screen per site to add simple rules, built from fixed parts (no code):
+   - **When:** an article passes N views in an hour or a day; a category has had no new article for N days; an article gets N comments; Google clicks of an article fall N%; an article is published in category X.
+   - **Then:** post it again to the site's channels; send a Telegram message; mark it as featured or breaking; add a story to the plan for that category; plan a refresh; plan a follow-up.
+
+   Each rule has a switch, how often it may fire, and a log of when it fired and what it did.
+5. **Morning brief.** Every morning the AI turns the numbers of the day before into a short brief per site: what happened, what worked, what needs attention, with action buttons ("Apply 3 refreshes", "Review 5 articles", "Write this opportunity"). It shows at the top of the site dashboard and is sent on Telegram with the same buttons. The platform dashboard gets one brief for all sites.
+6. **Smart alerts for unusual numbers.** Each hour, today's traffic is compared with the same hours on the same weekday in the last 4 weeks. Alerts:
+   - a jump or a drop in visits;
+   - a new traffic source (a site or a social network that never sent visitors before);
+   - an article taking off;
+   - Google impressions falling;
+   - many articles failing the fact check in one day;
+   - the AI allowance running out.
+
+   Before an alert goes out, the AI is given the numbers around it (sources, pages, countries, what was published) and writes the likely reason in one or two sentences. Alerts go to the dashboard and to Telegram, each kind at most once in a few hours. This also finishes the alerts of phase 15 step 11.
+7. **Automatic SEO fixer.** The SEO health report's problems get a **Fix with AI** button and an automatic mode:
+   - a missing or bad meta title or description;
+   - missing image alt text;
+   - an article with no internal links, or that nothing links to;
+   - a missing focus keyword;
+   - an excerpt that is too long or missing.
+
+   The AI writes each fix from the article itself. Fixes follow the review mode (a list to approve, or applied on their own), and each one is logged.
+
+## Steps
+- [x] 0. Phase file, order agreed with the owner (Dec 10, 2026)
+- [ ] 1. Refresh old articles
+- [ ] 2. Opportunities from the site's own searches
+- [ ] 3. Headline tests
+- [ ] 4. Rules ("when this happens, do that")
+- [ ] 5. Morning brief (dashboard + Telegram)
+- [ ] 6. Smart alerts for unusual numbers (with the likely reason)
+- [ ] 7. Automatic SEO fixer
+- [ ] 8. Tests (fake AI and fake APIs), docs, merge into `main`
+
+## Done when
+- Each of the seven items works on finance with its switch, daily limit and admin screen.
+- Every automatic change can be seen, compared and undone or dismissed by an editor.
+- Tests are written for every step, `lang:check` and `php artisan optimize` pass, and the phase is merged into `main`.
