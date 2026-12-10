@@ -101,6 +101,8 @@ class SiteSettingsService
             'style_suggestions' => [],
             // Autopilot (phase 19): refreshes of old articles, off until a site turns them on.
             'refresh' => ['enabled' => false, 'per_day' => 3],
+            // New articles and sections from the site's Google searches (Search Console), off until turned on.
+            'search' => ['enabled' => false, 'articles_per_day' => 2, 'sections_per_day' => 2],
             'lengths' => [
                 'news' => ['min' => 600, 'max' => 900],
                 'analysis' => ['min' => 1000, 'max' => 1500],

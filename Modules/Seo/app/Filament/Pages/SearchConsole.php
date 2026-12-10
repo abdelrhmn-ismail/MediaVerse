@@ -13,7 +13,11 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Modules\Core\Filament\Concerns\RequiresSelectedSite;
 use Modules\Core\Filament\Concerns\TranslatedPage;
+use Modules\Newsroom\Enums\RefreshStatus;
+use Modules\Newsroom\Filament\Pages\Refreshes;
 use Modules\Newsroom\Services\HeadlineService;
+use Modules\Newsroom\Services\OpportunityService;
+use Modules\Seo\Filament\ActionErrors;
 use Modules\Seo\Services\SearchConsoleReportService;
 use Modules\Seo\Services\SearchConsoleService;
 use Throwable;
@@ -22,7 +26,8 @@ use UnitEnum;
 /**
  * Google Search Console of the selected site: clicks and impressions, the queries where an
  * article is close to page one, articles losing clicks, and articles Google has not indexed.
- * The AI suggests a better search title from an article's real queries.
+ * The AI suggests a better search title from an article's real queries, writes a section for a
+ * search an article is close to page one for, and plans articles for searches without a good page.
  */
 class SearchConsole extends Page
 {
@@ -113,6 +118,56 @@ class SearchConsole extends Page
 
                 $headlines->apply($article, (string) $data['meta_title'], (string) $data['meta_description'], auth()->id());
                 Notification::make()->success()->title(__('seo.search_console.applied'))->send();
+            });
+    }
+
+    /** "Add section": the AI writes a section that answers the search (reviewed in Content › Refreshes). */
+    public function sectionAction(): Action
+    {
+        return Action::make('section')
+            ->label(__('seo.search_console.add_section'))
+            ->icon(Heroicon::OutlinedPlusCircle)
+            ->size('sm')
+            ->link()
+            ->requiresConfirmation()
+            ->modalHeading(fn (array $arguments): string => __('seo.search_console.add_section_for', ['query' => (string) ($arguments['query'] ?? '')]))
+            ->modalDescription(__('seo.search_console.add_section_help'))
+            ->action(function (array $arguments, SearchConsoleReportService $report, OpportunityService $opportunities): void {
+                set_time_limit(300);
+                $article = $report->articleAt((string) ($arguments['path'] ?? ''));
+
+                if ($article === null) {
+                    return;
+                }
+
+                $refresh = $opportunities->addSection($article, (string) $arguments['query'], (float) ($arguments['position'] ?? 0), (int) ($arguments['impressions'] ?? 0), auth()->id());
+
+                Notification::make()
+                    ->title($refresh->status === RefreshStatus::Pending ? __('seo.search_console.section_waiting') : $refresh->status->getLabel())
+                    ->body($refresh->error)
+                    ->color($refresh->status->getColor())
+                    ->actions($refresh->status === RefreshStatus::Pending ? [Action::make('open')->label(__('seo.search_console.open_refreshes'))->url(Refreshes::getUrl())] : [])
+                    ->send();
+            });
+    }
+
+    /** "Write it": the search goes to today's plan as an explainer or a guide. */
+    public function writeAction(): Action
+    {
+        return Action::make('write')
+            ->label(__('seo.search_console.write_it'))
+            ->icon(Heroicon::OutlinedPencilSquare)
+            ->size('sm')
+            ->link()
+            ->requiresConfirmation()
+            ->modalHeading(fn (array $arguments): string => (string) ($arguments['query'] ?? ''))
+            ->modalDescription(__('seo.search_console.write_it_help'))
+            ->action(function (array $arguments, OpportunityService $opportunities, Action $action): void {
+                $story = ActionErrors::run($action, fn () => $opportunities->planArticle((string) ($arguments['query'] ?? ''), (int) ($arguments['impressions'] ?? 0)));
+
+                if ($story !== null) {
+                    Notification::make()->success()->title(__('seo.search_console.planned', ['time' => $story->publish_at?->format('H:i')]))->send();
+                }
             });
     }
 }

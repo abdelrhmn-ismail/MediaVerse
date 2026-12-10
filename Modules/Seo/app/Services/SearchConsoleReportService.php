@@ -24,6 +24,11 @@ class SearchConsoleReportService
 
     public const STRIKING_MIN_IMPRESSIONS = 30;
 
+    /** Searches where the best page ranks below this get a new article (phase 19 step 2). */
+    public const WEAK_FROM = 20.0;
+
+    public const WEAK_MIN_IMPRESSIONS = 50;
+
     public const DECAY_DROP = 0.4;
 
     public const DECAY_MIN_CLICKS = 10;
@@ -49,6 +54,7 @@ class SearchConsoleReportService
             'totals' => null,
             'top' => [],
             'striking' => [],
+            'weak' => [],
             'decaying' => [],
             'not_indexed' => [],
         ];
@@ -68,6 +74,7 @@ class SearchConsoleReportService
             'clicks' => (int) $row->clicks, 'impressions' => (int) $row->impressions, 'position' => round((float) $row->position, 1),
         ])->all();
         $report['striking'] = $this->striking();
+        $report['weak'] = $this->weak();
         $report['decaying'] = $this->decaying($last);
         $report['not_indexed'] = $this->data->notIndexed(20)->map(fn ($row): array => $this->row($row->path) + [
             'verdict' => $row->verdict, 'coverage' => $row->coverage, 'checked_at' => $row->checked_at,
@@ -82,6 +89,25 @@ class SearchConsoleReportService
         return $this->data->queriesRanking(self::STRIKING_FROM, self::STRIKING_TO, self::STRIKING_MIN_IMPRESSIONS, $limit)
             ->map(fn ($row): array => $this->row($row->path) + [
                 'query' => $row->query, 'clicks' => $row->clicks, 'impressions' => $row->impressions, 'position' => round($row->position, 1),
+            ])
+            ->values()->all();
+    }
+
+    /**
+     * Searches people make where the site has no good page (the best one ranks below 20): ideas
+     * for new articles.
+     *
+     * @return list<array{query: string, impressions: int, position: float, path: string|null, article: Article|null}>
+     */
+    public function weak(int $limit = 20): array
+    {
+        return $this->data->weakQueries(self::WEAK_FROM, self::WEAK_MIN_IMPRESSIONS, $limit)
+            ->map(fn ($row): array => [
+                'query' => (string) $row->query,
+                'impressions' => (int) $row->impressions,
+                'position' => round((float) $row->position, 1),
+                'path' => $row->path,
+                'article' => $row->path !== null ? $this->articleAt((string) $row->path) : null,
             ])
             ->values()->all();
     }

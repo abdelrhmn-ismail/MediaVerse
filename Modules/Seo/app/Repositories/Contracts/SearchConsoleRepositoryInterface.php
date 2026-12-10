@@ -44,6 +44,12 @@ interface SearchConsoleRepositoryInterface extends RepositoryInterface
     /** @return Collection<int, \Modules\Seo\Models\SearchConsoleQuery> the page's queries, most impressions first */
     public function queriesFor(string $path, int $limit): Collection;
 
+    /**
+     * Searches with real impressions where even the site's best page ranks below $worseThan:
+     * rows of query, impressions (all pages), position (the best page's) and path (that page).
+     */
+    public function weakQueries(float $worseThan, int $minImpressions, int $limit): Collection;
+
     /** @return Collection<int, \Modules\Seo\Models\SearchConsoleInspection> pages Google has not indexed, newest check first */
     public function notIndexed(int $limit): Collection;
 

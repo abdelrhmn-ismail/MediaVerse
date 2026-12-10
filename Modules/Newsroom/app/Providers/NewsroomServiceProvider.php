@@ -37,6 +37,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\LearnStyleCommand::class,
         \Modules\Newsroom\Console\EvalCommand::class,
         \Modules\Newsroom\Console\RefreshCommand::class,
+        \Modules\Newsroom\Console\OpportunitiesCommand::class,
     ];
 
     /**
@@ -78,6 +79,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         // What editors keep changing in AI drafts becomes suggested style rules (Settings › Newsroom).
         // Refreshes of old articles that lost traffic or went out of date (yesterday's Search Console data is enough).
         $schedule->command('newsroom:refresh')->dailyAt('05:50')->withoutOverlapping(120)->runInBackground();
+        // New articles and sections from the site's Google searches (after the Search Console sync at 06:10).
+        $schedule->command('newsroom:opportunities')->dailyAt('06:40')->withoutOverlapping(120)->runInBackground();
         $schedule->command('newsroom:learn-style')->weeklyOn(1, '05:40')->withoutOverlapping(30)->runInBackground();
     }
 }

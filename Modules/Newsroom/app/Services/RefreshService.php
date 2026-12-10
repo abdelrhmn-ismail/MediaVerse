@@ -88,7 +88,7 @@ class RefreshService
     {
         $now ??= CarbonImmutable::now();
         $result = ['looked_at' => 0, 'written' => 0, 'applied' => 0, 'skipped' => 0, 'failed' => 0];
-        $left = $this->newsroom->refreshesPerDay() - $this->refreshes->countSince($now->startOfDay());
+        $left = $this->newsroom->refreshesPerDay() - $this->refreshes->countSince($now->startOfDay(), sections: false);
         $limit = min($limit ?? $left, $left);
 
         if ($limit <= 0) {
@@ -208,7 +208,6 @@ class RefreshService
 
         try {
             [$main] = self::split($article->bodyHtml());
-            $current = QualityGateService::text($main);
             $queries = $this->searchReport->queriesFor($article->url(), 10);
             $keywords = array_values(array_filter([$article->seo?->focus_keyword, ...array_column(array_slice($queries, 0, 3), 'query')]));
 
@@ -228,41 +227,123 @@ class RefreshService
                 return $refresh;
             }
 
-            $length = $this->length($type, HtmlCleaner::words($main));
-            $draft = [
-                'title' => $answer['title'], 'excerpt' => $answer['excerpt'], 'body' => $answer['body'], 'words' => HtmlCleaner::words($answer['body']),
-                'meta_title' => $answer['meta_title'], 'meta_description' => $answer['meta_description'],
-                'focus_keyword' => ((string) $article->seo?->focus_keyword) ?: $answer['focus_keyword'], 'model' => $answer['model'],
-            ];
-
-            // The current text is a source too: only what is new has to come from the fresh notes.
-            $notes = [...$research['notes'], 'current_article' => Str::limit($current, self::TEXT_LIMIT, '')];
-            $review = $this->gate->review($draft, ['sources' => $research['sources'], 'notes' => $notes], $length, $story?->id, [(int) $article->id]);
-            $tokens += $review['tokens'];
-
-            $this->refreshes->update($refresh, [
-                'status' => RefreshStatus::Pending,
-                'title' => $answer['title'],
-                'excerpt' => $answer['excerpt'],
-                'body' => $answer['body'],
-                'meta_title' => $answer['meta_title'],
-                'meta_description' => $answer['meta_description'],
-                'focus_keyword' => ((string) $article->seo?->focus_keyword) !== '' ? null : ($answer['focus_keyword'] ?: null),
-                'summary' => $answer['summary'],
-                'changes' => $answer['changes'],
-                'sources' => array_map(static fn (array $s): array => ['url' => $s['url'], 'title' => $s['title'], 'site' => $s['site']], $research['sources']),
-                'problems' => [...$review['blocking'], ...$review['warnings']],
-                'tokens' => $tokens,
-            ]);
-
-            if ($this->mayApplyOnItsOwn($review, $article)) {
-                $this->apply($refresh);
-            }
-
-            return $refresh;
+            return $this->file($refresh, $article, $story?->id, $answer, $research, $this->length($type, HtmlCleaner::words($main)), $main, $tokens);
         } catch (Throwable $e) {
             return $this->failed($refresh, $e->getMessage(), $tokens);
         }
+    }
+
+    /**
+     * Adds a section that answers a Google search the article ranks 8–20 for (phase 19 step 2).
+     * Written from fresh sources, checked by the gate, and filed like a refresh (Content › Refreshes).
+     */
+    public function addSection(Article $article, string $query, string $detail, ?int $adminUserId = null): Refresh
+    {
+        $story = $this->stories->findByArticle((int) $article->id);
+        $context = ['story_id' => $story?->id, 'article_id' => $article->id];
+        $tokens = 0;
+
+        /** @var Refresh $refresh */
+        $refresh = $this->refreshes->create(['article_id' => $article->id, 'status' => RefreshStatus::Failed, 'reasons' => [['kind' => 'search', 'detail' => $detail]]]);
+
+        try {
+            [$main] = self::split($article->bodyHtml());
+            $research = $this->research->research($query, [], $context, true);
+            $tokens += $research['tokens'];
+
+            if ($research['sources'] === []) {
+                return $this->failed($refresh, 'No fresh sources were found for this search.', $tokens);
+            }
+
+            $result = $this->ai->json(
+                'section',
+                'You are a senior editor of '.(tenant('name') ?? 'a news site').' who makes articles answer what readers search for. '
+                .'Use ONLY facts from the current article and the notes; never invent numbers, quotes, names or events, and do not copy sentences from the sources.',
+                'Today is '.now()->format('F j, Y').".\n"
+                ."Article: {$article->title}\n"
+                ."People find this article on Google with the search \"{$query}\", but it does not answer that search well yet.\n\n"
+                ."Current article HTML:\n".Str::limit($main, self::TEXT_LIMIT, '')
+                ."\n\nFresh research notes:\n".json_encode($research['notes'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n\n"
+                .'If the article already answers the search fully, or the search does not fit the article, set "add" to false and say why. '
+                .'Otherwise write ONE new section that answers the search directly: an <h2> heading close to the search words, then 120 to 300 words in short <p> paragraphs (a <ul> or a <table> when it helps). '
+                .'It must fit the article and not repeat it. Only these tags: h2, h3, p, ul, ol, li, strong, em, table, thead, tbody, tr, th, td. '
+                .'Return JSON: {"add": true or false, "why": "only when false: one sentence", "section_html": "...", "summary": "one sentence for readers: what was added"}.',
+                1500,
+                $context,
+            );
+            $tokens += $result->reply->tokens();
+
+            $section = HtmlCleaner::clean((string) ($result->data['section_html'] ?? ''));
+
+            if (! ($result->data['add'] ?? false) || HtmlCleaner::words($section) < 60 || ! str_contains($section, '<h2>')) {
+                $why = Str::limit(trim(strip_tags((string) ($result->data['why'] ?? ''))), 300, '');
+                $this->refreshes->update($refresh, ['status' => RefreshStatus::Skipped, 'error' => $why ?: 'The article already answers this search.', 'tokens' => $tokens]);
+
+                return $refresh;
+            }
+
+            // Before the FAQ when there is one, else at the end of the article's own text.
+            $body = str_contains($main, '<h2>FAQ</h2>') ? Str::replaceFirst('<h2>FAQ</h2>', $section."\n<h2>FAQ</h2>", $main) : $main."\n".$section;
+            preg_match('#<h2>(.*?)</h2>#is', $section, $heading);
+            $summary = Str::limit(trim(strip_tags((string) ($result->data['summary'] ?? ''))), 300, '');
+
+            $answer = [
+                'title' => $article->title, 'excerpt' => (string) $article->excerpt, 'body' => $body,
+                'meta_title' => '', 'meta_description' => '', 'focus_keyword' => '',
+                'summary' => $summary !== '' ? $summary : 'Adds a section on '.$query.'.',
+                'changes' => ['Added the section "'.trim(strip_tags($heading[1] ?? $query)).'" for the Google search "'.$query.'".'],
+                'model' => $result->modelKey(),
+            ];
+            $type = $story?->type instanceof ArticleType ? $story->type : null;
+            $words = HtmlCleaner::words($body);
+
+            return $this->file($refresh, $article, $story?->id, $answer, $research, ['min' => min($words, $this->length($type, $words)['min']), 'max' => max($words, $this->length($type, $words)['max'])], $main, $tokens);
+        } catch (Throwable $e) {
+            return $this->failed($refresh, $e->getMessage(), $tokens);
+        }
+    }
+
+    /**
+     * Checks the new text with the quality gate (the current text counts as a source), stores it
+     * and applies it when the review mode allows.
+     *
+     * @param  array{title: string, excerpt: string, body: string, meta_title: string, meta_description: string, focus_keyword: string, summary: string, changes: list<string>, model: string}  $answer
+     * @param  array{sources: list<array{url: string, title: string, site: string, text: string}>, notes: array<string, mixed>}  $research
+     * @param  array{min: int, max: int}  $length
+     */
+    protected function file(Refresh $refresh, Article $article, ?int $storyId, array $answer, array $research, array $length, string $main, int $tokens): Refresh
+    {
+        $draft = [
+            'title' => $answer['title'], 'excerpt' => $answer['excerpt'], 'body' => $answer['body'], 'words' => HtmlCleaner::words($answer['body']),
+            'meta_title' => $answer['meta_title'] ?: (string) $article->seo?->meta_title, 'meta_description' => $answer['meta_description'] ?: (string) $article->seo?->meta_description,
+            'focus_keyword' => ((string) $article->seo?->focus_keyword) ?: $answer['focus_keyword'], 'model' => $answer['model'],
+        ];
+
+        // The current text is a source too: only what is new has to come from the fresh notes.
+        $notes = [...$research['notes'], 'current_article' => Str::limit(QualityGateService::text($main), self::TEXT_LIMIT, '')];
+        $review = $this->gate->review($draft, ['sources' => $research['sources'], 'notes' => $notes], $length, $storyId, [(int) $article->id]);
+        $tokens += $review['tokens'];
+
+        $this->refreshes->update($refresh, [
+            'status' => RefreshStatus::Pending,
+            'title' => $answer['title'],
+            'excerpt' => $answer['excerpt'],
+            'body' => $answer['body'],
+            'meta_title' => $answer['meta_title'] ?: null,
+            'meta_description' => $answer['meta_description'] ?: null,
+            'focus_keyword' => ((string) $article->seo?->focus_keyword) !== '' ? null : ($answer['focus_keyword'] ?: null),
+            'summary' => $answer['summary'],
+            'changes' => $answer['changes'],
+            'sources' => array_map(static fn (array $s): array => ['url' => $s['url'], 'title' => $s['title'], 'site' => $s['site']], $research['sources']),
+            'problems' => [...$review['blocking'], ...$review['warnings']],
+            'tokens' => $tokens,
+        ]);
+
+        if ($this->mayApplyOnItsOwn($review, $article)) {
+            $this->apply($refresh);
+        }
+
+        return $refresh;
     }
 
     /**
@@ -319,6 +400,12 @@ class RefreshService
         if ($refresh->status === RefreshStatus::Pending) {
             $this->refreshes->update($refresh, ['status' => RefreshStatus::Dismissed]);
         }
+    }
+
+    /** Sections added for Google searches since then (the daily limit of step 2). */
+    public function countSectionsSince(CarbonImmutable $since): int
+    {
+        return $this->refreshes->countSince($since, sections: true);
     }
 
     public function countPending(): int

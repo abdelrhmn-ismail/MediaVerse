@@ -60,7 +60,40 @@
                             </td>
                             <td style="padding:.45rem .5rem">{{ $row['position'] }}</td>
                             <td style="padding:.45rem .5rem">{{ number_format($row['impressions']) }}</td>
-                            <td style="padding:.45rem 0">@if ($row['article']) {{ ($this->suggestAction)(['path' => $row['path']]) }} @endif</td>
+                            <td style="padding:.45rem 0;white-space:nowrap">@if ($row['article']) {{ ($this->suggestAction)(['path' => $row['path']]) }} {{ ($this->sectionAction)(['path' => $row['path'], 'query' => $row['query'], 'position' => $row['position'], 'impressions' => $row['impressions']]) }} @endif</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" style="padding:.8rem 0;text-align:center;opacity:.6">{{ __('seo.search_console.none') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </x-filament::section>
+
+        <x-filament::section :heading="__('seo.search_console.weak')" :description="__('seo.search_console.weak_help')" compact>
+            <table style="width:100%;font-size:.85rem;border-collapse:collapse">
+                <thead>
+                    <tr style="opacity:.6;font-size:.7rem;text-transform:uppercase;text-align:end">
+                        <th style="text-align:start;padding:.4rem 0;font-weight:500">{{ __('seo.search_console.query') }}</th>
+                        <th style="text-align:start;padding:.4rem .5rem;font-weight:500">{{ __('seo.search_console.best_page') }}</th>
+                        <th style="padding:.4rem .5rem;font-weight:500">{{ __('seo.search_console.position') }}</th>
+                        <th style="padding:.4rem .5rem;font-weight:500">{{ __('seo.search_console.impressions') }}</th>
+                        <th style="padding:.4rem 0;font-weight:500"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($report['weak'] as $row)
+                        <tr style="border-top:1px solid rgba(127,127,127,.15);text-align:end;font-variant-numeric:tabular-nums">
+                            <td style="text-align:start;padding:.45rem 0;font-weight:600">{{ $row['query'] }}</td>
+                            <td style="text-align:start;padding:.45rem .5rem">
+                                @if ($row['article'])
+                                    <a href="{{ $editUrl($row['article']) }}" style="text-decoration:underline">{{ \Illuminate\Support\Str::limit($row['article']->title, 60) }}</a>
+                                @else
+                                    <span style="opacity:.7">{{ $row['path'] ?? '—' }}</span>
+                                @endif
+                            </td>
+                            <td style="padding:.45rem .5rem">{{ $row['position'] }}</td>
+                            <td style="padding:.45rem .5rem">{{ number_format($row['impressions']) }}</td>
+                            <td style="padding:.45rem 0">{{ ($this->writeAction)(['query' => $row['query'], 'impressions' => $row['impressions']]) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="5" style="padding:.8rem 0;text-align:center;opacity:.6">{{ __('seo.search_console.none') }}</td></tr>

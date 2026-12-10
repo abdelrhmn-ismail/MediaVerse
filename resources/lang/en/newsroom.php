@@ -10,6 +10,11 @@ return [
         'refresh_enabled' => 'Refresh old articles on their own',
         'refresh_per_day' => 'Refreshes a day, at most',
         'refresh_per_day_help' => 'Each refresh uses about as much AI as one new article.',
+        'search' => 'Opportunities from Google searches',
+        'search_help' => 'Needs Search Console. Every morning: searches where the site has no good page become articles in the plan, and articles that rank 8–20 for a search get a section that answers it (filed like a refresh).',
+        'search_enabled' => 'Use the site\'s Google searches on their own',
+        'search_articles_per_day' => 'New articles a day, at most',
+        'search_sections_per_day' => 'New sections a day, at most',
         'title' => 'Newsroom',
         'nav' => 'Newsroom',
         'turn_ai_newsroom_site' => 'Turn the AI newsroom on for this site',
@@ -334,6 +339,7 @@ return [
             'topic' => 'Topic intro',
             'assistant' => 'Assistant',
             'refresh' => 'Refresh',
+            'section' => 'New section',
         ],
     ],
     'refreshes' => [
@@ -470,6 +476,7 @@ return [
         ],
     ],
     'errors' => [
+        'search_planned' => 'This search is already in the plan.',
         'refresh_not_pending' => 'This refresh is no longer waiting.',
         'refresh_outdated' => 'The article was changed after this refresh was written. Dismiss it and write a new one.',
         'feed_url' => 'Enter a full feed address starting with https://.',

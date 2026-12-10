@@ -22,9 +22,13 @@ class RefreshRepository extends BaseRepository implements RefreshRepositoryInter
         return $this->query()->where('created_at', '>=', $since)->distinct()->pluck('article_id')->map(static fn ($id): int => (int) $id)->all();
     }
 
-    public function countSince(CarbonInterface $since): int
+    public function countSince(CarbonInterface $since, ?bool $sections = null): int
     {
-        return $this->query()->where('created_at', '>=', $since)->count();
+        return $this->query()
+            ->where('created_at', '>=', $since)
+            ->when($sections === true, fn ($q) => $q->whereJsonContains('reasons', ['kind' => 'search']))
+            ->when($sections === false, fn ($q) => $q->whereJsonDoesntContain('reasons', ['kind' => 'search']))
+            ->count();
     }
 
     public function countPending(): int

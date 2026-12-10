@@ -120,7 +120,31 @@ class SearchConsoleRepository extends BaseRepository implements SearchConsoleRep
         return SearchConsoleQuery::query()->where('path', $path)->orderByDesc('impressions')->limit($limit)->get();
     }
 
-    public function notIndexed(int $limit): Collection
+    public function weakQueries(float $worseThan, int $minImpressions, int $limit): Collection
+    {
+        $queries = SearchConsoleQuery::query()
+            ->selectRaw('query, SUM(impressions) impressions, MIN(position) position')
+            ->groupBy('query')
+            ->havingRaw('MIN(position) > ?', [$worseThan])
+            ->havingRaw('SUM(impressions) >= ?', [$minImpressions])
+            ->orderByDesc('impressions')
+            ->limit($limit)
+            ->get();
+
+        if ($queries->isEmpty()) {
+            return $queries;
+        }
+
+        $best = SearchConsoleQuery::query()->whereIn('query', $queries->pluck('query'))->orderBy('position')->get()->unique('query')->keyBy('query');
+
+        return $queries->map(static function ($row) use ($best) {
+            $row->path = $best->get($row->query)?->path;
+
+            return $row;
+        });
+    }
+
+        public function notIndexed(int $limit): Collection
     {
         return SearchConsoleInspection::query()->where('verdict', '!=', 'PASS')->latest('checked_at')->limit($limit)->get();
     }

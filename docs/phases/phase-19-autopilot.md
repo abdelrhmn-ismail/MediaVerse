@@ -99,7 +99,23 @@ It builds on phases 14 (analytics), 15 and 17 (newsroom, Search Console, review 
       - Applied with the same URL; the year was taken out of the headline.
       - The first try kept "2025" because the AI did not know today's date (fixed).
     - Tests written, not run (`RefreshTest`).
-- [ ] 2. Opportunities from the site's own searches
+- [x] 2. Opportunities from the site's own searches
+  - Built (Dec 10, 2026):
+    - **New articles:** a search with 50+ impressions in 28 days where even the site's best page ranks below 20 (new list "Searches without a good page" in SEO tools › Search Console) becomes a story in today's plan:
+      - lane `search`, keyword = the search;
+      - a guide for "how to / best / top" searches, otherwise an explainer;
+      - written by the normal writer and filed by the review mode.
+
+      Searches already planned, or already the words of a live headline, are left out.
+    - **Sections:** a search where an article ranks 8–20 (the "close to page one" list) that the article does not answer under a heading yet. The AI reads fresh sources on the search and writes one section (h2 + 120–300 words), placed before the FAQ when there is one. If the article already answers it, or the sources do not, nothing is invented and it is left as it is. It is checked by the gate and filed like a refresh: Content › Refreshes, Compare / Apply, an "Updated" line. An article gets at most one section a month.
+    - Buttons: **Write it** and **Add section** in SEO tools › Search Console. Morning run: `newsroom:opportunities` at 06:40, after the Search Console sync.
+    - **Settings › Newsroom › Autopilot:** switch (off by default), new articles a day (2) and sections a day (2). Refreshes and sections have separate daily limits.
+    - Trial on finance with the real AI (temporary data, rolled back):
+      - The idea lists found the right searches, and "best bitcoin etf" was planned as a guide.
+      - "etf expense ratio": the AI refused, because the fresh sources had nothing on it (nothing invented).
+      - "bitcoin etf outflows": a 4-paragraph section from the sources, placed before the FAQ, 7k tokens, about 2.5 minutes.
+    - Checked on screen (temporary Search Console rows, then deleted): both buttons and the new list render in Arabic.
+    - Tests written, not run (`OpportunityTest`).
 - [ ] 3. Headline tests
 - [ ] 4. Rules ("when this happens, do that")
 - [ ] 5. Morning brief (dashboard + Telegram)

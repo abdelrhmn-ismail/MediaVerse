@@ -102,6 +102,22 @@ class NewsroomService
         return max(0, min(20, (int) $this->settings->get('newsroom.refresh.per_day', 3)));
     }
 
+    /** New articles and sections from the site's Google searches (Settings › Newsroom › Autopilot). */
+    public function searchEnabled(): bool
+    {
+        return (bool) $this->settings->get('newsroom.search.enabled', false);
+    }
+
+    public function searchArticlesPerDay(): int
+    {
+        return max(0, min(10, (int) $this->settings->get('newsroom.search.articles_per_day', 2)));
+    }
+
+    public function searchSectionsPerDay(): int
+    {
+        return max(0, min(10, (int) $this->settings->get('newsroom.search.sections_per_day', 2)));
+    }
+
     public function styleGuide(): string
     {
         return trim((string) $this->settings->get('newsroom.style_guide', ''));

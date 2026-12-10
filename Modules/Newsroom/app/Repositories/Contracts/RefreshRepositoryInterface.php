@@ -16,8 +16,12 @@ interface RefreshRepositoryInterface extends RepositoryInterface
     /** Articles with a refresh made since then (any status): they are not looked at again yet. @return list<int> */
     public function articleIdsSince(CarbonInterface $since): array;
 
-    /** Refreshes made since then (the daily limit). */
-    public function countSince(CarbonInterface $since): int;
+    /**
+     * Refreshes made since then (the daily limits).
+     *
+     * @param  bool|null  $sections  true: only sections added for a Google search; false: all but those; null: all
+     */
+    public function countSince(CarbonInterface $since, ?bool $sections = null): int;
 
     /** Refreshes waiting for an editor. */
     public function countPending(): int;

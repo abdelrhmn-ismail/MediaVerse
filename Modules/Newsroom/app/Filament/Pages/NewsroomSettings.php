@@ -200,6 +200,20 @@ class NewsroomSettings extends SettingsPage
                             ->integer()->minValue(0)->maxValue(20)->required()
                             ->helperText(__('newsroom.newsroom_settings.refresh_per_day_help')),
                     ]),
+                Section::make(__('newsroom.newsroom_settings.search'))
+                    ->description(__('newsroom.newsroom_settings.search_help'))
+                    ->schema([
+                        Toggle::make('newsroom.search.enabled')
+                            ->label(__('newsroom.newsroom_settings.search_enabled')),
+                        Grid::make(2)->schema([
+                            TextInput::make('newsroom.search.articles_per_day')
+                                ->label(__('newsroom.newsroom_settings.search_articles_per_day'))
+                                ->integer()->minValue(0)->maxValue(10)->required(),
+                            TextInput::make('newsroom.search.sections_per_day')
+                                ->label(__('newsroom.newsroom_settings.search_sections_per_day'))
+                                ->integer()->minValue(0)->maxValue(10)->required(),
+                        ]),
+                    ]),
             ]),
 
             Tab::make('AI providers')->label(__('newsroom.newsroom_settings.ai_providers'))->icon(Heroicon::OutlinedCpuChip)->schema([
