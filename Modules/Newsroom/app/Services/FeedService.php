@@ -7,6 +7,7 @@ namespace Modules\Newsroom\Services;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 use Modules\Core\Enums\SiteNiche;
 use Modules\Newsroom\Enums\SourceType;
 use Modules\Newsroom\Models\Source;
@@ -37,6 +38,8 @@ class FeedService
             'Fortune' => 'https://fortune.com/feed/fortune-feeds/?id=3230629',
             'Kiplinger' => 'https://www.kiplinger.com/feeds/all',
             'NerdWallet' => 'https://www.nerdwallet.com/blog/feed/',
+            'Cointelegraph' => 'https://cointelegraph.com/rss',
+            'Bitcoin Magazine' => 'https://bitcoinmagazine.com/.rss/full/',
         ],
         'gaming' => [
             'PC Gamer' => 'https://www.pcgamer.com/rss/',
@@ -122,6 +125,32 @@ class FeedService
         usort($matches, static fn (array $a, array $b): int => [$b['score'], $b['time']] <=> [$a['score'], $a['time']]);
 
         return array_values(array_unique(array_slice(array_column($matches, 'link'), 0, $limit)));
+    }
+
+    /**
+     * How many items a feed answers with now (to check a feed before it is used).
+     *
+     * @throws ValidationException when the feed cannot be read or has no items
+     */
+    public function check(string $url): int
+    {
+        try {
+            $response = Http::withHeaders(['User-Agent' => PageReader::USER_AGENT])->connectTimeout(10)->timeout(15)->get($url);
+        } catch (\Throwable) {
+            throw ValidationException::withMessages(['url' => __('newsroom.errors.feed_unreachable')]);
+        }
+
+        if (! $response->successful()) {
+            throw ValidationException::withMessages(['url' => __('newsroom.errors.feed_status', ['status' => $response->status()])]);
+        }
+
+        $count = count($this->parse($response->body()));
+
+        if ($count === 0) {
+            throw ValidationException::withMessages(['url' => __('newsroom.errors.feed_empty')]);
+        }
+
+        return $count;
     }
 
     /**
