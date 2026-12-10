@@ -109,6 +109,13 @@ The demo command refuses to run in production.
 | `php artisan newsroom:data-articles [--report=market_close] [--force]` | Write the data articles that are due (market close on weekdays after 21:20 UTC, crypto daily after 13:00) |
 | `php artisan newsroom:events [--import]` | Plan event previews and news pieces (every 15 minutes); `--import` reads FRED and Finnhub first (05:20) |
 | `php artisan seo:internal-links` | Re-read the links between articles (weekly); shows how many live articles nothing links to |
+| `php artisan newsroom:refresh --site=finance [--limit=3]` | Refresh old articles that lost traffic or went out of date, from fresh sources; same URL (05:50) |
+| `php artisan newsroom:opportunities --site=finance` | New articles and sections from the site's Google searches with no good page (06:40) |
+| `php artisan newsroom:headline-tests --site=finance` | Headline tests: switch headlines once a day, keep the one clicked more (03:05) |
+| `php artisan newsroom:rules --site=finance` | Run the site's rules ("when this happens, do that") (every 15 minutes) |
+| `php artisan newsroom:brief --site=finance [--no-send]` | Write the morning brief about yesterday and send it on Telegram (07:10) |
+| `php artisan newsroom:alerts --site=finance` | Smart alerts about unusual numbers, with the AI's likely reason (hourly at :07) |
+| `php artisan newsroom:seo-fix --site=finance [--limit=3]` | Fix the SEO problems of the weakest articles with the AI (04:30) |
 | `php artisan newsroom:learn-style` | Suggest style rules from what editors change in AI drafts (weekly) |
 | `php artisan newsroom:eval --site=finance [--limit=5]` | Score the AI writer on the eval set (by hand after a prompt change; real AI calls) |
 | `php artisan media:sizes {site?} [--force]` | Make the responsive image sizes (WebP copies for `srcset`) of images saved before step 7 of phase 17; new uploads get them at once |
@@ -137,7 +144,7 @@ CREATE DATABASE mediaverse_testing;
 - **Requests.**
   - A request to a site domain switches to that site's database (`routes/tenant.php`, `site` middleware group).
   - Each site has its own dashboard at `/admin/site/{site}` ("Open dashboard" on the Sites list). The platform panel at `/admin` keeps only platform screens (sites, admins, all-sites reports).
-- **Modules** in `Modules/`: Core, Sites, Admins, Articles, Authors, Seo, Analytics, Activity, Newsletter, Media, Comments, Pages.
+- **Modules** in `Modules/`: Core, Sites, Admins, Articles, Authors, Seo, Analytics, Activity, Newsletter, Media, Comments, Pages, Markets, Integrations, Newsroom, Distribution.
   - Each module has its services, repositories, admin screens, routes and tests.
   - Controllers and admin screens call services, and only repositories query the database ([AGENTS.md](AGENTS.md)).
 - **Caching.**
@@ -163,6 +170,15 @@ CREATE DATABASE mediaverse_testing;
   - Uploads all go through `Modules\Core\Support\SiteMedia` (WebP, max 2000 px), on the `public` disk locally or Cloudflare R2 (switched on in Integrations → Storage).
   - Media layout: `{site}/{folder}/...` (e.g. `finance/branding/finance-logo-d4e5f6.webp`, `finance/articles/2026/12/...`). Allowed folders: articles, branding, authors, pages, library, categories, seo, platform (`Modules\Core\Enums\MediaFolder`); articles and library are split by year/month; central files go to `platform/`. A replaced or removed file is deleted when nothing else uses it. Files saved before phase 13 (`sites/{site}/...`) keep working.
   - Moving local files to R2: `php artisan media:move-to-r2 --dry-run`, then `php artisan media:move-to-r2` (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#7-site-media-on-cloudflare-r2)).
+
+- **Autopilot (per site, phase 19).** Each part is off until it is turned on in **Settings → Newsroom → Autopilot**. AI changes follow the site's review mode (wait for an editor, apply when confident, or apply on their own) and never change a URL.
+  - **Refreshes** (Content → Refreshes): old articles that lost traffic, show a past year or outdated prices are rewritten from fresh sources, with a dated "Updated" line.
+  - **Search opportunities**: Google searches with no good page become planned articles; searches an article ranks 8–20 for get a new section (also buttons in SEO tools → Search Console).
+  - **Headline tests** (Content → Headline tests): two headlines take turns a day each; the one clicked more from list pages stays, and the writer learns from the winners.
+  - **Rules** (Content → Rules): "when an article passes N views / gets N comments / loses Google clicks / is published in a category, or a category goes quiet, then repost, send a Telegram message, mark featured or breaking, plan a refresh or a story".
+  - **Morning brief** (top of the site dashboard, and Telegram): yesterday's numbers in a short AI brief with buttons (apply the waiting refreshes, open the review queue, write the best search opportunity).
+  - **Smart alerts** (site dashboard and Telegram): visits up or down against the same weekday, a new referring site, an article taking off, Google impressions falling, fact-check holds; each with the AI's likely reason.
+  - **SEO fixer** (SEO tools → SEO fixes, and "Fix with AI" in SEO health): meta title and description, focus keyword, excerpt and image alt text written from the article; internal links added. URL, title and updated date stay.
 
 - **Analytics (per site, sidebar group "Analytics").**
   - Pages: **Overview**, **Realtime**, **Geography** (world map, countries, cities per country), **Time on site**, **Behaviour** (entry / exit pages, scroll depth, next page, internal searches and searches with no results), **Sources** (websites, search, social, AI assistants, Google News / Discover, UTM campaigns), **Technology**, **When** (weekday × hour heat map, best hours to publish), **Articles** (every article, rising articles, one article over time with its sources and countries) and **Goals** (newsletter sign-ups, comments, outbound and share clicks, conversion per source and per article).

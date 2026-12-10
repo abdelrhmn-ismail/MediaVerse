@@ -105,7 +105,7 @@ Arabic version: [README.ar.md](README.ar.md).
 4. Per site: Settings → Markets → switch markets on.
 
 ## Telegram bot (Channels → Telegram bot)
-**Used for:** alerts to the owner (breaking stories, articles waiting for review with Approve / Reject buttons, daily report, problems), and posting articles to each site's channel.
+**Used for:** alerts to the owner (breaking stories, articles waiting for review with Approve / Reject buttons, daily report, morning brief with its buttons, unusual numbers, problems), and posting articles to each site's channel. Tick what you want under **Send**: "Morning brief" and "Unusual numbers" are new (phase 19) and have to be ticked once.
 1. In Telegram open **@BotFather** → `/newbot` → a name, then a username ending in `bot` → copy the **token**.
 2. Send any message to the new bot (so it can find your chat).
 3. Admin → **Integrations → Channels → Telegram bot**: paste the token → **Save and test**: it finds your chat id from the message you sent and shows it → put it in the chat id field → **Save and test** again (a test message arrives).

@@ -144,6 +144,22 @@ The admin's **Platform health** page shows a warning when the scheduler has not 
 
 **AI newsroom and distribution (phases 15 and 17).** The same cron line also runs the newsroom: finding stories (`newsroom:discover`, every 15 minutes), planning and writing (`newsroom:plan`, `newsroom:write`, `newsroom:fast-lane`), updates (`newsroom:follow-up`), data articles and the event calendar (`newsroom:data-articles`, `newsroom:events`), Telegram buttons and the daily report, Search Console (`seo:search-console`, daily), internal links (weekly) and social posts (`distribution:send`, every 5 minutes). `php artisan schedule:list` shows them all. Nothing is written for a site until its newsroom is switched on (site dashboard → Settings → Newsroom), and **Integrations → AI providers → Pause the newsroom on all sites** stops every site at once. Social posts are queued, so keep the queue worker below running.
 
+**Autopilot (phase 19).** The same cron line also runs the autopilot. Each part is off until a site turns it on in Settings → Newsroom → Autopilot:
+
+| Command | When | What it does |
+|---|---|---|
+| `newsroom:headline-tests` | 03:05 | Headline tests |
+| `newsroom:seo-fix` | 04:30 | SEO fixer |
+| `newsroom:refresh` | 05:50 | Refreshes of old articles |
+| `newsroom:opportunities` | 06:40 | Search opportunities |
+| `newsroom:brief` | 07:10 | Morning brief |
+| `newsroom:alerts` | each hour at :07 | Smart alerts |
+| `newsroom:rules` | every 15 minutes | Rules |
+
+The brief and the alerts reach Telegram only when "Morning brief" and "Unusual numbers" are ticked in Integrations → Telegram.
+
+After pulling this phase, run `php artisan tenants:migrate`.
+
 **Keys are never in `.env` or in git.** Every outside service's key is entered once in the admin (**Integrations**, stored encrypted in the central `integration_settings` table; per-site channel passwords in each site's Settings → Distribution, also encrypted). On a new server, enter them there after the first deploy:
 
 | Service | Where in the admin | How to get it |

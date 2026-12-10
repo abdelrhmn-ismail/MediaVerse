@@ -60,6 +60,17 @@ The owner talks in Egyptian Arabic; everything in the product (UI, content, code
 - [x] Phase 18 (branch `phase-15-ai-newsroom`, done between newsroom steps 3 and 4): admin in English (default) and Arabic. Each admin picks the language in the user menu (`users.locale`, `SetAdminLocale` middleware, RTL and Arabic font by Filament). All admin texts are keys in `resources/lang/{en,ar}` (rules in AGENTS.md section 5); `php artisan lang:check` checks them. Public sites, content, AI prompts, CSV and emails stay English. Tests written, not run
 - [x] Phase 17 (branch `phase-17-newsroom-pro`, built on phases 15, 16 and 18; merged into `main` Dec 9, 2026): trend radar, fast lane with live updates, Search Console, auto-publish by confidence + review queue + Telegram bot, data articles + event calendar, internal links + topic pages, responsive images + full-page cache + Core Web Vitals, distribution (Telegram channel, Bluesky, Facebook, web push; `Distribution` module), writer upgrades (eval, style learning, headlines, live-price checks), control room + kill switch, content cleanup, trust pages, corrections. Tests use `Http::preventStrayRequests()` (no real outside calls). Tests written, the full suite not run (owner's rule): run it before production. After pulling: `composer install`, `tenants:migrate`, `npm run build`, `media:sizes` once
 
+- [x] Phase 19 (branch `phase-19-autopilot`): autopilot, with each part switched on per site in Settings › Newsroom › Autopilot:
+  - refreshes of old articles;
+  - new articles and sections from Google searches;
+  - headline tests;
+  - rules ("when this happens, do that");
+  - morning brief with buttons (dashboard + Telegram);
+  - smart alerts with the AI's likely reason;
+  - automatic SEO fixer.
+
+  AI changes follow the site's review mode and never change a URL. After pulling: `tenants:migrate`.
+
 Step lists for every phase are in `docs/phases/` (one file per phase). Tick steps there as they are done and update the status table in `docs/phases/README.md`.
 
 Open questions for the owner: site brand names, production domains, editor roles, comments, phase-2 items (PLAN.md section 9).
