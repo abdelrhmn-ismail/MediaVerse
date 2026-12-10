@@ -39,6 +39,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Console\RefreshCommand::class,
         \Modules\Newsroom\Console\OpportunitiesCommand::class,
         \Modules\Newsroom\Console\HeadlineTestsCommand::class,
+        \Modules\Newsroom\Console\RulesCommand::class,
     ];
 
     /**
@@ -55,6 +56,7 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         \Modules\Newsroom\Repositories\Contracts\EvalRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\EvalRepository::class,
         \Modules\Newsroom\Repositories\Contracts\RefreshRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RefreshRepository::class,
         \Modules\Newsroom\Repositories\Contracts\HeadlineTestRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\HeadlineTestRepository::class,
+        \Modules\Newsroom\Repositories\Contracts\RuleRepositoryInterface::class => \Modules\Newsroom\Repositories\Eloquent\RuleRepository::class,
     ];
 
     protected function configureSchedules(Schedule $schedule): void
@@ -85,6 +87,8 @@ class NewsroomServiceProvider extends ModuleServiceProvider
         $schedule->command('newsroom:opportunities')->dailyAt('06:40')->withoutOverlapping(120)->runInBackground();
         // Headline tests: the other headline goes up once a day, at night (fewest readers mid-switch).
         $schedule->command('newsroom:headline-tests')->dailyAt('03:05')->withoutOverlapping(30)->runInBackground();
+        // The site's rules ("when this happens, do that"); sites without active rules are passed over quickly.
+        $schedule->command('newsroom:rules')->everyFifteenMinutes()->withoutOverlapping(30)->runInBackground();
         $schedule->command('newsroom:learn-style')->weeklyOn(1, '05:40')->withoutOverlapping(30)->runInBackground();
     }
 }

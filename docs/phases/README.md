@@ -23,6 +23,6 @@ Work goes one phase at a time. Each phase has its own branch (`phase-N-name`), a
 | 16 | [Integrations managed from the dashboard (keys and passwords in the admin, not .env)](phase-16-integrations.md) | ✅ Code done (Dec 9, 2026): keys moved from `.env`, tested Connected; tests written, not run |
 | 17 | [Newsroom Pro: trend radar, fast lane, auto-publish, Search Console, internal links, speed](phase-17-newsroom-pro.md) | ✅ Code done and merged into `main` (Dec 9, 2026): radar, fast lane, Search Console, auto-publish + review queue + Telegram, data articles + events, internal links + topics, speed (images, page cache, Web Vitals), distribution (Telegram, Bluesky, Facebook, web push), writer upgrades, control room + cleanup + trust pages + corrections; tests written, full suite not run |
 | 18 | [Admin panel in Arabic and English (every label through translation keys)](phase-18-admin-translation.md) | ✅ Done (Dec 10, 2026): English + Arabic, switch in the user menu, `lang:check`; tests written, not run |
-| 19 | [Autopilot: content that updates itself, a dashboard that runs itself](phase-19-autopilot.md) | 🟡 In progress (Dec 10, 2026): refreshes, search opportunities, headline tests, rules, morning brief, smart alerts, SEO fixer |
+| 19 | [Autopilot: content that updates itself, a dashboard that runs itself](phase-19-autopilot.md) | 🟡 In progress (Dec 10, 2026): steps 1-4 done (refreshes, search opportunities, headline tests, rules); next: morning brief, smart alerts, SEO fixer |
 
 Status: ✅ done · 🟡 in progress · ⚪ not started · ⏸ waiting for the owner

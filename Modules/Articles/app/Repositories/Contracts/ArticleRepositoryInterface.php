@@ -159,4 +159,19 @@ interface ArticleRepositoryInterface extends RepositoryInterface
 
     /** @param  list<string>  $terms */
     public function countLiveForTopic(array $terms): int;
+
+    /**
+     * When each category last had a live article published.
+     *
+     * @return array<int, string> category id => date time
+     */
+    public function lastPublishedPerCategory(): array;
+
+    /**
+     * Live articles published since then in these categories, oldest first.
+     *
+     * @param  list<int>  $categoryIds
+     * @return Collection<int, Article>
+     */
+    public function livePublishedSinceIn(\Carbon\CarbonInterface $since, array $categoryIds, int $limit): Collection;
 }

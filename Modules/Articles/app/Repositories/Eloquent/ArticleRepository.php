@@ -351,4 +351,24 @@ class ArticleRepository extends BaseRepository implements ArticleRepositoryInter
             $q->orWhereHas('tags', fn (Builder $t) => $t->whereIn('name', $terms));
         });
     }
+
+    public function lastPublishedPerCategory(): array
+    {
+        return $this->query()->live()
+            ->selectRaw('category_id, MAX(published_at) last')
+            ->groupBy('category_id')
+            ->pluck('last', 'category_id')
+            ->mapWithKeys(static fn ($last, $id): array => [(int) $id => (string) $last])
+            ->all();
+    }
+
+    public function livePublishedSinceIn(\Carbon\CarbonInterface $since, array $categoryIds, int $limit): Collection
+    {
+        return $this->query()->live()
+            ->whereIn('category_id', $categoryIds)
+            ->where('published_at', '>=', $since)
+            ->orderBy('published_at')
+            ->limit($limit)
+            ->get();
+    }
 }

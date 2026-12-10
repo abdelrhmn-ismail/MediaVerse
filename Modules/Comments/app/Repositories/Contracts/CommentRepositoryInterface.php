@@ -26,4 +26,11 @@ interface CommentRepositoryInterface extends RepositoryInterface
     public function countApprovedForArticle(int $articleId): int;
 
     public function countByStatus(CommentStatus $status): int;
+
+    /**
+     * Articles with at least $min approved comments written since then, most first.
+     *
+     * @return array<int, int> article id => comments
+     */
+    public function articlesWithCommentsSince(\Carbon\CarbonInterface $since, int $min, int $limit): array;
 }

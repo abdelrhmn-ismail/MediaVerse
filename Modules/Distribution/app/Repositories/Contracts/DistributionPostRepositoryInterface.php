@@ -37,4 +37,7 @@ interface DistributionPostRepositoryInterface extends RepositoryInterface
 
     /** @return array<string, int> by status value */
     public function countsByStatus(): array;
+
+    /** The article's post on that channel waits to be sent again (made when missing). False while it is being sent. */
+    public function requeue(int $articleId, Channel $channel): bool;
 }

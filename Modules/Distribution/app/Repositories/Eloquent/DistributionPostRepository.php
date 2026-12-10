@@ -72,4 +72,21 @@ class DistributionPostRepository extends BaseRepository implements DistributionP
             ->map(fn (mixed $total): int => (int) $total)
             ->all();
     }
+
+    public function requeue(int $articleId, Channel $channel): bool
+    {
+        $post = $this->query()->createOrFirst(['article_id' => $articleId, 'channel' => $channel], ['status' => PostStatus::Pending]);
+
+        if ($post->wasRecentlyCreated) {
+            return true;
+        }
+
+        if ($post->status === PostStatus::Sending) {
+            return false;
+        }
+
+        $post->forceFill(['status' => PostStatus::Pending, 'error' => null])->save();
+
+        return true;
+    }
 }

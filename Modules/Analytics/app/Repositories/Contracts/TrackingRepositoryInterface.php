@@ -53,4 +53,11 @@ interface TrackingRepositoryInterface
 
     /** Views of one item (an article) whose previous page in the same visit was a list page (LIST_PAGES). */
     public function viewsFromListPages(string $viewableType, int $viewableId, CarbonInterface $from, CarbonInterface $to): int;
+
+    /**
+     * Items of one type with at least $min page views since then, most viewed first.
+     *
+     * @return array<int, int> id => views
+     */
+    public function itemsViewedSince(string $viewableType, CarbonInterface $since, int $min, int $limit): array;
 }

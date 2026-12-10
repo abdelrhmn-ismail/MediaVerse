@@ -151,6 +151,26 @@ return [
             'stopped' => 'Stopped',
         ],
     ],
+    'rule_trigger' => [
+        'label' => [
+            'views_hour' => 'An article passes N views in an hour',
+            'views_day' => 'An article passes N views in 24 hours',
+            'comments' => 'An article gets N comments in 24 hours',
+            'clicks_drop' => 'An article\'s Google clicks fall N%',
+            'published_in' => 'An article is published in a category',
+            'quiet_category' => 'A category has no new article for N days',
+        ],
+    ],
+    'rule_action' => [
+        'label' => [
+            'repost' => 'Post it again to the site\'s channels',
+            'telegram' => 'Send me a Telegram message',
+            'feature' => 'Mark it as featured',
+            'breaking' => 'Mark it as breaking',
+            'refresh' => 'Write a refresh of it (AI)',
+            'plan_story' => 'Plan a new story for the category (AI newsroom)',
+        ],
+    ],
     'refresh_status' => [
         'label' => [
             'pending' => 'Waiting',

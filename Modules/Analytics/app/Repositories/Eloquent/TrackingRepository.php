@@ -113,4 +113,19 @@ class TrackingRepository implements TrackingRepositoryInterface
             )
             ->count();
     }
+
+    public function itemsViewedSince(string $viewableType, CarbonInterface $since, int $min, int $limit): array
+    {
+        return PageView::query()
+            ->where('viewable_type', $viewableType)
+            ->where('viewed_at', '>=', $since)
+            ->selectRaw('viewable_id, COUNT(*) views')
+            ->groupBy('viewable_id')
+            ->havingRaw('COUNT(*) >= ?', [$min])
+            ->orderByDesc('views')
+            ->limit($limit)
+            ->pluck('views', 'viewable_id')
+            ->mapWithKeys(static fn ($views, $id): array => [(int) $id => (int) $views])
+            ->all();
+    }
 }

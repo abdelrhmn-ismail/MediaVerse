@@ -227,6 +227,34 @@ class DistributionService
         return $sent;
     }
 
+    /**
+     * Posts a live article again to every channel that is set up, web push left out (a rule:
+     * "post it again when it takes off").
+     *
+     * @return int channels it was queued for
+     */
+    public function postAgain(Article $article): int
+    {
+        if (! $article->isLive()) {
+            return 0;
+        }
+
+        $settings = $this->settings();
+        $queued = 0;
+
+        foreach (Channel::cases() as $channel) {
+            if ($channel !== Channel::Push && $this->isReady($channel, $settings) && $this->posts->requeue((int) $article->id, $channel)) {
+                $queued++;
+            }
+        }
+
+        if ($queued > 0) {
+            DistributeArticle::dispatch((int) $article->id)->afterCommit();
+        }
+
+        return $queued;
+    }
+
     /** "Post again" in the admin: the post goes back to pending and is sent in the queue. */
     public function retry(DistributionPost $post): void
     {

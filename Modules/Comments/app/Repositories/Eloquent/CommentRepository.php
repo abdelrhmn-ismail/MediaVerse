@@ -38,4 +38,19 @@ class CommentRepository extends BaseRepository implements CommentRepositoryInter
     {
         return $this->query()->where('status', $status)->count();
     }
+
+    public function articlesWithCommentsSince(\Carbon\CarbonInterface $since, int $min, int $limit): array
+    {
+        return $this->query()
+            ->where('status', CommentStatus::Approved)
+            ->where('created_at', '>=', $since)
+            ->selectRaw('article_id, COUNT(*) total')
+            ->groupBy('article_id')
+            ->havingRaw('COUNT(*) >= ?', [$min])
+            ->orderByDesc('total')
+            ->limit($limit)
+            ->pluck('total', 'article_id')
+            ->mapWithKeys(static fn ($total, $id): array => [(int) $id => (int) $total])
+            ->all();
+    }
 }

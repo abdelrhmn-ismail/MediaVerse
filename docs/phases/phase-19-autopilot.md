@@ -146,7 +146,20 @@ It builds on phases 14 (analytics), 15 and 17 (newsroom, Search Console, review 
     - **Settings › Newsroom › Autopilot:** switch (off), days (6), tests at once (5).
     - Checked on finance (rolled back): B went up with the same URL and updated date, the period was recorded, Stop brought A back. Both screens render in Arabic. The plan said results would also show in the article's stats; they are on the Headline tests screen instead.
     - Tests written, not run (`HeadlineTestTest`).
-- [ ] 4. Rules ("when this happens, do that")
+- [x] 4. Rules ("when this happens, do that")
+    - **Built:**
+      - Content › Rules: a sentence per rule ("When … then …"), a switch, a log of the last firings, edit and delete.
+      - Triggers: views in an hour / a day, comments in a day, Google clicks falling N% (14 days against the 14 before, at least 10 clicks), published in a category (and its sub-categories), a category with no new article for N days.
+      - Actions: post again to the ready channels (not web push), Telegram message, featured, breaking, plan a refresh, add a story to today's plan (from the new stories found that match the category's words).
+      - "Plan a follow-up" was dropped: it is the same as adding a story or a refresh.
+    - **Limits:**
+      - Each rule fires once per article (or category) in its wait time (default 24 hours, at most 30 days).
+      - Each rule fires at most 5 times per look, and once for the actions that use the AI (refresh, plan).
+      - "Published in" only counts articles published after the rule was made, so an old category does not fire for everything at once.
+    - Pairs that make no sense (featuring a category) are refused when saving.
+    - `newsroom:rules` runs every 15 minutes.
+    - Checked on finance (rolled back): a wrong pair was refused; views → Telegram logged "not set up"; a quiet category planned a story.
+    - Tests written, not run (`RuleTest`).
 - [ ] 5. Morning brief (dashboard + Telegram)
 - [ ] 6. Smart alerts for unusual numbers (with the likely reason)
 - [ ] 7. Automatic SEO fixer
