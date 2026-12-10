@@ -6,6 +6,7 @@ namespace Modules\Newsroom\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Modules\Newsroom\Ai\NoAiAvailableException;
 use Modules\Newsroom\Support\Headline;
 use Throwable;
 
@@ -64,23 +65,34 @@ class ImageService
             $list .= '['.($i + 1).'] '.Str::limit(trim(($photo['description'] ?? '').' / '.($photo['alt_description'] ?? ''), ' /'), 240).'; '.$photo['width'].'x'.$photo['height']."\n";
         }
 
+        $ask = fn (array $pictures) => $this->ai->json(
+            'image',
+            'You are the photo editor of an English news site. You choose the article\'s main picture from free stock photos.',
+            "Article headline: {$title}\nKeywords: ".implode(', ', array_slice($keywords, 0, 6))."\n\nCandidate photos"
+            .($pictures !== [] ? ' (the pictures follow in the same order)' : ' (Unsplash\'s descriptions)').":\n{$list}\n"
+            .'Pick the photo that fits the article best as a clear, relevant illustration. Reject photos with watermarks, logos or brand names, '
+            .'much text, poor quality, or anything misleading: a stock photo must never look like the real event, person or place of the story '
+            .'(prefer symbolic pictures, e.g. tax forms and a calculator for a tax story; not a random politician for a policy story). '
+            .'Return 0 if none of the candidates clearly matches the article\'s topic—never pick an unrelated filler photo. '
+            .'Return JSON: {"choice": number of the photo or 0 when none fits, "alt": "what the picture shows, for screen readers, max 120 characters", '
+            .'"caption": "short caption that describes the picture as an illustration, never claiming it shows the story\'s event"}.',
+            500,
+            ['story_id' => $storyId],
+            [],
+            $pictures,
+        );
+
         try {
-            $result = $this->ai->json(
-                'image',
-                'You are the photo editor of an English news site. You choose the article\'s main picture from free stock photos.',
-                "Article headline: {$title}\nKeywords: ".implode(', ', array_slice($keywords, 0, 6))."\n\nCandidate photos"
-                .($pictures !== [] ? ' (the pictures follow in the same order)' : ' (Unsplash\'s descriptions)').":\n{$list}\n"
-                .'Pick the photo that fits the article best as a clear, relevant illustration. Reject photos with watermarks, logos or brand names, '
-                .'much text, poor quality, or anything misleading: a stock photo must never look like the real event, person or place of the story '
-                .'(prefer symbolic pictures, e.g. tax forms and a calculator for a tax story; not a random politician for a policy story). '
-                .'Return 0 if none of the candidates clearly matches the article\'s topic—never pick an unrelated filler photo. '
-                .'Return JSON: {"choice": number of the photo or 0 when none fits, "alt": "what the picture shows, for screen readers, max 120 characters", '
-                .'"caption": "short caption that describes the picture as an illustration, never claiming it shows the story\'s event"}.',
-                500,
-                ['story_id' => $storyId],
-                [],
-                $pictures,
-            );
+            try {
+                $result = $ask($pictures);
+            } catch (NoAiAvailableException $e) {
+                // Only some models see pictures; when they are all busy, any model can choose from the descriptions.
+                if ($pictures === []) {
+                    throw $e;
+                }
+
+                $result = $ask([]);
+            }
         } catch (Throwable $e) {
             return $none('No image: '.$e->getMessage(), $models[0] ?? null, $tokens);
         }

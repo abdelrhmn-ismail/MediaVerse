@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Newsroom\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Throwable;
 
 /**
@@ -114,9 +115,32 @@ class ResearchService
      */
     protected function findArticles(string $topic): ?array
     {
+        // GDELT wants every word in the article, so a whole sentence finds nothing: ask with the topic's
+        // first four main words, then with the first two when that finds nothing.
+        $words = FeedService::keywords($topic);
+
+        if ($words === []) {
+            return [];
+        }
+
+        $urls = $this->askGdelt(array_slice($words, 0, 4));
+
+        if ($urls === [] && count($words) > 2) {
+            Sleep::for(6)->seconds();   // GDELT allows about one request every 5 seconds
+            $urls = $this->askGdelt(array_slice($words, 0, 2));
+        }
+
+        return $urls;
+    }
+
+    /**
+     * @param  list<string>  $words
+     * @return list<string>|null
+     */
+    protected function askGdelt(array $words): ?array
+    {
         $query = [
-            // Plain words (GDELT ignores punctuation and rejects words shorter than 3 letters).
-            'query' => trim(implode(' ', array_filter(preg_split('/[^\p{L}\p{N}]+/u', $topic) ?: [], static fn (string $word): bool => mb_strlen($word) >= 3))).' sourcelang:english',
+            'query' => implode(' ', $words).' sourcelang:english',
             'mode' => 'artlist',
             'format' => 'json',
             'maxrecords' => 15,
@@ -138,7 +162,7 @@ class ResearchService
                 break;
             }
 
-            sleep(6);
+            Sleep::for(6)->seconds();
         }
 
         if ($response === null || ! $response->successful()) {
