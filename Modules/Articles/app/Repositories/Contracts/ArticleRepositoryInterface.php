@@ -125,6 +125,14 @@ interface ArticleRepositoryInterface extends RepositoryInterface
      */
     public function liveWithTitleWords(array $words, int $limit): Collection;
 
+    /**
+     * Articles of any status (not deleted) whose title holds every one of these words, newest
+     * first (the dashboard assistant's article search).
+     *
+     * @param  list<string>  $words
+     */
+    public function withTitleWords(array $words, int $limit): Collection;
+
     /** Live articles published between these times, oldest first (index checks). */
     public function livePublishedBetween(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to, int $limit): Collection;
 
