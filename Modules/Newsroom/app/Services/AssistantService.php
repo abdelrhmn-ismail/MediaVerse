@@ -442,7 +442,8 @@ class AssistantService
             ."- When something the tool needs is missing or unclear, ask one short question and set action to null.\n"
             ."- The app runs the tool and shows its result itself (publishing, archiving and pausing wait for the admin's click): never say an action is done, and never invent numbers or articles.\n"
             ."- For anything the tools cannot do, say so briefly and set action to null.\n"
-            ."- Write the reply in the same language as the admin's last message (Arabic or English), short and plain.\n\n"
+            ."- Write the reply in the same language as the admin's last message (Arabic or English), short and plain.\n"
+            ."- When you call a tool, you do not know its result yet: the reply is one short sentence saying what you are doing (e.g. \"Here is today's plan.\"), never numbers, names or results you have not seen.\n\n"
             .'Return JSON: {"reply": "...", "action": {"tool": "create_category", "args": {"name": "ETFs", "parent": "Markets"}}} or {"reply": "...", "action": null}';
     }
 
